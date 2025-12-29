@@ -24,8 +24,21 @@ impl PotentialInterface {
     pub fn get_potential(artifacts: JsValue, pf_interface: JsValue) -> JsValue {
         set_panic_hook();
 
-        let artifacts: Vec<Artifact> = serde_wasm_bindgen::from_value(artifacts).unwrap();
-        let pf_interface = serde_wasm_bindgen::from_value(pf_interface).unwrap();
+        let artifacts: Vec<Artifact> = match serde_wasm_bindgen::from_value(artifacts) {
+            Ok(a) => a,
+            Err(e) => {
+                web_sys::console::log_1(&format!("Failed to deserialize artifacts: {:?}", e).into());
+                panic!("Failed to deserialize artifacts: {:?}", e);
+            }
+        };
+        
+        let pf_interface: PotentialFunctionInterface = match serde_wasm_bindgen::from_value(pf_interface) {
+            Ok(p) => p,
+            Err(e) => {
+                web_sys::console::log_1(&format!("Failed to deserialize pf_interface: {:?}", e).into());
+                panic!("Failed to deserialize pf_interface: {:?}", e);
+            }
+        };
 
         let mut results = get_potential(&artifacts, &pf_interface);
         results.sort_by(|x, y| y.1.partial_cmp(&x.1).unwrap());

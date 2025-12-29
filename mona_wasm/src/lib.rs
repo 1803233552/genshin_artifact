@@ -45,3 +45,5 @@ pub use applications::bonus_per_stat::interface_wasm::BonusPerStat;
 pub use applications::dsl::dsl_interface::DSLInterface;
 // calc best artifact set and main stats
 pub use applications::artifact_best_set::wasm_interface::CalcArtifactBestSet;
+// potential analysis
+pub use applications::potential::PotentialInterface;

@@ -5,7 +5,7 @@ use mona::target_functions::target_function_meta::{TargetFunctionFor, TargetFunc
 use mona::target_functions::TargetFunctionName;
 use crate::gen_meta::gen_locale::get_index_mapping;
 use crate::utils::config_to_json;
-use crate::utils::icon_hashmap::ICON_HASHMAP;
+use crate::utils::icon_hashmap::{ICON_HASHMAP, ICON_PATH_MAP};
 
 struct TFMeta {
     name: String,
@@ -19,6 +19,7 @@ struct TFMeta {
     // if badge is character avatar, use mihoyo image url
     character_icon_name: String,
     icon_hash: String,
+    icon_path: String,
     config: Vec<String>,
 }
 
@@ -53,6 +54,7 @@ pub fn gen_tf_meta_as_js_file() -> String {
     let mut data: Vec<TFMeta> = Vec::new();
     let index_map = get_index_mapping();
     let icon_hashmap = &ICON_HASHMAP;
+    let icon_path_map = &ICON_PATH_MAP;
 
     for i in 0_usize..TargetFunctionName::LEN {
         let e: TargetFunctionName = num::FromPrimitive::from_usize(i).unwrap();
@@ -70,6 +72,11 @@ pub fn gen_tf_meta_as_js_file() -> String {
                 c_meta.internal_name.to_string()
             } else { String::new() }
         } else { String::new() };
+        
+        // 先查找 ICON_PATH_MAP (新格式 directory/hash)
+        let icon_path: String = icon_path_map.get(icon_name.as_str())
+            .map_or(String::new(), |&path| path.to_string());
+        // 再查找 ICON_HASHMAP (旧格式单一 hash)
         let icon_hash: String = icon_hashmap.get(icon_name.as_str())
             .map_or(String::new(), |&hash| hash.to_string());
 
@@ -83,6 +90,7 @@ pub fn gen_tf_meta_as_js_file() -> String {
             badge_type: if let TargetFunctionMetaImage::Avatar = meta.image { String::from("character") } else { String::from("misc") },
             character_icon_name: format!("UI_AvatarIcon_{}", icon_name),
             icon_hash,
+            icon_path,
             config
         })
     }

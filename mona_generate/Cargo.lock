@@ -400,6 +400,7 @@ dependencies = [
  "askama_escape",
  "console_error_panic_hook",
  "getrandom",
+ "js-sys",
  "lazy_static",
  "mona_derive",
  "num",

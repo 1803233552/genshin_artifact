@@ -126,4 +126,88 @@ lazy_static! {
 
         data.into_iter().collect()
     };
+
+    pub static ref ICON_PATH_MAP: HashMap<&'static str, &'static str> = {
+        let data = vec![
+            ("Kinich", "67c7f6c8/ec67809641b4f1d2d2e87bc0e1e88b93"),
+            ("Xilonen", "67c7f6c8/7c047dce3a1be70baa30f28111222e38"),
+            ("Chasca", "67c7f6c8/c009627a0c0289646a10d41779001b9d"),
+            ("Ororon", "67c7f6c8/64a90c55b4bb72cf06068f3d82dbc8da"),
+            ("Mavuika", "67c7f6c8/c54cf9fe971d6226b78ad795ced9bee8"),
+            ("Citlali", "67c7f6c8/abe2da348abe64c67d9c2763d2d8c4e7"),
+            ("Lanyan", "67c7f6c8/eba829f8ca4b38367c4a2551d0e228ae"),
+            ("YumemizukiMizuki", "67c7f6c8/1cebf43ac944ad3ff2a0581bebe309d8"),
+            ("Varesa", "67e3357c/34596fcb08c5c4b4e91379507e75dba7"),
+            ("Iansan", "67e3357c/f44e8b4c7a61a4abb2aa2ccfe9b810cd"),
+            ("Escoffier", "681a947b/6c4f7f722b0226a1171ec265485de61c"),
+            ("Ifa", "681a947b/0b3127bb721214a48b20001c64ab727a"),
+            ("Skirk", "6851f37b/b3007bcbb99dd9b47af558ecc1bb65ff"),
+            ("Dahlia", "6851f37b/9e5b1c5805948358c656e702e5eecae2"),
+            ("Aino", "68c0b17a/cfec735e9e867016be94f500e9dae122"),
+            ("Ineffa", "6889608b/f1723762f28902659f73902bbbda1fd6"),
+            ("Flins", "68c0b17a/6aae9f16cbe14ac60dd6eb2956e4acf2"),
+            ("Nefer", "68f81e8b/3599d082a372edcd04d8ba377b430180"),
+            ("Durin", "692f7d8b/5c560e25f4233835ed39a98ac6a04c5d"),
+            ("Lauma", "68c0b17a/4138ef0c4ecfba8f4e69b5ea1631e32d"),
+            // 武器
+            ("AThousandBlazingSuns", "67c7f6c8/6e57c13f34e89eae3339461e4f1afe3f"),
+            ("FangOfTheMountainKing", "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8"),
+            ("FruitfulHook", "67c7f6c8/c60cc5afa76926ae412d6c66224f972b"),
+            ("SymphonistOfScents", "681a947b/6d211f1902adc8a5946a5530489ab77a"),
+            ("MountainBracingBolt", "67c7f6c8/27f9739cc6d08a99e6d902f1f9895903"),
+            ("TamayurateiNoOhanashi", "67c7f6c8/7530c502a61c663424986c74899e4b1b"),
+            ("SunnyMorningSleepIn", "67c7f6c8/fa7fc655e5c1bab724c7893ec3f58d91"),
+            ("VividNotions", "67e3357c/db3c23247fa556442b7d1fdd5e4a4fb6"),
+            ("AshGravenDrinkingHorn", "67c7f6c8/92039ba9ea4140e6ffbb61713622847d"),
+            ("WaveridingWhirl", "67c7f6c8/bfae38e15e0405f03aa28fdc7b101820"),
+            ("PeakPatrolSong", "67c7f6c8/192f70211e4456786ebb3cb0c9222e43"),
+            ("CalamityOfEshu", "67c7f6c8/6afc33638bed2a9fbc85e2fd2147924e"),
+            ("SturdyBone", "67c7f6c8/70c0c7e3eaaad4321d5c5675e1436588"),
+            ("AstralVulturesCrimsonPlumage", "67c7f6c8/afac47d999995ce3577c7034ff277c44"),
+            ("FlowerWreathedFeathers", "67c7f6c8/03b273f10d0633aedb370051950e91fd"),
+            ("Azurelight", "6851f37b/2b47d934eb09f3926908c37462569291"),
+            ("FracturedHalo", "6889608b/9d23036ecf61183797246cf410765956"),
+            ("BloodsoakedRuins", "68c0b17a/51a4244e38d1011926a21f25942e78c6"),
+            ("LumidouceElegy", "67c7f6c8/815db248eebc121db24905994b274150"),
+            ("NightweaversLookingGlass", "68c0b17a/7ce217365ba59cfa41e23ef13319dba9"),
+            ("ReliquaryOfTruth", "68f81e8b/23a39268794ca7cb0d4e30c459ce823b"),
+            ("DawningFrost", "68f81e8b/3104dc9b64ea1db72de813c2e28983e5"),
+            ("StarcallersWatch", "67c7f6c8/dbf7751578357bde53f9b563aee72250"),
+            ("SacrificersStaff", "68f81e8b/c8d9e50b48a7a69f8f90b6d2e566d5dc"),
+            ("EtherlightSpindlelute", "68c0b17a/c46b6bec8f810d6406ed662e2235ab7e"),
+            ("MoonweaverDawn", "68c0b17a/22a2b4dd7289c7085f7cb13e8a41c069"),
+            ("SerenitysCall", "68c0b17a/bc9827241e82419faaab72e24d1cf1d3"),
+            ("BlackmarrowLantern", "68c0b17a/77727a0468afbde82f9baf1082b9861e"),
+            ("MasterKey", "68c0b17a/bf204697b55c81571860b964707430e7"),
+            ("ProspectorsShovel", "68c0b17a/5bd3fed061ae6bae4c084353c48df759"),
+            ("SnareHook", "68c0b17a/8820ca86f5d001904454f08b286da125"),
+            // 圣遗物
+            // 深廊终曲
+            ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),
+            ("UI_RelicIcon_15040_2", "67e3357c/c7c0db3816392b3fb6096e02f3c88e14"),
+            ("UI_RelicIcon_15040_5", "67e3357c/bcbf6747008a3af90cf9975832bb12d4"),
+            ("UI_RelicIcon_15040_1", "67e3357c/2144c0530b0e2f615c6eb7c21375d485"),
+            ("UI_RelicIcon_15040_3", "67e3357c/6e08500ffdc3e7d6d2b8fe9012d95a9d"),
+            // 长夜之誓
+            ("UI_RelicIcon_15039_4", "67e3357c/d3d62fa78b006194cd5733bda38941a0"),
+            ("UI_RelicIcon_15039_2", "67e3357c/9e871606d845598ab89f190eb7031a28"),
+            ("UI_RelicIcon_15039_5", "67e3357c/958e2a4797b3f99ae0bbec58d833b790"),
+            ("UI_RelicIcon_15039_1", "67e3357c/0a8076edeee37ec87809cfe9fb51aa9b"),
+            ("UI_RelicIcon_15039_3", "67e3357c/e965cd4d4e3ecd6635a30c33e10a6f39"),
+            // 纺月的夜歌
+            ("UI_RelicIcon_20001_4", "68c0b17a/3780dc8210ded3449b65f3a4f62d02ff"),
+            ("UI_RelicIcon_20001_2", "68c0b17a/955b8c347f8defd00e0ae2248c088d35"),
+            ("UI_RelicIcon_20001_5", "68c0b17a/bc27ca2fcc47fbf6560a0f9df55f5468"),
+            ("UI_RelicIcon_20001_1", "68c0b17a/2c41136a7b454ed2a550690a5cbddcc7"),
+            ("UI_RelicIcon_20001_3", "68c0b17a/4c92772991c449fcd8ff9c18316c44de"),
+            // 穹境示现之夜
+            ("UI_RelicIcon_20002_4", "68c0b17a/1dc420da00a6356c8143ffd4efa7318a"),
+            ("UI_RelicIcon_20002_2", "68c0b17a/ee23c9177fe8e81b763989b155958bd5"),
+            ("UI_RelicIcon_20002_5", "68c0b17a/6ffcf691f4b751883552a4e0e0365345"),
+            ("UI_RelicIcon_20002_1", "68c0b17a/4f70f8e8ae0d9e0241a7da8d1bdb31cd"),
+            ("UI_RelicIcon_20002_3", "68c0b17a/76aa40871837d55897ea3b302014a1f8"),
+        ];
+
+        data.into_iter().collect()
+    };
 }

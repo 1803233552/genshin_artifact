@@ -5,7 +5,7 @@ use mona::artifacts::ArtifactSetName;
 use mona::common::item_config_type::ItemConfig;
 use crate::gen_meta::gen_locale::get_index_mapping;
 use crate::utils::config_to_json;
-use crate::utils::icon_hashmap::ICON_HASHMAP;
+use crate::utils::icon_hashmap::{ICON_HASHMAP, ICON_PATH_MAP};
 
 struct ArtifactMeta {
     name_locale: usize,
@@ -46,7 +46,12 @@ struct ArtifactMetaTemplate {
     artifacts: Vec<ArtifactMeta>
 }
 
-fn get_icon_hash(icon_hashmap: &HashMap<&str, &str>, icon: &str) -> String {
+fn get_icon_hash(icon_hashmap: &HashMap<&str, &str>, icon_path_map: &HashMap<&str, &str>, icon: &str) -> String {
+    // 先查找 ICON_PATH_MAP (新格式 directory/hash)
+    if let Some(&hash) = icon_path_map.get(icon) {
+        return hash.to_string();
+    }
+    // 再查找 ICON_HASHMAP (旧格式 单一hash)
     icon_hashmap.get(icon).map_or(String::new(), |&hash| hash.to_string())
 }
 
@@ -54,6 +59,7 @@ pub fn gen_artifact_meta_as_js_file() -> String {
     let mut data = Vec::new();
     let index_map = get_index_mapping();
     let icon_hashmap = &ICON_HASHMAP;
+    let icon_path_map = &ICON_PATH_MAP;
 
     for i in 1_usize..ArtifactSetName::LEN {
         let e: ArtifactSetName = num::FromPrimitive::from_usize(i).unwrap();
@@ -90,11 +96,11 @@ pub fn gen_artifact_meta_as_js_file() -> String {
             sand_icon: sand_icon.clone(),
             goblet_icon: goblet_icon.clone(),
             head_icon: head_icon.clone(),
-            flower_hash: get_icon_hash(icon_hashmap, flower_icon.as_str()),
-            feather_hash: get_icon_hash(icon_hashmap, feather_icon.as_str()),
-            sand_hash: get_icon_hash(icon_hashmap, sand_icon.as_str()),
-            goblet_hash: get_icon_hash(icon_hashmap, goblet_icon.as_str()),
-            head_hash: get_icon_hash(icon_hashmap, head_icon.as_str()),
+            flower_hash: get_icon_hash(icon_hashmap, icon_path_map, flower_icon.as_str()),
+            feather_hash: get_icon_hash(icon_hashmap, icon_path_map, feather_icon.as_str()),
+            sand_hash: get_icon_hash(icon_hashmap, icon_path_map, sand_icon.as_str()),
+            goblet_hash: get_icon_hash(icon_hashmap, icon_path_map, goblet_icon.as_str()),
+            head_hash: get_icon_hash(icon_hashmap, icon_path_map, head_icon.as_str()),
         })
     }
 

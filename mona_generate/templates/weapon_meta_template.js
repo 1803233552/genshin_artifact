@@ -1,12 +1,19 @@
 // generated file, do not edit
-// {% for weapon in weapons %}
+{% for weapon in weapons %}
+{# {% if weapon.name == "Azurelight" -%}
+import {{ weapon.name }}_tn from "@image/weapons/{{ weapon.name }}_tn"
+{% endif -%} #}
+{% if weapon.name != "Azurelight" -%}
 // import {{ weapon.name }}_tn from "@image/weapons/{{ weapon.name }}_tn"
-// {% endfor %}
+{% endif -%}
+{% endfor %}
 
 const template = "https://upload-bbs.mihoyo.com/game_record/genshin/equip/UI_EquipIcon_#.png"
 const newTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon_u9b0pg/#.png"
+const newerTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/#.png"
 const imageUrl = name => template.replace("#", name)
 const newImageUrl = hash => newTemplate.replace("#", hash)
+const getPath = path => newerTemplate.replace("#", path)
 
 export default {
 {% for weapon in weapons %}
@@ -15,11 +22,17 @@ export default {
         internalName: "{{ weapon.internal_name }}",
         nameLocale: {{weapon.name_index}},
         star: {{ weapon.star }},
-        {% if weapon.icon_hash == "" -%}
-        url: imageUrl("{{ weapon.internal_name }}"),
-        {% else -%}
+        {# {% if weapon.name == "Azurelight" -%}
+        url: {{ weapon.name }}_tn,
+        {%- else -%} #}
+        {% if weapon.icon_path != "" -%}
+        url: getPath("{{ weapon.icon_path }}"),
+        {%- else if weapon.icon_hash != "" -%}
         url: newImageUrl("{{ weapon.icon_hash }}"),
+        {%- else -%}
+        url: imageUrl("{{ weapon.internal_name }}"),
         {%- endif %}
+        {# {%- endif %} #}
         type: "{{ weapon.t }}",
 
         {% if weapon.effect.is_some() %}

@@ -6,7 +6,11 @@ import {{ b.name }}_image from "@image/{{ b.image }}"
 {% endfor %}
 
 const template = "https://upload-bbs.mihoyo.com/game_record/genshin/character_icon/UI_AvatarIcon_#.png"
+const newTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon_u9b0pg/#.png"
+const newerTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/#.png"
 const getImage = name => template.replace("#", name)
+const getHash = hash => newTemplate.replace("#", hash)
+const getPath = path => newerTemplate.replace("#", path)
 const templateWeapon = "https://upload-bbs.mihoyo.com/game_record/genshin/equip/UI_EquipIcon_#.png"
 const getImageW = name => templateWeapon.replace("#", name)
 const templateArtifact = "https://upload-bbs.mihoyo.com/game_record/genshin/equip/#.png"
@@ -23,11 +27,29 @@ export default {
         description: null,
         {% endif %}
         {% if b.image_type == "character" %}
-        badge: getImage("{{ b.character_internal_name }}"),
+            {% if b.icon_path != "" %}
+            badge: getPath("{{ b.icon_path }}"),
+            {% else if b.icon_hash != "" %}
+            badge: getHash("{{ b.icon_hash }}"),
+            {% else %}
+            badge: getImage("{{ b.character_internal_name }}"),
+            {% endif %}
         {% else if b.image_type == "weapon" %}
-        badge: getImageW("{{ b.weapon_internal_name }}"),
+            {% if b.icon_path != "" %}
+            badge: getPath("{{ b.icon_path }}"),
+            {% else if b.icon_hash != "" %}
+            badge: getHash("{{ b.icon_hash }}"),
+            {% else %}
+            badge: getImageW("{{ b.weapon_internal_name }}"),
+            {% endif %}
         {% else if b.image_type == "artifact" %}
-        badge: getImageA("{{ b.artifact_internal_name }}"),
+            {% if b.icon_path != "" %}
+            badge: getPath("{{ b.icon_path }}"),
+            {% else if b.icon_hash != "" %}
+            badge: getHash("{{ b.icon_hash }}"),
+            {% else %}
+            badge: getImageA("{{ b.artifact_internal_name }}"),
+            {% endif %}
         {% else %}
         badge: {{ b.name }}_image,
         {% endif %}

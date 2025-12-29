@@ -6,7 +6,7 @@ use mona::common::item_config_type::ItemConfig;
 use lazy_static::lazy_static;
 use crate::gen_meta::gen_locale::get_index_mapping;
 use crate::utils::config_to_json;
-use crate::utils::icon_hashmap::ICON_HASHMAP;
+use crate::utils::icon_hashmap::{ICON_HASHMAP, ICON_PATH_MAP};
 
 struct CharacterMeta {
     name: String,
@@ -15,6 +15,7 @@ struct CharacterMeta {
     name_locale: usize,
     // icon_name: String,
     icon_hash: String,
+    icon_path: String,
     star: usize,
     skill1_name_index: usize,
     skill2_name_index: usize,
@@ -43,6 +44,7 @@ pub fn gen_character_meta_as_js_file() -> String {
     let mut data: Vec<CharacterMeta> = Vec::new();
     let index_mapping = get_index_mapping();
     let icon_hashmap = &ICON_HASHMAP;
+    let avatar_path_map = &ICON_PATH_MAP;
 
     for i in 0_usize..CharacterName::LEN {
         let name_enum: CharacterName = num::FromPrimitive::from_usize(i).unwrap();
@@ -99,10 +101,14 @@ pub fn gen_character_meta_as_js_file() -> String {
         let icon_hash: String = icon_hashmap.get(meta.name.to_string().as_str())
             .map_or(String::new(), |&hash| hash.to_string());
 
+        let icon_path: String = avatar_path_map.get(meta.name.to_string().as_str())
+            .map_or(String::new(), |&path| path.to_string());
+
         data.push(CharacterMeta {
             name: meta.name.to_string(),
             internal_name: String::from(meta.internal_name),
             icon_hash,
+            icon_path,
             name_locale,
             star: meta.star as usize,
             skill1_name_index: *index_mapping.get(&meta.skill_name1).unwrap(),

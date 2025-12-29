@@ -1,7 +1,9 @@
 const template = "https://upload-bbs.mihoyo.com/game_record/genshin/equip/#.png"
 const newTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon_u9b0pg/#.png"
+const newerTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/#.png"
 const getIcon = name => template.replace("#", name)
 const getHash = hash => newTemplate.replace("#", hash)
+const getPath = path => newerTemplate.replace("#", path)
 
 export default {
     {% for a in artifacts %}
@@ -33,7 +35,11 @@ export default {
             {% if a.flower_hash == "" -%}
             url: getIcon("{{ a.flower_icon }}")
             {% else -%}
+            {% if a.flower_hash.contains("/") -%}
+            url: getPath("{{ a.flower_hash }}")
+            {% else -%}
             url: getHash("{{ a.flower_hash }}")
+            {%- endif -%}
             {%- endif -%}
         },
         {%- endif %}
@@ -43,7 +49,11 @@ export default {
             {% if a.feather_hash == "" -%}
             url: getIcon("{{ a.feather_icon }}")
             {% else -%}
+            {% if a.feather_hash.contains("/") -%}
+            url: getPath("{{ a.feather_hash }}")
+            {% else -%}
             url: getHash("{{ a.feather_hash }}")
+            {%- endif -%}
             {%- endif -%}
         },
         {%- endif %}
@@ -53,7 +63,11 @@ export default {
             {% if a.sand_hash == "" -%}
             url: getIcon("{{ a.sand_icon }}")
             {% else -%}
+            {% if a.sand_hash.contains("/") -%}
+            url: getPath("{{ a.sand_hash }}")
+            {% else -%}
             url: getHash("{{ a.sand_hash }}")
+            {%- endif -%}
             {%- endif -%}
         },
         {%- endif %}
@@ -63,7 +77,11 @@ export default {
             {% if a.goblet_hash == "" -%}
             url: getIcon("{{ a.goblet_icon }}")
             {% else -%}
+            {% if a.goblet_hash.contains("/") -%}
+            url: getPath("{{ a.goblet_hash }}")
+            {% else -%}
             url: getHash("{{ a.goblet_hash }}")
+            {%- endif -%}
             {%- endif -%}
         },
         {%- endif %}
@@ -73,7 +91,11 @@ export default {
             {% if a.head_hash == "" -%}
             url: getIcon("{{ a.head_icon }}")
             {% else -%}
+            {% if a.head_hash.contains("/") -%}
+            url: getPath("{{ a.head_hash }}")
+            {% else -%}
             url: getHash("{{ a.head_hash }}")
+            {%- endif -%}
             {%- endif -%}
         },
         {%- endif %}

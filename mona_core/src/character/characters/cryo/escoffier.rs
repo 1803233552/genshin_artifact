@@ -87,6 +87,7 @@ pub const ESCOFFIER_STATIC_DATA: CharacterStaticData = CharacterStaticData {
 pub struct EscoffierEffect {
     pub hydro_cryo_count: usize,
     pub after_burst: bool,
+    pub constellation: i32,
 }
 
 impl EscoffierEffect {
@@ -98,6 +99,7 @@ impl EscoffierEffect {
         EscoffierEffect {
             hydro_cryo_count,
             after_burst,
+            constellation: common_data.constellation,
         }
     }
 }
@@ -124,6 +126,11 @@ impl<A: Attribute> ChangeAttribute<A> for EscoffierEffect {
                 attribute.set_value_by(AttributeName::ResMinusCryo, "爱可菲天赋：灵感浸入调味", resistance_reduction);
                 attribute.set_value_by(AttributeName::ResMinusHydro, "爱可菲天赋：灵感浸入调味", resistance_reduction);
             }
+        }
+        
+        // C1: 味蕾绽放的餐前旋舞 - 4人满水/冰队伍时，施放E或Q后冰元素暴击伤害提升60%
+        if self.constellation >= 1 && self.hydro_cryo_count == 4 && self.after_burst {
+            attribute.set_value_by(AttributeName::CriticalDamageCryo, "爱可菲一命：味蕾绽放的餐前旋舞", 0.6);
         }
     }
 }

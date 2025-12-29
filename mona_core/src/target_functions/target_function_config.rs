@@ -64,5 +64,9 @@ pub enum TargetFunctionConfig {
     WriothesleyDefault { punch_ratio: f64, melt_rate:f64 },
     MualaniDefault { vaporize_rate: f64 },
     IneffaDefault { overclocking_rate: f64 },
+    FlinsDefault { full_moon: bool },
+    NeferDefault { full_moon: bool },
+    AinoDefault { recharge_demand: f64 },
+    DurinDefault,
     NoConfig,
 }

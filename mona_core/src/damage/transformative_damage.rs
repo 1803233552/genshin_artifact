@@ -1,5 +1,8 @@
 use wasm_bindgen::prelude::*;
+use std::collections::HashMap;
+use serde::{Serialize, Deserialize};
 use crate::attribute::{Attribute, AttributeName, AttributeCommon};
+use crate::attribute::complicated_attribute_graph::ComplicatedAttributeGraph;
 use crate::common::{Element, SkillType};
 use crate::common::reaction_type::TransformativeType;
 use crate::enemies::Enemy;
@@ -20,6 +23,25 @@ pub struct TransformativeDamage {
     pub burgeon: f64,
     pub burning: f64,
     pub crystallize: f64,
+}
+
+/// 绽放反应伤害详细构成(用于前端显示)
+#[derive(Debug, Serialize, Deserialize)]
+pub struct BloomDamageDetail {
+    pub bloom: f64,                                    // 绽放最终伤害(期望)
+    pub hyperbloom: f64,                               // 超绽放最终伤害(期望)
+    pub burgeon: f64,                                  // 烈绽放最终伤害(期望)
+    pub bloom_base: f64,                               // 绽放剧变基础伤害
+    pub hyperbloom_base: f64,                          // 超绽放剧变基础伤害
+    pub burgeon_base: f64,                             // 烈绽放剧变基础伤害
+    pub extra_damage_ratio: HashMap<String, f64>,      // 额外提升倍率组成(基于EM,三个反应共用)
+    pub em: f64,                                       // 元素精通
+    pub em_bonus: f64,                                 // 元素精通加成
+    pub bloom_enhance: HashMap<String, f64>,           // 绽放增伤组成
+    pub hyperbloom_enhance: HashMap<String, f64>,      // 超绽放增伤组成
+    pub burgeon_enhance: HashMap<String, f64>,         // 烈绽放增伤组成
+    pub bloom_crit_rate: f64,                          // 绽放专属暴击率
+    pub bloom_crit_damage: f64,                        // 绽放专属暴击伤害
 }
 
 #[inline]
@@ -114,10 +136,20 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
     let enhance_burgeon = attribute.get_value(AttributeName::EnhanceBurgeon);
     let enhance_burning = attribute.get_value(AttributeName::EnhanceBurning);
 
-    let mut base_swirl = get_transformative_base(level, TransformativeType::SwirlPyro);
+    // 额外伤害提升：基于元素精通的倍率（如苍色祷歌）
+    let extra_bloom_ratio = attribute.get_value(AttributeName::ExtraDmgBloomRatioEM);
+    let extra_hyperbloom_ratio = attribute.get_value(AttributeName::ExtraDmgHyperbloomRatioEM);
+    let extra_burgeon_ratio = attribute.get_value(AttributeName::ExtraDmgBurgeonRatioEM);
+    
+    // 固定伤害加成（如苍色祷歌buff供队友使用）
+    let extra_bloom_dmg = attribute.get_value(AttributeName::BloomExtraDmg);
+    let extra_hyperbloom_dmg = attribute.get_value(AttributeName::HyperbloomExtraDmg);
+    let extra_burgeon_dmg = attribute.get_value(AttributeName::BurgeonExtraDmg);
+
+    let base_swirl = get_transformative_base(level, TransformativeType::SwirlPyro);
 
     // introduced by Yumemizuki Mizuki C1
-    base_swirl += attribute.get_value(AttributeName::SwirlExtraDmg);
+    let swirl_extra_dmg = attribute.get_value(AttributeName::SwirlExtraDmg);
 
     let base_overload = get_transformative_base(level, TransformativeType::Overload);
     let base_superconduct = get_transformative_base(level, TransformativeType::Superconduct);
@@ -146,18 +178,36 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
     let res_ratio_physical = enemy.get_resistance_ratio(Element::Physical, res_physical);
     let res_ratio_dendro = enemy.get_resistance_ratio(Element::Dendro, res_dendro);
 
-    let dmg_swirl_pyro = base_swirl * res_ratio_pyro * (1.0 + em_bonus + enhance_swirl_pyro);
-    let dmg_swirl_cryo = base_swirl * res_ratio_cryo * (1.0 + em_bonus + enhance_swirl_cryo);
-    let dmg_swirl_electro = base_swirl * res_ratio_electro * (1.0 + em_bonus + enhance_swirl_electro);
-    let dmg_swirl_hydro = base_swirl * res_ratio_hydro * (1.0 + em_bonus + enhance_swirl_hydro);
+    let dmg_swirl_pyro = (base_swirl * (1.0 + em_bonus + enhance_swirl_pyro) + swirl_extra_dmg) * res_ratio_pyro;
+    let dmg_swirl_cryo = (base_swirl * (1.0 + em_bonus + enhance_swirl_cryo) + swirl_extra_dmg) * res_ratio_cryo;
+    let dmg_swirl_electro = (base_swirl * (1.0 + em_bonus + enhance_swirl_electro) + swirl_extra_dmg) * res_ratio_electro;
+    let dmg_swirl_hydro = (base_swirl * (1.0 + em_bonus + enhance_swirl_hydro) + swirl_extra_dmg) * res_ratio_hydro;
     let dmg_overload = base_overload * res_ratio_pyro * (1.0 + em_bonus + enhance_overload);
     let dmg_superconduct = base_superconduct * res_ratio_cryo * (1.0 + em_bonus + enhance_superconduct);
     let dmg_shatter = base_shatter * res_ratio_physical * (1.0 + em_bonus + enhance_shatter);
     let dmg_electro_charged = base_electro_charged * res_ratio_electro * (1.0 + em_bonus + enhance_electro_charged);
-    let dmg_bloom = base_bloom * res_ratio_dendro * (1.0 + em_bonus + enhance_bloom);
-    let dmg_hyperbloom = base_hyperbloom * res_ratio_dendro * (1.0 + em_bonus + enhance_hyperbloom);
-    let dmg_burgeon = base_burgeon * res_ratio_dendro * (1.0 + em_bonus + enhance_burgeon);
-    let dmg_burning = base_burning * res_ratio_pyro * (1.0 + em_bonus + enhance_burning);
+    
+    // 绽放/超绽放/烈绽放：正确的公式
+    // 剧变基础 = 等级倍率 × 反应系数 × (1 + EM加成 + 反应增伤%)
+    // 额外提升 = EM × 额外提升倍率
+    // 最终伤害 = (剧变基础 + 额外提升) × 抗性系数 × (1 + 专属暴击率 × 专属暴击伤害)
+    let bloom_base = base_bloom * (1.0 + em_bonus + enhance_bloom);
+    let hyperbloom_base = base_hyperbloom * (1.0 + em_bonus + enhance_hyperbloom);
+    let burgeon_base = base_burgeon * (1.0 + em_bonus + enhance_burgeon);
+    
+    // 获取专属暴击率和暴击伤害(如菈乌玛天赋2初辉)
+    let bloom_crit_rate = attribute.get_value(AttributeName::CriticalBloom).min(1.0);
+    let bloom_crit_damage = attribute.get_value(AttributeName::CriticalDamageBloom);
+    
+    // 计算期望伤害(包含暴击)
+    // 公式：(基础 + EM×倍率 + 固定加成) × 抗性 × (1 + 暴击率×暴击伤害)
+    let dmg_bloom = (bloom_base + em * extra_bloom_ratio + extra_bloom_dmg) * res_ratio_dendro * (1.0 + bloom_crit_rate * bloom_crit_damage);
+    let dmg_hyperbloom = (hyperbloom_base + em * extra_hyperbloom_ratio + extra_hyperbloom_dmg) * res_ratio_dendro * (1.0 + bloom_crit_rate * bloom_crit_damage);
+    let dmg_burgeon = (burgeon_base + em * extra_burgeon_ratio + extra_burgeon_dmg) * res_ratio_dendro * (1.0 + bloom_crit_rate * bloom_crit_damage);
+    
+    let burning_crit_rate = attribute.get_value(AttributeName::CriticalBurning).min(1.0);
+    let burning_crit_damage = attribute.get_value(AttributeName::CriticalDamageBurning);
+    let dmg_burning = base_burning * res_ratio_pyro * (1.0 + em_bonus + enhance_burning) * (1.0 + burning_crit_rate * burning_crit_damage);
     let shield_crystallize = CRYSTALLIZE_BASE[level - 1] * (1.0 + 40.0 / 9.0 * em / (em + 1400.0));
 
     TransformativeDamage {
@@ -187,3 +237,78 @@ pub fn swirl_without_element<A: Attribute>(level: usize, attribute: &A, res_rati
 
     base * res_ratio * (1.0 + em_bonus + enhance_swirl_base)
 }
+
+/// 获取绽放反应的详细伤害构成（用于前端显示详细信息）
+/// 注意：此函数需要使用 ComplicatedAttributeGraph 来获取详细组成
+pub fn get_bloom_damage_detail(level: usize, attribute: &ComplicatedAttributeGraph, enemy: &Enemy) -> BloomDamageDetail {
+    let enhance_bloom = attribute.get_value(AttributeName::EnhanceBloom);
+    let enhance_hyperbloom = attribute.get_value(AttributeName::EnhanceHyperbloom);
+    let enhance_burgeon = attribute.get_value(AttributeName::EnhanceBurgeon);
+
+    // 获取额外伤害提升倍率及其组成
+    // 三个反应使用相同的属性(取第一个有值的)
+    let extra_ratio_comp = {
+        let bloom_comp = attribute.get_attribute_composition(AttributeName::ExtraDmgBloomRatioEM);
+        if bloom_comp.sum() > 0.0 {
+            bloom_comp
+        } else {
+            let hyperbloom_comp = attribute.get_attribute_composition(AttributeName::ExtraDmgHyperbloomRatioEM);
+            if hyperbloom_comp.sum() > 0.0 {
+                hyperbloom_comp
+            } else {
+                attribute.get_attribute_composition(AttributeName::ExtraDmgBurgeonRatioEM)
+            }
+        }
+    };
+    
+    let extra_bloom_ratio = attribute.get_value(AttributeName::ExtraDmgBloomRatioEM);
+    let extra_hyperbloom_ratio = attribute.get_value(AttributeName::ExtraDmgHyperbloomRatioEM);
+    let extra_burgeon_ratio = attribute.get_value(AttributeName::ExtraDmgBurgeonRatioEM);
+
+    // 获取增伤组成
+    let bloom_enhance_comp = attribute.get_attribute_composition(AttributeName::EnhanceBloom);
+    let hyperbloom_enhance_comp = attribute.get_attribute_composition(AttributeName::EnhanceHyperbloom);
+    let burgeon_enhance_comp = attribute.get_attribute_composition(AttributeName::EnhanceBurgeon);
+
+    // 获取专属暴击率和暴击伤害
+    let bloom_crit_rate = attribute.get_value(AttributeName::CriticalBloom).min(1.0);
+    let bloom_crit_damage = attribute.get_value(AttributeName::CriticalDamageBloom);
+
+    let base_bloom = get_transformative_base(level, TransformativeType::Bloom);
+    let base_hyperbloom = get_transformative_base(level, TransformativeType::Hyperbloom);
+    let base_burgeon = base_hyperbloom;
+
+    let em = attribute.get_em_all();
+    let em_bonus = get_em_bonus(em);
+
+    let res_dendro = attribute.get_enemy_res_minus(Element::Dendro, SkillType::NormalAttack);
+    let res_ratio_dendro = enemy.get_resistance_ratio(Element::Dendro, res_dendro);
+
+    // 剧变基础 = 等级倍率 × 反应系数 × (1 + EM加成 + 反应增伤%)
+    let bloom_transformative_base = base_bloom * (1.0 + em_bonus + enhance_bloom);
+    let hyperbloom_transformative_base = base_hyperbloom * (1.0 + em_bonus + enhance_hyperbloom);
+    let burgeon_transformative_base = base_burgeon * (1.0 + em_bonus + enhance_burgeon);
+
+    // 最终伤害(期望) = (剧变基础 + EM×额外倍率) × 抗性 × (1 + 专属暴击率 × 专属暴击伤害)
+    let dmg_bloom = (bloom_transformative_base + em * extra_bloom_ratio) * res_ratio_dendro * (1.0 + bloom_crit_rate * bloom_crit_damage);
+    let dmg_hyperbloom = (hyperbloom_transformative_base + em * extra_hyperbloom_ratio) * res_ratio_dendro * (1.0 + bloom_crit_rate * bloom_crit_damage);
+    let dmg_burgeon = (burgeon_transformative_base + em * extra_burgeon_ratio) * res_ratio_dendro * (1.0 + bloom_crit_rate * bloom_crit_damage);
+
+    BloomDamageDetail {
+        bloom: dmg_bloom,
+        hyperbloom: dmg_hyperbloom,
+        burgeon: dmg_burgeon,
+        bloom_base: bloom_transformative_base,
+        hyperbloom_base: hyperbloom_transformative_base,
+        burgeon_base: burgeon_transformative_base,
+        extra_damage_ratio: extra_ratio_comp.0,
+        em,
+        em_bonus,
+        bloom_enhance: bloom_enhance_comp.0,
+        hyperbloom_enhance: hyperbloom_enhance_comp.0,
+        burgeon_enhance: burgeon_enhance_comp.0,
+        bloom_crit_rate,
+        bloom_crit_damage,
+    }
+}
+

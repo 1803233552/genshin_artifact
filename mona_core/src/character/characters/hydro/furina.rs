@@ -117,12 +117,43 @@ impl FurinaDamageEnum {
 
 pub struct FurinaEffect {
     pub c2_overflow: f64,
+    pub q_enable: bool,
+    pub q_fanfare: f64,
+    pub skill_level: usize,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for FurinaEffect {
     fn change_attribute(&self, attribute: &mut A) {
         let ratio = (self.c2_overflow * 0.0035).min(1.4);
         attribute.add_hp_percentage("C2「女人皆善变，仿若水中萍。」", ratio);
+        
+        // 普世欢腾（大招增伤）
+        if self.q_enable {
+            // 气氛值转化提升伤害比例：0.07% ~ 0.35% (Lv1 ~ Lv15)
+            // Lv10: 0.25%, 满气氛值400时 = 400 × 0.25% = 100%
+            // Lv15: 0.35%, 满气氛值400时 = 400 × 0.35% = 140%
+            let damage_conversion_rates = [
+                0.0007, 0.0009, 0.0011, 0.0013, 0.0015, 0.0017, 0.0019, 0.0021, 
+                0.0023, 0.0025, 0.0027, 0.0029, 0.0031, 0.0033, 0.0035
+            ];
+            
+            // 气氛值转化受治疗加成比例：0.01% ~ 0.15% (Lv1 ~ Lv15)
+            let healing_conversion_rates = [
+                0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008,
+                0.0009, 0.0010, 0.0011, 0.0012, 0.0013, 0.0014, 0.0015
+            ];
+            
+            // 限制气氛值范围 0-400
+            let fanfare_value = self.q_fanfare.max(0.0).min(400.0);
+            let skill_index = (self.skill_level - 1).min(14);
+            
+            // 伤害提升 = 气氛值 × 转化比例
+            let damage_bonus = fanfare_value * damage_conversion_rates[skill_index];
+            let healing_bonus = fanfare_value * healing_conversion_rates[skill_index];
+            
+            attribute.set_value_by(AttributeName::BonusBase, "普世欢腾", damage_bonus);
+            attribute.set_value_by(AttributeName::HealingBonus, "普世欢腾", healing_bonus);
+        }
     }
 }
 
@@ -198,6 +229,22 @@ impl CharacterTrait for Furina {
                 en: "Fanfare Above the Limit"
             ),
             config: ItemConfigType::Float { min: 0.0, max: 400.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "q_enable",
+            title: locale!(
+                zh_cn: "「普世欢腾」生效",
+                en: "\"Universal Revelry\" Active"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "q_fanfare",
+            title: locale!(
+                zh_cn: "普世欢腾气氛值",
+                en: "Universal Revelry Fanfare"
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 400.0, default: 300.0 }
         }
     ]);
 
@@ -312,9 +359,15 @@ impl CharacterTrait for Furina {
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
         match *config {
-            CharacterConfig::Furina { c2_overflow } => Some(Box::new(FurinaEffect {
-                c2_overflow
-            })),
+            CharacterConfig::Furina { c2_overflow, q_enable, q_fanfare } => {
+                let (_, _, skill_level) = common_data.get_3_skill();
+                Some(Box::new(FurinaEffect {
+                    c2_overflow,
+                    q_enable,
+                    q_fanfare,
+                    skill_level: skill_level + 1, // 技能等级从0开始，需要+1
+                }))
+            },
             _ => None
         }
     }

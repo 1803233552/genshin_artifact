@@ -46,6 +46,8 @@ pub use sturdy_bone::SturdyBone;
 pub use peak_patrol_song::PeakPatrolSong;
 pub use calamity_of_eshu::CalamityOfEshu;
 pub use azurelight::Azurelight;
+pub use moonweaver_dawn::MoonweaverDawn;
+pub use serenitys_call::SerenitysCall;
 
 pub mod mistsplitter_reforged;
 pub mod aquila_favonia;
@@ -95,3 +97,5 @@ mod sturdy_bone;
 mod peak_patrol_song;
 mod calamity_of_eshu;
 mod azurelight;
+mod moonweaver_dawn;
+mod serenitys_call;

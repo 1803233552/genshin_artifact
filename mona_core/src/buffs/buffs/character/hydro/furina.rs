@@ -49,8 +49,8 @@ impl BuffMeta for BuffFurinaQ {
         image: BuffImage::Avatar(CharacterName::Furina),
         genre: BuffGenre::Character,
         description: Some(crate::common::i18n::locale!(
-            zh_cn: "芙宁娜元素爆发：基于芙宁娜持有的「气氛值」，附近的队伍中所有角色造成的伤害提升，受治疗加成提升。气氛值上限为300。",
-            en: "Furina Elemental Burst: Based on the \"Fanfare\" stacks Furina possesses, all nearby party members' DMG and Incoming Healing Bonus is increased. Max Fanfare: 300.",
+            zh_cn: "芙宁娜元素爆发：基于芙宁娜持有的「气氛值」，附近的队伍中所有角色造成的伤害提升，受治疗加成提升。气氛值上限为400。",
+            en: "Furina Elemental Burst: Based on the \"Fanfare\" stacks Furina possesses, all nearby party members' DMG and Incoming Healing Bonus is increased. Max Fanfare: 400.",
         )),
         from: BuffFrom::Character(CharacterName::Furina),
     };
@@ -71,7 +71,7 @@ impl BuffMeta for BuffFurinaQ {
                 zh_cn: "气氛值",
                 en: "Fanfare Stacks",
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 300.0, default: 200.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 400.0, default: 300.0 }
         }
     ]);
 
@@ -81,8 +81,8 @@ impl BuffMeta for BuffFurinaQ {
             _ => (1, 0.0)
         };
         
-        // 将氛围值转换为整数（范围 0-300）
-        let fanfare_value = (fanfare_value.round() as usize).min(300) as f64;
+        // 将氛围值转换为整数（范围 0-400）
+        let fanfare_value = (fanfare_value.round() as usize).min(400) as f64;
 
         Box::new(BuffFurinaQ {
             skill_level, fanfare_value

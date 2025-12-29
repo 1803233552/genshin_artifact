@@ -54,12 +54,31 @@ pub const YUMEMIZUKI_MIZUKI_SKILL: YumemizukiMizukiSkillType = YumemizukiMizukiS
 
 struct YumemizukiMizukiEffect {
     pub talent2_rate: f64,
+    pub e_bonus: f64,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for YumemizukiMizukiEffect {
     fn change_attribute(&self, attribute: &mut A) {
         let em_bonus = self.talent2_rate * 100.0;
         attribute.set_value_by(AttributeName::ElementalMastery, "天赋「昼想夜梦」", em_bonus);
+
+        let targets = [
+            AttributeName::EnhanceSwirlPyro,
+            AttributeName::EnhanceSwirlHydro,
+            AttributeName::EnhanceSwirlCryo,
+            AttributeName::EnhanceSwirlElectro
+        ];
+
+        for target in targets {
+            let e_bonus = self.e_bonus;
+            attribute.add_edge1(
+                AttributeName::ElementalMastery,
+                target,
+                Box::new(move |em, _| em * e_bonus),
+                Box::new(move |grad, _, _| (grad * e_bonus, 0.0)),
+                "梦见月瑞希E技能被动"
+            );
+        }
     }
 }
 
@@ -210,9 +229,14 @@ impl CharacterTrait for YumemizukiMizuki {
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
         match *config {
-            CharacterConfig::YumemizukiMizuki { talent2_rate } => Some(Box::new(YumemizukiMizukiEffect {
-                talent2_rate
-            })),
+            CharacterConfig::YumemizukiMizuki { talent2_rate } => {
+                let s2 = common_data.skill2;
+                let e_bonus = YUMEMIZUKI_MIZUKI_SKILL.e_bonus[s2];
+                Some(Box::new(YumemizukiMizukiEffect {
+                    talent2_rate,
+                    e_bonus
+                }))
+            },
             _ => None
         }
     }

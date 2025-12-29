@@ -94,13 +94,19 @@ pub const SKIRK_STATIC_DATA: CharacterStaticData = CharacterStaticData {
 pub struct SkirkEffect {
     pub death_crossing_stacks: usize,
     pub team_has_hydro_cryo: bool,
+    pub c2_atk_bonus: bool,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for SkirkEffect {
     fn change_attribute(&self, attribute: &mut A) {
-        // Passive 1: Mutual Weapons Mentorship - 队伍中拥有水或冰元素角色时，元素战技等级+1
+        // Passive 1: Mutual Weapons Mentorship - 队伍中拥有水或冰元素角色时,元素战技等级+1
         if self.team_has_hydro_cryo {
             attribute.set_value_by(AttributeName::BonusElementalSkill, "丝柯克天赋：诸武相授", 0.15);
+        }
+        
+        // C2: 攻击力提升70%基础攻击力
+        if self.c2_atk_bonus {
+            attribute.add_atk_percentage("丝柯克二命：攻击力提升", 0.70);
         }
         
         // Passive 3: Return to Oblivion (万流归寂) - 死河渡断层数提供七相一闪模式和元素爆发的伤害加成
@@ -208,6 +214,14 @@ impl CharacterTrait for Skirk {
                 en: "Team Has Hydro & Cryo"
             ),
             config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "c2_atk_bonus",
+            title: locale!(
+                zh_cn: "二命攻击力提升",
+                en: "C2 ATK Bonus"
+            ),
+            config: ItemConfigType::Bool { default: false }
         }
     ]);
 
@@ -282,7 +296,9 @@ impl CharacterTrait for Skirk {
 
         // 蛇之狡谋加成 (仅对元素爆发)
         if matches!(s, BurstSlash | BurstFinalSlash) && cunning_stacks > 50 {
-            let cunning_bonus_stacks = ((cunning_stacks - 50).min(12)) as f64;
+            let constellation = context.character_common_data.constellation as usize;
+            let max_cunning_bonus = if constellation >= 2 { 22 } else { 12 };
+            let cunning_bonus_stacks = ((cunning_stacks - 50).min(max_cunning_bonus)) as f64;
             let cunning_bonus_ratio = SKIRK_SKILL.elemental_burst_cunning_bonus[s3] * cunning_bonus_stacks;
             
             // 对于斩击伤害，蛇之狡谋加成也需要×5
@@ -321,7 +337,9 @@ impl CharacterTrait for Skirk {
                         // 计算基础倍率+蛇之狡谋加成的总和
                         let mut base_with_cunning = ratio;
                         if cunning_stacks > 50 {
-                            let cunning_bonus_stacks = ((cunning_stacks - 50).min(12)) as f64;
+                            let constellation = context.character_common_data.constellation as usize;
+                            let max_cunning_bonus = if constellation >= 2 { 22 } else { 12 };
+                            let cunning_bonus_stacks = ((cunning_stacks - 50).min(max_cunning_bonus)) as f64;
                             let cunning_bonus_ratio = SKIRK_SKILL.elemental_burst_cunning_bonus[s3] * cunning_bonus_stacks;
                             if matches!(s, BurstSlash) {
                                 base_with_cunning += cunning_bonus_ratio * 5.0;
@@ -369,14 +387,15 @@ impl CharacterTrait for Skirk {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        let (death_crossing_stacks, team_has_hydro_cryo) = match config {
-            CharacterConfig::Skirk { death_crossing_stacks, team_has_hydro_cryo } => (*death_crossing_stacks, *team_has_hydro_cryo),
-            _ => (0, false),
+        let (death_crossing_stacks, team_has_hydro_cryo, c2_atk_bonus) = match config {
+            CharacterConfig::Skirk { death_crossing_stacks, team_has_hydro_cryo, c2_atk_bonus } => (*death_crossing_stacks, *team_has_hydro_cryo, *c2_atk_bonus),
+            _ => (0, false, false),
         };
 
         Some(Box::new(SkirkEffect {
             death_crossing_stacks,
             team_has_hydro_cryo,
+            c2_atk_bonus,
         }))
     }
 

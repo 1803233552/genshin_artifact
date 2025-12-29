@@ -1,5 +1,6 @@
 use serde::{Serialize, Deserialize};
-use rand::{Rng, thread_rng};
+use rand::Rng;
+use crate::common::random::get_rng;
 use num_derive::FromPrimitive;
 use strum_macros::{EnumCount as EnumCountMacro};
 
@@ -130,7 +131,7 @@ impl StatName {
         };
 
         let len = v.len();
-        let index: usize = thread_rng().gen::<usize>() % len;
+        let index: usize = get_rng().gen::<usize>() % len;
 
         v[index]
     }

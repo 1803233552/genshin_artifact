@@ -44,9 +44,15 @@ pub trait DamageBuilder {
 
     fn add_extra_res_minus(&mut self, key: &str, value: f64);
 
+    fn add_extra_independent_multiplier(&mut self, key: &str, value: f64);
+
     fn add_direct_moonelectro_ratio(&mut self, key: &str, value: f64);
 
-    fn add_direct_moonfall_ratio(&mut self, key: &str, value: f64);
+    fn add_direct_moonbloom_ratio(&mut self, key: &str, value: f64);
+
+    fn add_direct_moonbloom_extra_em_ratio(&mut self, key: &str, value: f64);
+
+    fn set_grass_count(&mut self, count: f64);
 
     fn damage(
         &self,

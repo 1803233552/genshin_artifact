@@ -16,7 +16,7 @@ use crate::target_functions::target_function_opt_config::TargetFunctionOptConfig
 use crate::team::TeamQuantization;
 use crate::weapon::{weapon_common_data::WeaponCommonData, Weapon};
 use crate::artifacts::{Artifact, ArtifactSetName};
-use crate::artifacts::effect_config::ArtifactEffectConfig;
+use crate::artifacts::effect_config::{ArtifactEffectConfig, ArtifactEffectConfigBuilder};
 use crate::enemies::Enemy;
 
 pub struct IneffaDefaultTargetFunction {
@@ -100,7 +100,10 @@ impl TargetFunction for IneffaDefaultTargetFunction {
     }
 
     fn get_default_artifact_config(&self, team_config: &TeamQuantization) -> ArtifactEffectConfig {
-        Default::default()
+        ArtifactEffectConfigBuilder::new()
+            .realm_mirror_night(2, 1)
+            .spin_moon_serenade(2, 1)
+            .build()
     }
 
     fn target(&self, attribute: &SimpleAttributeGraph2, character: &Character<SimpleAttributeGraph2>, weapon: &Weapon<SimpleAttributeGraph2>, artifacts: &[&Artifact], enemy: &Enemy) -> f64 {
@@ -112,43 +115,18 @@ impl TargetFunction for IneffaDefaultTargetFunction {
         type S = <Ineffa as CharacterTrait>::DamageEnumType;
         let config = CharacterSkillConfig::Ineffa;
 
-        // 一次薇尔琪塔放电伤害
+        // 1. 一次薇尔琪塔放电伤害 (普通雷伤)
         let dmg_vilkita = Ineffa::damage_internal::<SimpleDamageBuilder>(&context, S::VilkitaDischarge as usize, &config, None);
         let electro_damage = dmg_vilkita.normal.expectation;
 
-        // 一次反应月感电伤害（假设基于E技能触发，手动计算反应伤害）
-        let character_level = character.common_data.level;
-        let em = attribute.get_value(AttributeName::ElementalMastery);
-        
-        // 使用正确的等级系数和月感电基础倍率
-        let level_multiplier = LEVEL_MULTIPLIER[character_level - 1];
-        let moonelectro_base_multiplier = 1.8; // 月感电基础倍率
-        let em_multiplier = 1.0 + (6.0 * em) / (em + 2000.0);
-        
-        // 获取月感电相关加成
-        let moonelectro_base_enhance = attribute.get_value(AttributeName::EnhanceMoonelectroBase); // 被动天赋基础伤害提升
-        let moonelectro_enhance = attribute.get_value(AttributeName::EnhanceMoonelectro); // 一命伤害提升
-        let crit_rate = attribute.get_value(AttributeName::CriticalBase).min(1.0);
-        let crit_damage = attribute.get_value(AttributeName::CriticalDamageBase);
-        let resistance_ratio = enemy.get_resistance_ratio(Element::Electro, 0.0);
-        
-        // 反应月感电计算：等级系数 × 基础倍率 × (1+基础提升%) × (1+EM加成) × (1+月感电增伤%) × 抗性系数 × 暴击区
-        let enhanced_base_multiplier = moonelectro_base_multiplier * (1.0 + moonelectro_base_enhance);
-        let moonelectro_base_damage = level_multiplier * enhanced_base_multiplier * (1.0 + moonelectro_enhance);
-        let moonelectro_reaction_damage = moonelectro_base_damage * em_multiplier * 
-                                         (1.0 + crit_rate * crit_damage) * resistance_ratio;
+        // 2. 一次反应月感电伤害 (Reaction)
+        // 使用 SimpleDamageBuilder 自动计算的反应伤害，确保包含所有加成（如通用月曜反应增伤、抗性削减等）
+        let moonelectro_reaction_damage = dmg_vilkita.moonelectro.map(|d| d.expectation).unwrap_or(0.0);
 
-        // 一次直伤月感电（天赋2：频率超限回路）
-        // 公式：直伤月感电 = 3 × 攻击力 × 倍率 × (1+基础提升%) × (1+(6×元素精通)/(元素精通+2000)+月感电增伤%) × 抗性系数 × 暴击区
-        let atk = attribute.get_atk(); // 使用完整的攻击力计算，包括所有来源
-        let talent_ratio = 0.65; // 天赋2：频率超限回路 65%攻击力
-        let multiplier_3x = 3.0; // 直伤月感电特有的3倍系数
-        
-        // 直伤月感电计算：3 × 攻击力 × 倍率 × (1+基础提升%) × (1+(6×元素精通)/(元素精通+2000)+月感电增伤%) × 抗性系数 × 暴击区
-        let direct_em_multiplier = 6.0 * em / (em + 2000.0); // 直伤月感电的元素精通加成公式
-        let direct_moonelectro_base = multiplier_3x * atk * talent_ratio * (1.0 + moonelectro_base_enhance);
-        let direct_moonelectro_damage = direct_moonelectro_base * (1.0 + direct_em_multiplier + moonelectro_enhance) * 
-                                       (1.0 + crit_rate * crit_damage) * resistance_ratio;
+        // 3. 一次直伤月感电 (天赋2：频率超限回路)
+        // 使用 SimpleDamageBuilder 自动计算的直伤月感电，确保公式与引擎一致
+        let dmg_overclocking = Ineffa::damage_internal::<SimpleDamageBuilder>(&context, S::TalentOverclocking as usize, &config, None);
+        let direct_moonelectro_damage = dmg_overclocking.direct_moonelectro.map(|d| d.expectation).unwrap_or(0.0);
 
         // 总伤害 = 一次反应月感电 + 一次直伤月感电 + 一次薇尔琪塔放电伤害
         let total_damage = electro_damage + moonelectro_reaction_damage + direct_moonelectro_damage;

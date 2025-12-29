@@ -13,6 +13,7 @@ pub mod lyney;
 pub mod chevreuse;
 pub mod gaming;
 pub mod arlecchino;
+pub mod durin;
 mod mavuika;
 
 pub use amber::Amber;
@@ -30,4 +31,5 @@ pub use lyney::Lyney;
 pub use chevreuse::Chevreuse;
 pub use gaming::Gaming;
 pub use arlecchino::Arlecchino;
+pub use durin::Durin;
 pub use mavuika::Mavuika;

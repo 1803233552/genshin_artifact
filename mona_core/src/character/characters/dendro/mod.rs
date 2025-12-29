@@ -8,6 +8,8 @@ pub mod baizhu;
 pub mod kirara;
 mod emilie;
 mod kinich;
+mod nefer;
+mod lauma;
 
 pub use collei::Collei;
 pub use tighnari::Tighnari;
@@ -19,3 +21,5 @@ pub use baizhu::Baizhu;
 pub use kirara::Kirara;
 pub use emilie::Emilie;
 pub use kinich::Kinich;
+pub use nefer::Nefer;
+pub use lauma::Lauma;

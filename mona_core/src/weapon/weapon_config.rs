@@ -37,6 +37,8 @@ pub enum WeaponConfig {
     PeakPatrolSong { stack: f64, rate: f64 },
     CalamityOfEshu { rate: f64 },
     Azurelight { after_skill: bool, zero_energy: bool },
+    MoonweaverDawn { max_energy: f64 },
+    SerenitysCall { rate: f64, full_moon: bool },
 
     // claymore
     WolfsGravestone { rate: f64 },
@@ -65,6 +67,7 @@ pub enum WeaponConfig {
     FangOfTheMountainKing { stack: f64 },
     FruitfulHook { rate: f64 },
     AThousandBlazingSuns { rate1: f64, rate2: f64 },
+    MasterKey { enable: bool, moon_state: u8 },
 
     // Polearm
     EngulfingLightning { rate: f64 },
@@ -91,6 +94,9 @@ pub enum WeaponConfig {
     TamayurateiNoOhanashi { rate: f64 },
     FracturedHalo { after_skill_burst: bool, has_shield: bool },
     SymphonistOfScents { off_field_rate: f64, sweet_echoes_rate: f64 },
+    BloodsoakedRuins { after_burst_rate: f64, elegy_active: bool },
+    SacrificersStaff { stack: f64 },
+    ProspectorsShovel { moon_state: u8 },
 
     // Catalyst
     LostPrayerToTheSacredWinds { stack: f64 },
@@ -123,8 +129,13 @@ pub enum WeaponConfig {
     StarcallersWatch { use_buff: bool, rate: f64 },
     SunnyMorningSleepIn { rate1: f64, rate2: f64, rate3: f64 },
     VividNotions { rate1: f64, rate2: f64 },
+    NightweaversLookingGlass { northernmost_runo_active: bool, crescent_verse_active: bool },
+    ReliquaryOfTruth { false_secret_active: bool, true_moon_active: bool },
+    DawningFrost { rate_charged: f64, rate_skill: f64 },
+    EtherlightSpindlelute { rate: f64 },
+    BlackmarrowLantern { moon_state: u8 },
 
-    // Bow
+    // bow
     PolarStar { stack: usize },
     ThunderingPulse { stack: usize },
     ElegyOfTheEnd { rate: f64 },
@@ -155,6 +166,7 @@ pub enum WeaponConfig {
     ChainBreaker { count: usize },
     FlowerWreathedFeathers { stack: f64 },
     AstralVulturesCrimsonPlumage { rate: f64, different_count: usize },
+    SnareHook { enable: bool, moon_state: u8 },
 }
 
 impl Default for WeaponConfig {

@@ -4,6 +4,9 @@ pub mod archaic_petra;
 pub mod viridescent_venerer;
 pub mod tenacity_of_the_millelith;
 pub mod deepwood_memories;
+pub mod scroll_of_the_hero_of_cinder_city;
+pub mod spin_moon_serenade;
+pub mod realm_mirror_night;
 
 pub use instructor::BuffInstructor4;
 pub use noblesse_oblige::BuffNoblesseOblige4;
@@ -11,3 +14,6 @@ pub use archaic_petra::BuffArchaicPetra4;
 pub use viridescent_venerer::BuffViridescentVenerer4;
 pub use tenacity_of_the_millelith::BuffTenacityOfTheMillelith4;
 pub use deepwood_memories::BuffDeepwoodMemories4;
+pub use scroll_of_the_hero_of_cinder_city::BuffScrollOfTheHeroOfCinderCity4;
+pub use spin_moon_serenade::BuffSpinMoonSerenade;
+pub use realm_mirror_night::BuffRealmMirrorNight;

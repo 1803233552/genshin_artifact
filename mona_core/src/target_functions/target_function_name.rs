@@ -114,4 +114,9 @@ pub enum TargetFunctionName {
     YumemizukiMizukiDefault,
     VaresaDefault,
     IneffaDefault,
+    FlinsDefault,
+    NeferDefault,
+    LaumaDefault,
+    AinoDefault,
+    DurinDefault,
 }

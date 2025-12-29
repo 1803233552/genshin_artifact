@@ -2,7 +2,8 @@ use std::collections::HashMap;
 
 use mona_derive::{ArtifactData, EnumLen};
 use num_derive::FromPrimitive;
-use rand::{Rng, thread_rng};
+use rand::Rng;
+use crate::common::random::get_rng;
 use rand::distributions::{WeightedIndex};
 use rand::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -85,7 +86,7 @@ pub enum ArtifactSetName {
 impl ArtifactSetName {
     pub fn random() -> ArtifactSetName {
         let max = ArtifactSetName::WanderersTroupe as usize;
-        let mut rng = thread_rng();
+        let mut rng = get_rng();
         let n: usize = rng.gen::<usize>() % max;
         num::FromPrimitive::from_usize(n).unwrap()
     }
@@ -150,7 +151,7 @@ impl Artifact {
                 (StatName::ElementalMastery, 10.0),
             ],
             main_stat: (main_stat, main_stat_value),
-            id: thread_rng().gen()
+            id: get_rng().gen()
         }
     }
 
@@ -168,10 +169,10 @@ impl Artifact {
             star: 5,
             sub_stats: vec![],
             main_stat: (main_stat, StatName::artifact_main_stat_max_value(main_stat)),
-            id: thread_rng().gen()
+            id: get_rng().gen()
         };
 
-        let flag = thread_rng().gen::<usize>() % 3;
+        let flag = get_rng().gen::<usize>() % 3;
         let count = if flag == 0 { 4 } else { 3 };
 
         for _ in 0..count {
@@ -190,18 +191,18 @@ impl Artifact {
         self.level = (self.level / 4 + 1) * 4;
 
         if self.sub_stats.len() == 4 {
-            let index = thread_rng().gen::<usize>() % 4;
+            let index = get_rng().gen::<usize>() % 4;
             let stat_name = self.sub_stats[index].0;
-            let add_value = ARTIFACT_EFF5.get_value(stat_name, thread_rng().gen::<usize>() % 4);
+            let add_value = ARTIFACT_EFF5.get_value(stat_name, get_rng().gen::<usize>() % 4);
             self.sub_stats[index].1 += add_value;
         } else {
             let next_stat_name_dist = self.get_next_stat_name_dist().unwrap();
             let w = WeightedIndex::new(next_stat_name_dist.iter().map(|x| x.1)).unwrap();
-            let index = w.sample(&mut thread_rng());
+            let index = w.sample(&mut get_rng());
             let selected_main_stat = next_stat_name_dist[index].0;
 
             // random value;
-            let value_index = thread_rng().gen::<usize>() % 4;
+            let value_index = get_rng().gen::<usize>() % 4;
             let value = ARTIFACT_EFF5.get_value(selected_main_stat, value_index);
             self.sub_stats.push((selected_main_stat, value));
         }

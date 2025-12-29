@@ -71,12 +71,12 @@ impl ArtifactTrait for SpinMoonSerenade {
         ItemConfig {
             name: "moon_state",
             title: crate::common::i18n::locale!(zh_cn: "月兆状态", en: "Moon State"),
-            config: ItemConfigType::Int { min: 0, max: 2, default: 0 },
+            config: ItemConfigType::Int { min: 0, max: 2, default: 2 },
         },
         ItemConfig {
             name: "moon_reaction_bonus",
             title: crate::common::i18n::locale!(zh_cn: "月曜反应增伤", en: "Moon Reaction Bonus"),
-            config: ItemConfigType::Int { min: 0, max: 4, default: 0 },
+            config: ItemConfigType::Int { min: 0, max: 4, default: 1 },
         }
     ]);
 }

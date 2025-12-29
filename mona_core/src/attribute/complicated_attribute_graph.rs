@@ -111,7 +111,7 @@ impl Attribute for ComplicatedAttributeGraph {
         bwd: EdgeFunctionBwd,
         key: &str
     ) -> Self::EdgeHandle {
-        let mut rng = rand::thread_rng();
+        let mut rng = crate::common::random::get_rng();
         let id: usize = rng.gen();
         let edge = MyEdge {
             from1,

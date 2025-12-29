@@ -28,7 +28,20 @@ pub struct DamageAnalysis {
     pub moonelectro_base_compose: HashMap<String, f64>, // 月感电基础伤害提升组成
     pub direct_moonelectro_compose: HashMap<String, f64>, // 直伤月感电增伤组成
     pub direct_moonelectro_ratio: HashMap<String, f64>, // 直伤月感电倍率组成
+    pub moonbloom_compose: HashMap<String, f64>, // 月绽放增伤组成
+    pub moonbloom_base_compose: HashMap<String, f64>, // 月绽放基础伤害提升组成
+    pub moonbloom_veil_compose: HashMap<String, f64>, // 月绽放伪秘之帷增伤组成（独立乘区）
+    pub direct_moonbloom_compose: HashMap<String, f64>, // 直伤月绽放增伤组成
+    pub direct_moonbloom_ratio: HashMap<String, f64>, // 直伤月绽放倍率组成
+    pub direct_moonbloom_extra_em_ratio: HashMap<String, f64>, // 直伤月绽放额外提升倍率组成
+    pub moonbloom_base_damage: HashMap<String, f64>, // 月绽放基础伤害加成（乘法区之前，如奈芙尔一命）
+    pub direct_moonbloom_extra_fixed: HashMap<String, f64>, // 直伤月绽放额外固定伤害（乘法区之后，如菈乌玛苍色祷歌）
+    pub critical_moonbloom: HashMap<String, f64>, // 月绽放专属暴击率组成
+    pub critical_damage_moonbloom: HashMap<String, f64>, // 月绽放专属暴击伤害组成
     pub enhance_moon_reaction_compose: HashMap<String, f64>, // 月曜反应通用增伤组成
+    pub elevate_moonelectro_compose: HashMap<String, f64>, // 月感电反应擢升组成（独立乘区，作用于最终伤害）
+    pub elevate_moonbloom_compose: HashMap<String, f64>, // 月绽放反应擢升组成（独立乘区，作用于最终伤害）
+    pub independent_multiplier: HashMap<String, f64>, // 独立乘区
 
     pub def_minus: HashMap<String, f64>,
     pub def_penetration: HashMap<String, f64>,
@@ -46,6 +59,8 @@ pub struct DamageAnalysis {
     pub moonfall: Option<DamageResult>,
     pub moonelectro: Option<DamageResult>,
     pub direct_moonelectro: Option<DamageResult>, // 直伤月感电
+    pub moonbloom: Option<DamageResult>, // 月绽放
+    pub direct_moonbloom: Option<DamageResult>, // 直伤月绽放
 }
 
 pub struct HealAnalysis {

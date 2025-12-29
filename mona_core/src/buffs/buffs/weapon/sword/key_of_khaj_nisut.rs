@@ -16,7 +16,7 @@ pub struct BuffKeyOfKhajNisut {
 impl<A: Attribute> Buff<A> for BuffKeyOfKhajNisut {
     fn change_attribute(&self, attribute: &mut A) {
         let value = 0.0005 * self.refine as f64 + 0.0015;
-        attribute.set_value_by(AttributeName::ElementalMastery, "BUFF: 圣显之钥被动", value * self.hp);
+        attribute.set_value_by(AttributeName::ElementalMasteryExtra, "BUFF: 圣显之钥被动", value * self.hp);
     }
 }
 

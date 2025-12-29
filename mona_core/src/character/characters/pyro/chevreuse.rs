@@ -111,14 +111,20 @@ impl<A: Attribute> ChangeAttribute<A> for ChevreuseEffect {
     fn change_attribute(&self, attribute: &mut A) {
         attribute.set_value_by(AttributeName::ResMinusPyro, "天赋「尖兵协同战法」", 0.4 * self.talent1_rate);
         attribute.set_value_by(AttributeName::ResMinusElectro, "天赋「尖兵协同战法」", 0.4 * self.talent1_rate);
-        attribute.add_edge1(
+        let talent2_rate = self.talent2_rate;
+        attribute.add_edge2(
+            AttributeName::ATKBase,
             AttributeName::HP,
             AttributeName::ATKPercentage,
-            Box::new(|hp, _| -> f64 {
+            Box::new(move |atk_base, hp| {
                 let x = (hp / 1000.0).floor();
-                (x * 0.01).min(0.4)
+                atk_base * (x * 0.01).min(0.4) * talent2_rate
             }),
-            Box::new(|_x, _y, _grad| (0.0, 0.0)),
+            Box::new(move |grad, _atk_base, hp| {
+                let x = (hp / 1000.0).floor();
+                let ratio = (x * 0.01).min(0.4) * talent2_rate;
+                (grad * ratio, 0.0)
+            }),
             "天赋「纵阵武力统筹」"
         );
         if self.constellation >= 6 {

@@ -46,7 +46,7 @@ pub struct BuffSucroseTalent2 {
 impl<A: Attribute> Buff<A> for BuffSucroseTalent2 {
     fn change_attribute(&self, attribute: &mut A) {
         let v = self.em * 0.2;
-        attribute.set_value_by(AttributeName::ElementalMastery, "BUFF: 砂糖天赋「小小的慧风」", v);
+        attribute.set_value_by(AttributeName::ElementalMasteryExtra, "BUFF: 砂糖天赋「小小的慧风」", v);
     }
 }
 

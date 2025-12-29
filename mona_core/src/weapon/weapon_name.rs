@@ -61,6 +61,8 @@ pub enum WeaponName {
     PeakPatrolSong,
     CalamityOfEshu,
     Azurelight,
+    MoonweaverDawn,
+    SerenitysCall,
 
     // claymore
     WolfsGravestone,
@@ -102,6 +104,7 @@ pub enum WeaponName {
     FangOfTheMountainKing,
     FruitfulHook,
     AThousandBlazingSuns,
+    MasterKey,
 
     // polearm
     EngulfingLightning,
@@ -141,6 +144,9 @@ pub enum WeaponName {
     TamayurateiNoOhanashi,
     FracturedHalo,
     SymphonistOfScents,
+    BloodsoakedRuins,
+    SacrificersStaff,
+    ProspectorsShovel,
 
     // catalyst
     LostPrayerToTheSacredWinds,
@@ -187,6 +193,11 @@ pub enum WeaponName {
     StarcallersWatch,
     SunnyMorningSleepIn,
     VividNotions,
+    NightweaversLookingGlass,
+    ReliquaryOfTruth,
+    DawningFrost,
+    EtherlightSpindlelute,
+    BlackmarrowLantern,
 
     // bows
     PolarStar,
@@ -231,4 +242,5 @@ pub enum WeaponName {
     ChainBreaker,
     FlowerWreathedFeathers,
     AstralVulturesCrimsonPlumage,
+    SnareHook,
 }

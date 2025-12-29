@@ -18,6 +18,10 @@ impl<A: Attribute> Buff<A> for BuffCitlaliTalent1 {
 
         attribute.set_value_by(AttributeName::ResMinusPyro, "茜特菈莉「五重天的寒雨」", down * self.rate);
         attribute.set_value_by(AttributeName::ResMinusHydro, "茜特菈莉「五重天的寒雨」", down * self.rate);
+
+        if self.has_c2 {
+            attribute.set_value_by(AttributeName::ElementalMastery, "茜特菈莉C2", 250.0);
+        }
     }
 }
 
@@ -33,9 +37,9 @@ impl BuffMeta for BuffCitlaliTalent1 {
         genre: BuffGenre::Character,
         description: Some(locale!(
             zh_cn: "茜特菈莉天赋1。伊兹帕帕存在期间，队伍中附近的角色触发冻结反应或融化反应后，受本次反应影响的敌人的火元素与水元素抗性还会降低20%，持续12秒；此外，茜特菈莉还会恢复16点夜魂值，每8秒至多通过这种方式恢复一次夜魂值。\
-                <br>C2：伊兹帕帕存在期间，队伍中附近的角色触发冻结反应或融化反应后，受本次反应影响的敌人的火元素与水元素抗性还会额外降低20%，持续12秒，该效果需要解锁固有天赋「五重天的寒雨」。",
+                <br>C2：处于白曜护盾的庇护下或是伊兹帕帕跟随的其他角色的元素精通提升250点。伊兹帕帕存在期间，队伍中附近的角色触发冻结反应或融化反应后，受本次反应影响的敌人的火元素与水元素抗性还会额外降低20%，持续12秒，该效果需要解锁固有天赋「五重天的寒雨」。",
             en: "Citlali Talent1. While Itzpapa is on the field, after nearby party members trigger the Frozen or Melt reactions, the Pyro and Hydro RES of opponents affected by that reaction decreases by 20% for 12s. Additionally, Citlali will regain 16 Nightsoul points. Nightsoul points can be restored this way once every 8s.\
-                <br>C2: While Itzpapa is on the field, after nearby party members trigger Frozen or Melt, the opponent(s) affected by this reaction will have their Pyro and Hydro RES additionally decreased by 20% for 12s. You must first unlock the Passive Talent \"Mamaloaco's Frigid Rain\" to gain access to the above effect."
+                <br>C2: Characters shielded by the Opal Shield or followed by Itzpapa will have their Elemental Mastery increased by 250. While Itzpapa is on the field, after nearby party members trigger Frozen or Melt, the opponent(s) affected by this reaction will have their Pyro and Hydro RES additionally decreased by 20% for 12s. You must first unlock the Passive Talent \"Mamaloaco's Frigid Rain\" to gain access to the above effect."
         )),
         from: BuffFrom::Character(CharacterName::Citlali),
     };

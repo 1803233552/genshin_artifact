@@ -35,6 +35,9 @@ pub use mountain_bracing_bolt::MountainBracingBolt;
 pub use tamayuratei_no_ohanashi::TamayurateiNoOhanashi;
 pub use fractured_halo::FracturedHalo;
 pub use symphonist_of_scents::SymphonistOfScents;
+pub use bloodsoaked_ruins::BloodsoakedRuins;
+pub use sacrificers_staff::SacrificersStaff;
+pub use prospectors_shovel::ProspectorsShovel;
 
 pub mod engulfing_lightning;
 pub mod skyward_spine;
@@ -73,3 +76,6 @@ mod mountain_bracing_bolt;
 mod tamayuratei_no_ohanashi;
 mod fractured_halo;
 mod symphonist_of_scents;
+mod bloodsoaked_ruins;
+mod sacrificers_staff;
+mod prospectors_shovel;

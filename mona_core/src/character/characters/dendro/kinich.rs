@@ -80,7 +80,7 @@ impl KinichDamageEnum {
         use KinichDamageEnum::*;
         match *self {
             Normal1 | Normal2 | Normal3 | Normal4 => SkillType::NormalAttack,
-            Charged1 => SkillType::ChargedAttack,
+            Charged => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             E1 | E2 | E2_C2 | E2_C6 => SkillType::ElementalSkill,
@@ -89,9 +89,17 @@ impl KinichDamageEnum {
     }
 }
 
-// pub struct KinichEffect {
-//
-// }
+pub struct KinichEffect {
+    pub constellation: i32,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for KinichEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        if self.constellation >= 2 {
+            attribute.set_value_by(AttributeName::ResMinusDendro, "C2「星虎之掌」", 0.3);
+        }
+    }
+}
 
 pub struct Kinich;
 
@@ -185,7 +193,7 @@ impl CharacterTrait for Kinich {
             Plunging2 => KINICH_SKILL.plunging_dmg2[s1],
             Plunging3 => KINICH_SKILL.plunging_dmg3[s1],
             E1 => KINICH_SKILL.e_dmg1[s2],
-            E2 | E2_C2 => KINICH_SKILL.e_dmg1[s2],
+            E2 | E2_C2 => KINICH_SKILL.e_dmg2[s2],
             E2_C6 => 7.0,
             Q1 => KINICH_SKILL.q_dmg1[s3],
             Q2 => KINICH_SKILL.q_dmg2[s3],
@@ -231,7 +239,9 @@ impl CharacterTrait for Kinich {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+        Some(Box::new(KinichEffect {
+            constellation: common_data.constellation
+        }))
     }
 
     fn get_target_function_by_role(role_index: usize, team: &TeamQuantization, c: &CharacterCommonData, w: &WeaponCommonData) -> Box<dyn TargetFunction> {

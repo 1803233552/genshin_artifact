@@ -1,16 +1,22 @@
 /* eslint-disable */
 
+function loadModule(moduleName) {
+    const m = require(moduleName)
+    return m && m.default ? m.default : m
+}
+
 const path = require("path")
 const { readFileSync, existsSync } = require("fs")
 // const webpack = require("webpack")
 const { execSync } = require("child_process")
 const yaml = require("js-yaml")
 const MonacoWebpackPlugin = require("monaco-editor-webpack-plugin")
-const AutoImport = require("unplugin-auto-import/webpack")
-const Components = require("unplugin-vue-components/webpack")
+const AutoImport = loadModule("unplugin-auto-import/webpack")
+const Components = loadModule("unplugin-vue-components/webpack")
+const Icons = loadModule("unplugin-icons/webpack")
+const IconsResolver = loadModule("unplugin-icons/resolver")
+
 const { ElementPlusResolver } = require("unplugin-vue-components/resolvers")
-const IconsResolver = require("unplugin-icons/resolver")
-const Icons = require("unplugin-icons/webpack")
 
 const revision = execSync("git rev-parse HEAD").toString().trim().substring(0, 7)
 console.log("revision: ", revision)
@@ -81,6 +87,12 @@ const useCDN = !!customEnv["USE_CDN"]
 
 module.exports = {
     publicPath: process.env.PublicPath || '/',
+    css: {
+        extract: {
+            // 忽略 CSS 导入顺序以避免 mini-css-extract-plugin 的 Conflicting order 警告
+            ignoreOrder: true
+        }
+    },
     devServer: {
         proxy: {
             "^/api/compute_result/analysis": {
@@ -94,6 +106,8 @@ module.exports = {
         }
     },
     configureWebpack: {
+        // 指定构建目标为支持 async/await 的现代环境，避免 wasm async/await 警告
+        target: ["web", "es2017"],
         plugins: [
             AutoImport({
                 imports: ["vue"],

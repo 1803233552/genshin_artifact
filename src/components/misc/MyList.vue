@@ -20,6 +20,8 @@ export default {
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
+
 $height: 48px;
 
 ul, li {
@@ -39,7 +41,7 @@ li {
 
     &.active {
         color: #409EFF;
-        background-color: lighten(#ecf5ff, 0.1)
+        background-color: color.adjust(#ecf5ff, $lightness: 0.1%);
     }
 
     &:focus, &:hover {

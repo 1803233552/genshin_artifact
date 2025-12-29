@@ -22,15 +22,31 @@
             <div class="item">
                 <img :src="item.url" class="tn">
                 <span>{{ ta(item.nameLocale) }}</span>
+                <span v-if="props.showCount && artifactCountBySet[item.name]" style="margin-left: 4px; color: #909399">
+                    ({{ artifactCountBySet[item.name] }})
+                </span>
             </div>
         </el-option>
     </el-select>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue"
 import { artifactsData } from "@asset/artifacts"
 import { getArtifactThumbnailURL } from "@util/utils"
 import {useI18n} from "@/i18n/i18n"
+import { useArtifactStore } from "@/store/pinia/artifact"
+
+const artifactStore = useArtifactStore()
+
+const artifactCountBySet = computed(() => {
+    const counts: Record<string, number> = {}
+    for (const art of artifactStore.artifacts.value.values()) {
+        const setName = art.setName
+        counts[setName] = (counts[setName] || 0) + 1
+    }
+    return counts
+})
 
 let allArtifacts = Object.values(artifactsData)
 allArtifacts.sort((a: any, b: any) => {
@@ -59,7 +75,8 @@ interface Props {
     anyOption?: boolean,
     multiple?: boolean,
     multipleLimit?: number,
-    placeholder?: string
+    placeholder?: string,
+    showCount?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -68,7 +85,8 @@ const props = withDefaults(defineProps<Props>(), {
     anyOption: false,
     multiple: false,
     multipleLimit: 2,
-    placeholder: "Select"
+    placeholder: "Select",
+    showCount: false
 })
 
 const { t, ta } = useI18n()

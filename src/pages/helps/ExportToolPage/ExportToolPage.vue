@@ -38,13 +38,28 @@ const items = [
             {
                 label: "项目地址",
                 primary: true,
-                link: "https://github.com/wormtql/yas",
+                link: "https://github.com/1803233552/yas",
                 icon: IconFa6BrandsGithub
             }
         ]
     },
     {
-        name: "「天目」Amenoma",
+        name: "一些GOOD格式导出器",
+        description: "似乎只有英文版",
+        buttons: [
+            {
+                label: "项目地址",
+                primary: true,
+                link: "https://frzyc.github.io/genshin-optimizer/#/scanner",
+                icon: IconFa6BrandsGithub
+            }
+        ]
+    }
+]
+
+const nonActiveItems = [
+    {
+        name: "「天目」Amenoma（已停更）",
         description: "fork自Genshin Art Scanner",
         buttons: [
             {
@@ -54,10 +69,7 @@ const items = [
                 icon: IconFa6BrandsGithub
             }
         ]
-    }
-]
-
-const nonActiveItems = [
+    },
     {
         name: "Genshin Art Scanner（已停更）",
         description: "本地识别，基本实现全自动，无UI模式，速度大致每分钟100-200个",

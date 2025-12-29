@@ -15,6 +15,10 @@
                 <el-icon><i-ep-setting></i-ep-setting></el-icon>
                 <span>{{ t("nav.setup") }}</span>
             </el-menu-item>
+            <el-menu-item index="/theme">
+                <el-icon><i-ep-brush></i-ep-brush></el-icon>
+                <span>{{ t("nav.theme") }}</span>
+            </el-menu-item>
             <el-menu-item index="/account">
                 <el-icon><i-ep-user /></el-icon>
                 <span>{{ t("nav.account") }} / {{ currentAccountName }}</span>
@@ -76,6 +80,10 @@
                 <el-menu-item index="/playground">
                     <el-icon><i-fa6-solid-terminal /></el-icon>
                     {{ t("nav.playground") }}
+                </el-menu-item>
+                <el-menu-item index="/dsl-doc">
+                    <el-icon><i-ep-document /></el-icon>
+                    {{ t("nav.dslDoc") }}
                 </el-menu-item>
             </el-menu-item-group>
 

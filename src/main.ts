@@ -3,11 +3,13 @@ import "./styles/select.css";
 import 'element-plus/theme-chalk/display.css'
 
 import router from "./router/router"
+import { createPinia } from 'pinia'
 
 import { createApp, h } from 'vue'
 
 import App from './App.vue'
 import {initI18n} from "@/i18n/i18n"
+import { useThemeStore } from '@/store/pinia/theme'
 
 declare global {
     interface Window {
@@ -27,13 +29,23 @@ async function mount() {
         }
     })
 
+    // pinia
+    monaApp.use(createPinia())
+
     // i18n
     await initI18n()
 
     // vue router
     monaApp.use(router)
 
+    // 挂载应用
     monaApp.mount("#app")
+    
+    // 初始化主题 - 在应用挂载后立即应用
+    setTimeout(() => {
+        const themeStore = useThemeStore()
+        themeStore.applyTheme()
+    }, 100)
 
     window.monaApp = monaApp;
 }

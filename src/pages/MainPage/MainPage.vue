@@ -1,6 +1,6 @@
 <template>
 <!--    <div class="root-div">-->
-    <aside class="nav-bar mona-scroll-hidden" v-if="geSmall">
+    <aside class="nav-bar mona-scroll-hidden theme-card" v-if="geSmall">
         <side-bar></side-bar>
     </aside>
 
@@ -121,6 +121,10 @@ $header-height: 48px;
 
 .main {
     padding: $contentPadding;
+    background-color: var(--theme-background-color, #f5f7fa) !important;
+    color: var(--theme-text-color, #606266) !important;
+    min-height: 100vh;
+    transition: background-color 0.3s ease, color 0.3s ease;
 
     &.mobile {
         margin-top: 48px;
@@ -131,6 +135,8 @@ $header-height: 48px;
 
         .main-view {
             min-height: calc(100vh - 2 * #{$contentPadding});
+            background-color: transparent !important;
+            color: var(--theme-text-color, #606266) !important;
         }
     }
 }

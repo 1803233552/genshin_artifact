@@ -8,8 +8,9 @@
                 class="item"
             >
                 <div class="item-top">
-                    <el-checkbox v-model="item.checked">{{ item.name }}</el-checkbox>
-<!--                    <span class="name">{{ item.name }}</span>-->
+                    <el-checkbox v-model="item.checked">
+                        <span class="name-text">{{ item.name }}</span>
+                    </el-checkbox>
                 </div>
                 <div class="item-bottom">
                     <input type="text" v-model.number="item.value" class="input" />
@@ -63,6 +64,33 @@ export default {
 
     .name {
         margin: 0 4px;
+    }
+
+    .name-text {
+        display: inline-block;
+        max-width: 120px;
+        white-space: normal;
+        word-break: break-all;
+        vertical-align: middle;
+        line-height: 1.2;
+    }
+
+    :deep(.el-checkbox) {
+        display: flex;
+        align-items: flex-start;
+        height: auto;
+        margin-right: 0;
+
+        .el-checkbox__label {
+            white-space: normal;
+            word-break: break-all;
+            line-height: 1.2;
+            padding-left: 8px;
+        }
+
+        .el-checkbox__input {
+            margin-top: 2px;
+        }
     }
 
     .input {

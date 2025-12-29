@@ -4,11 +4,13 @@ import NewArtifactPotentialPage from "@page/NewArtifactPotentialPage"
 import CharacterDBPage from "@page/CharacterDBPage"
 import CharacterInfo from "@page/CharacterDBPage/CharacterInfo"
 import MonaPlaygroundPage from "@page/MonaPlaygroundPage"
+import DSLDocPage from "@page/DSLDocPage"
 import ArtifactsPage from "@page/ArtifactsPage"
 import CalcBestArtifactSetPage from "@/pages/CalcBestArtifactSetPage"
 import AccountPage from "@page/AccountPage"
 // import ExternalLinkPage from "@/pages/about/ExternalLinkPage"
 import SetupPage from "@page/SetupPage"
+import ThemeSettingsPage from "@page/ThemeSettingsPage"
 
 import { createRouter, createWebHashHistory, createWebHistory } from "vue-router"
 import {getRepo} from "@/api/repo"
@@ -44,11 +46,27 @@ const routes = [
         }
     },
     {
+        path: "/theme",
+        component: ThemeSettingsPage,
+        name: "theme",
+        meta: {
+            title: "主题设置"
+        }
+    },
+    {
         path: "/playground",
         component: MonaPlaygroundPage,
         name: "playground",
         meta: {
             title: "Playground",
+        }
+    },
+    {
+        path: "/dsl-doc",
+        component: DSLDocPage,
+        name: "dslDoc",
+        meta: {
+            title: "DSL文档",
         }
     },
     {

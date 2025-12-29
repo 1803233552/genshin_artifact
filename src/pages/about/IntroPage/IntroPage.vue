@@ -37,14 +37,14 @@
             <el-col :xs="24" :sm="12" class="mb16">
                 <use-case-item text="MONA" :icon="IconFa6BrandsGithub"
                                :description="t('intro.opensourceMonaDescription')"
-                               @click="newPage('https://github.com/wormtql/genshin_artifact')"
+                               @click="newPage('https://github.com/1803233552/genshin_artifact')"
                 ></use-case-item>
 
             </el-col>
             <el-col :xs="24" :sm="12" class="mb16">
                 <use-case-item text="Yas" :icon="IconFa6BrandsGithub"
                                :description="t('intro.opensourceYasDescription')"
-                               @click="newPage('https://github.com/wormtql/yas')"
+                               @click="newPage('https://github.com/1803233552/yas')"
                 ></use-case-item>
             </el-col>
         </el-row>
@@ -54,38 +54,94 @@
             <el-col :xs="24" :sm="8" class="mb16">
                 <use-case-item :text="t('intro.fbGithubIssue')" :icon="IconFa6BrandsGithub"
                                :description="t('intro.fbIssueDescription')"
-                               @click="newPage('https://github.com/wormtql/genshin_artifact/issues')"
+                               @click="newPage('https://github.com/1803233552/genshin_artifact/issues')"
                 ></use-case-item>
             </el-col>
             <el-col :xs="24" :sm="8" class="mb16">
                 <use-case-item :text="t('intro.fbQQ')" :icon="IconFa6BrandsQQ"
                                :description="t('intro.fbQQDescription')"
-                               @click="newPage('https://qm.qq.com/cgi-bin/qm/qr?k=yQaJgPzRmBgEXXk1uiqNbq7CIrq-0biW&jump_from=webapi')"
+                               @click="newPage('https://qm.qq.com/q/33s1QwGQ9q')"
                 ></use-case-item>
             </el-col>
             <el-col :xs="24" :sm="8" class="mb16">
                 <use-case-item :text="t('intro.fbNGA')" :icon="IconFa6SolidComment"
                                :description="t('intro.fbNGADescription')"
-                               @click="newPage('https://nga.178.com/read.php?tid=31180859')"
+                               @click="newPage('https://ngabbs.com/read.php?tid=44825398')"
                 ></use-case-item>
             </el-col>
         </el-row>
 
-        <h2>请莫娜吃饭</h2>
+        <h2>{{ t("intro.donate") }}</h2>
         <el-card style="margin-bottom: 16px" shadow="never">
             <el-alert
                 :closable="false"
-                title="才...才不是因为交不起服务器费呢。"
+                :title="t('intro.donateMessage')"
             ></el-alert>
             <!-- 暂未开通 -->
-            <div class="pay">
-                <span>微信支付：</span>
-                <img src="./wechat.png">
+            <div class="payment-grid">
+                <!-- 现作者 -->
+                <div class="payment-row">
+                    <div class="payment-item">
+                        <span>{{ t('intro.currentAuthorWechat') }}</span>
+                        <img :src="imageMap.wechat" @click="showImageModal('wechat', t('intro.currentAuthorWechat'))">
+                    </div>
+                    <div class="payment-item">
+                        <span>{{ t('intro.currentAuthorAlipay') }}</span>
+                        <img :src="imageMap.alipay" @click="showImageModal('alipay', t('intro.currentAuthorAlipay'))">
+                    </div>
+                    <div class="payment-item">
+                        <span>{{ t('intro.currentAuthorMiniProgram') }}</span>
+                        <img :src="imageMap.xcx" @click="showImageModal('xcx', t('intro.currentAuthorMiniProgram'))">
+                    </div>
+                    <div class="payment-item">
+                        <span>{{ t('intro.alipayRedPacket') }}</span>
+                        <img :src="imageMap.alipayRedPacket" @click="showImageModal('alipayRedPacket', t('intro.currentAuthorMiniProgram'))">
+                    </div>
+                </div>
+                
+                <!-- 原作者 -->
+                <div class="payment-row">
+                    <div class="payment-item">
+                        <span>{{ t('intro.originalAuthorWechat') }}</span>
+                        <img :src="imageMap.wechat1" @click="showImageModal('wechat1', t('intro.originalAuthorWechat'))">
+                    </div>
+                    <div class="payment-item">
+                        <span>{{ t('intro.originalAuthorAlipay') }}</span>
+                        <img :src="imageMap.alipay1" @click="showImageModal('alipay1', t('intro.originalAuthorAlipay'))">
+                    </div>
+                </div>
+                
+                <!-- 红包单独一行居中 -->
+                <!-- <div class="payment-row redpacket-row">
+                    <div class="payment-item redpacket-item">
+                        <span>{{ t('intro.alipayRedPacket') }}</span>
+                        <img :src="imageMap.alipayRedPacket" @click="showImageModal('alipayRedPacket', t('intro.alipayRedPacket'))">
+                    </div>
+                </div> -->
             </div>
-            <div class="pay">
-                <span>支付宝：</span>
-                <img src="./alipay.png">
-            </div>
+            
+            <!-- 图片放大模态框 -->
+            <el-dialog
+                v-model="imageModalVisible"
+                :title="modalImageTitle"
+                width="500px"
+                center
+                :show-close="true"
+                destroy-on-close
+            >
+                <div class="modal-image-container">
+                    <img 
+                        :src="modalImageSrc" 
+                        alt="二维码" 
+                        class="modal-image"
+                        @load="handleImageLoad"
+                        @error="handleImageError"
+                    >
+                </div>
+                <template #footer>
+                    <el-button @click="imageModalVisible = false">{{ t('intro.modalClose') }}</el-button>
+                </template>
+            </el-dialog>
         </el-card>
     </div>
 </template>
@@ -104,6 +160,14 @@ import IconFa6BrandsQQ from "~icons/fa6-brands/qq"
 import UseCaseItem from "./UseCaseItem.vue"
 import {useRouter} from "vue-router"
 import {useI18n} from "@/i18n/i18n"
+
+// 导入图片
+import wechatImg from './wechat.png'
+import alipayImg from './alipay.png'
+import wechat1Img from './wechat1.png'
+import alipay1Img from './alipay1.png'
+import alipayRedPacketImg from './alipayRedPacket.png'
+import xcxImg from './xcx.png'
 
 
 const version = process.env.MONA_VERSION
@@ -127,6 +191,39 @@ function newPage(url: string) {
 
 
 const feedback = ref("")
+
+// 图片放大模态框相关
+const imageModalVisible = ref(false)
+const modalImageSrc = ref("")
+const modalImageTitle = ref("")
+
+// 图片路径映射
+const imageMap = {
+    wechat: wechatImg,
+    alipay: alipayImg,
+    xcx: xcxImg,
+    wechat1: wechat1Img,
+    alipay1: alipay1Img,
+    alipayRedPacket: alipayRedPacketImg
+}
+
+function showImageModal(imageKey: string, title: string) {
+    const imageSrc = imageMap[imageKey as keyof typeof imageMap]
+    console.log('Opening modal with image:', imageKey, imageSrc)
+    modalImageSrc.value = imageSrc
+    modalImageTitle.value = title
+    imageModalVisible.value = true
+}
+
+function handleImageLoad(event: Event) {
+    const img = event.target as HTMLImageElement
+    console.log('Image loaded successfully:', img.src, 'Size:', img.naturalWidth, 'x', img.naturalHeight)
+}
+
+function handleImageError(event: Event) {
+    const img = event.target as HTMLImageElement
+    console.error('Image failed to load:', img.src)
+}
 
 function handleClickSubmitFeedback() {
     if (feedback.value === "") {
@@ -161,19 +258,125 @@ function handleClickSubmitFeedback() {
     margin-bottom: 16px;
 }
 
-.pay {
+.payment-grid {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 32px;
     margin-top: 20px;
+    max-width: 800px;
+}
+
+.payment-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    justify-items: center;
+}
+
+.redpacket-row {
+    grid-template-columns: 1fr;
+    justify-items: center;
+}
+
+.payment-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 200px;
 
     span {
-        width: 100px;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 1.3;
     }
 
     img {
+        width: 110px;
+        height: 110px;
+        display: block;
+        border: 1px solid var(--el-border-color-lighter);
+        border-radius: 8px;
+        background: var(--el-bg-color);
+        padding: 6px;
+        box-shadow: 0 2px 8px var(--el-box-shadow-light);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+        
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--el-box-shadow);
+        }
+    }
+}
+
+.redpacket-item {
+    max-width: 200px;
+}
+
+.modal-image-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    min-height: 200px;
+}
+
+.modal-image {
+    max-width: 100%;
+    max-height: 60vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px var(--el-box-shadow);
+    background: var(--el-bg-color);
+}
+
+/* 确保弹窗中的文本颜色适配主题 */
+::v-deep(.el-dialog__title) {
+    color: inherit !important;
+}
+
+::v-deep(.el-dialog__body) {
+    color: inherit !important;
+}
+
+::v-deep(.el-dialog__footer .el-button) {
+    color: inherit !important;
+}
+
+@media (max-width: 768px) {
+    .payment-grid {
+        gap: 24px;
+        max-width: 100%;
+    }
+    
+    .payment-row {
+        gap: 20px;
+    }
+    
+    .payment-item img {
         width: 96px;
         height: 96px;
-        display: block;
+    }
+}
+
+@media (max-width: 480px) {
+    .payment-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .payment-item {
+        max-width: 180px;
+    }
+    
+    .payment-item img {
+        width: 90px;
+        height: 90px;
     }
 }
 

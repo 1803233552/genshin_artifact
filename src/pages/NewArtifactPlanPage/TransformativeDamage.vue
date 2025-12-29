@@ -68,8 +68,8 @@ export default defineComponent({
             if (this.data.direct_moonelectro !== undefined) {
                 results.push({ value: this.data.direct_moonelectro, key: "direct_moonelectro" })
             }
-            if (this.data.moonfall !== undefined) {
-                results.push({ value: this.data.moonfall, key: "moonfall" })
+            if (this.data.direct_moonbloom !== undefined) {
+                results.push({ value: this.data.direct_moonbloom, key: "direct_moonbloom" })
             }
             
             return results

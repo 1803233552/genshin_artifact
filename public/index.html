@@ -12,16 +12,60 @@
 
 
     <style>
+        :root {
+            --theme-background-color: #0e0e0e;
+            --theme-text-color: #606266;
+            --theme-primary-color: #409EFF;
+        }
+        
         .loading {
             height: 100vh;
             width: 100vw;
             display: flex;
             align-items: center;
             justify-content: center;
+            background-color: var(--theme-background-color);
+            color: var(--theme-text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            flex-direction: column;
+        }
+        
+        .loading p {
+            color: var(--theme-text-color);
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 12px;
         }
     </style>
 
     <script>
+        // 主题初始化脚本 - 在 Vue 应用加载前应用用户保存的主题
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('mona-theme-current');
+                if (savedTheme) {
+                    const theme = JSON.parse(savedTheme);
+                    const root = document.documentElement;
+                    root.style.setProperty('--theme-background-color', theme.backgroundColor);
+                    root.style.setProperty('--theme-text-color', theme.textColor);
+                    root.style.setProperty('--theme-primary-color', theme.primaryColor);
+                    
+                    // 应用到 body 确保初始加载页面也能使用主题
+                    if (theme.backgroundType === 'image' && theme.backgroundImage) {
+                        document.body.style.backgroundImage = `url(${theme.backgroundImage})`;
+                        document.body.style.backgroundSize = 'cover';
+                        document.body.style.backgroundPosition = 'center';
+                        document.body.style.backgroundAttachment = 'fixed';
+                        document.body.style.backgroundRepeat = 'no-repeat';
+                    } else {
+                        document.body.style.backgroundColor = theme.backgroundColor;
+                    }
+                }
+            } catch (e) {
+                console.log('Theme initialization failed:', e);
+            }
+        })();
+        
         var _hmt = _hmt || [];
         (function () {
             var hm = document.createElement("script");
@@ -42,10 +86,8 @@
     <strong>好家伙，这年头还有不开启javascript的人吗</strong>
 </noscript>
 <div id="app">
-    <div class="loading"
-         style="display: flex; flex-direction: column; align-items: center"
-    >
-        <p style="margin-top: 12px">莫娜正在仰望星空，请稍安勿躁（狗头）</p>
+    <div class="loading">
+        <p>莫娜正在仰望星空，请稍安勿躁（狗头）</p>
     </div>
 </div>
 

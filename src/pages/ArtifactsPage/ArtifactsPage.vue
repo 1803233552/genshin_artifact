@@ -151,6 +151,7 @@
             <div class="filter-item">
                 <select-artifact-set v-model="filterSet" :multiple="true" :multiple-limit="1000"
                     :placeholder="t('misc.artifactSet')"
+                    show-count
                 ></select-artifact-set>
             </div>
 

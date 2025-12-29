@@ -66,6 +66,12 @@
 import ClientComp from './Client';
 import { CocogoatWebControl } from './webcontrol';
 import { importMonaJson } from '@util/artifacts';
+
+const isTauriRuntime = () => {
+    if (typeof window === 'undefined') return false;
+    if (window.__TAURI__ || window['__TAURI_INTERNALS__'] || window['__TAURI_IPC__']) return true;
+    return typeof navigator !== 'undefined' && navigator.userAgent?.includes('Tauri');
+};
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export default {
     components: {
@@ -78,15 +84,17 @@ export default {
     },
     emits: ['update:visible'],
     data() {
+        const isTauri = isTauriRuntime();
         return {
-            control: new CocogoatWebControl(),
-            connected: false,
-            step: 1,
+            isTauri,
+            control: isTauri ? null : new CocogoatWebControl(),
+            connected: isTauri ? true : false,
+            step: isTauri ? 3 : 1,
             statusText: '正在检查更新...',
             statusProgress: 0,
             form: {
                 'min-level': 0,
-                'min-star': 5,
+                'min-star': 4,
                 number: 0,
             },
             output: [],
@@ -94,17 +102,23 @@ export default {
             importBackupKumiDir: false,
             hwnd: -1,
             win7: navigator.userAgent.includes('NT 6'),
+            tauriListeners: [],
         };
     },
     watch: {
         visible(val) {
             if (val) {
-                this.connected = !!this.control.ws;
-                this.step = this.connected ? 2 : 1;
+                if (this.isTauri) {
+                    this.connected = true;
+                    if (this.step < 3) this.step = 3;
+                } else if (this.control) {
+                    this.connected = !!this.control.ws;
+                    this.step = this.connected ? 2 : 1;
+                }
             }
         },
         step(val) {
-            if (val === 2) {
+            if (!this.isTauri && val === 2) {
                 this.loopForUpdate();
             }
         },
@@ -116,17 +130,46 @@ export default {
             deep: true,
         },
     },
+    beforeUnmount() {
+        if (this.isTauri) {
+            this.cleanupTauriListeners();
+        }
+    },
     methods: {
         onConnected(hwnd) {
             this.connected = true;
             this.step = 2;
             this.hwnd = hwnd;
         },
+        cleanupTauriListeners() {
+            this.tauriListeners.forEach((off) => {
+                try {
+                    off();
+                } catch (e) {
+                    console.warn('unlisten failed', e);
+                }
+            });
+            this.tauriListeners = [];
+        },
+        buildCliArgs() {
+            return Object.keys(this.form).reduce((acc, key) => {
+                if (this.form[key] === 0) return acc;
+                return acc + `--${key} ${this.form[key]} `;
+            }, '').trim();
+        },
         async startScan() {
             this.step++;
+            this.output = [];
+            if (this.isTauri) {
+                await this.startScanViaTauri();
+                return;
+            }
+            if (!this.control) {
+                this.output.push('[YAS ERR!] 控制器未初始化');
+                return;
+            }
             this.control.ev.removeAllListeners('yas');
             this.control.ev.removeAllListeners('yas-output');
-            this.output = [];
             this.control.ev.on('yas', async (data) => {
                 this.output.push(`[YAS STAT] ${data}`);
                 if (data === 'exit') {
@@ -152,12 +195,41 @@ export default {
                 await this.control.activateWindow(this.hwnd);
             }
             this.control.wsInvoke('POST', '/api/yas', '', {
-                argv: Object.keys(this.form).reduce((acc, key) => {
-                    if (this.form[key] === 0) return acc;
-                    acc += `--${key} ${this.form[key]} `;
-                    return acc;
-                }, ''),
+                argv: this.buildCliArgs(),
             });
+        },
+        async startScanViaTauri() {
+            this.cleanupTauriListeners();
+            try {
+                const [{ listen }, { invoke }] = await Promise.all([
+                    import('@tauri-apps/api/event'),
+                    import('@tauri-apps/api/tauri'),
+                ]);
+
+                const unlistenOutput = await listen('yas-output', (event) => {
+                    if (typeof event.payload === 'string') {
+                        this.output.push(event.payload);
+                    }
+                });
+                const unlistenStatus = await listen('yas', (event) => {
+                    if (event.payload === 'exit') {
+                        this.output.push(`[YAS PROG] 正在整理识别结果...`);
+                    }
+                });
+                this.tauriListeners = [unlistenOutput, unlistenStatus];
+
+                this.output.push('[YAS STAT] started');
+                const result = await invoke('run_yas_artifact', {
+                    argv: this.buildCliArgs(),
+                });
+                importMonaJson(result, this.importDeleteUnseen, this.importBackupKumiDir);
+                this.output.push(`[YAS DONE] 圣遗物扫描完成，您可以关闭本窗口和辅助插件。`);
+            } catch (err) {
+                const message = err?.message || err;
+                this.output.push(`[YAS ERR!] ${message}`);
+            } finally {
+                this.cleanupTauriListeners();
+            }
         },
         async loopForUpdate() {
             const msglist = {

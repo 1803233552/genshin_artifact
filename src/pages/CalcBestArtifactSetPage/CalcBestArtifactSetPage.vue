@@ -112,7 +112,7 @@ async function doCalculation() {
     const loading = ElLoading.service({
         lock: true,
         fullscreen: true,
-        text: "莫娜占卜中"
+        text: t("misc", "monaCalculating")
     })
 
     const result = await wasmCalcBestArtifactSet(calcBestArtifactSetInterface.value, 120000)

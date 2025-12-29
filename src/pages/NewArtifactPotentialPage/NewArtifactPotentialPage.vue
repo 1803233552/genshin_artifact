@@ -254,24 +254,105 @@ const artifactsToBeDisplayed = computed((): [IArtifact, number][] => {
 
 // compute
 const potentialFunctionInterface = computed(() => {
+    const config = potentialFunctionConfig.value
+    
+    // 转换配置格式以匹配 Rust 端的枚举
+    let rustConfig
+    if (config === "NoConfig") {
+        rustConfig = "NoConfig"
+    } else if (typeof config === "object" && config[potentialFunctionName.value]) {
+        // 从 { ArtifactEff: {...} } 格式转换为 Rust 枚举格式
+        if (potentialFunctionName.value === "ArtifactEff") {
+            rustConfig = { "ArtifactEff": config[potentialFunctionName.value] }
+        } else {
+            rustConfig = "NoConfig"
+        }
+    } else {
+        rustConfig = "NoConfig"
+    }
+    
     return {
         name: potentialFunctionName.value,
-        config: potentialFunctionConfig.value
+        config: rustConfig
     }
 })
 
 function handleClickStart() {
     const artifactsWasm = getArtifactsWasm()
+    // 不再过滤低等级圣遗物，因为已经添加了递归深度限制
+    
+    // 数据验证和清理
+    let validArtifacts = 0
+    let fixedArtifacts = 0
+    artifactsWasm.forEach(artifact => {
+        if (artifact.level > 20) {
+            artifact.level = 20
+            fixedArtifacts++
+        } else if (artifact.level < 0) {
+            artifact.level = 0
+            fixedArtifacts++
+        } else if (!Number.isInteger(artifact.level)) {
+            artifact.level = Math.floor(artifact.level)
+            fixedArtifacts++
+        } else {
+            validArtifacts++
+        }
+    })
+    
+    if (fixedArtifacts > 0) {
+        console.warn(`修复了 ${fixedArtifacts} 个异常等级的圣遗物，有效圣遗物: ${validArtifacts}`)
+    }
+    
     const pfInterface = potentialFunctionInterface.value
-    // console.log(pfInterface)
+    console.log("pfInterface:", pfInterface)
+    console.log("potentialFunctionConfig:", potentialFunctionConfig.value)
+    console.log("artifactsWasm count:", artifactsWasm.length)
+    console.log("Sample artifacts levels:", artifactsWasm.slice(0, 10).map(a => a.level))
+
+    if (artifactsWasm.length === 0) {
+        ElMessage({
+            message: "没有圣遗物",
+            type: "warning"
+        })
+        return
+    }
 
     const loading = ElLoading.service({
-        text: "莫娜占卜中",
+        text: t("misc", "monaCalculating") + " 0%",
         lock: true,
         fullscreen: true
     })
 
-    wasmComputeArtifactPotential(pfInterface, artifactsWasm).then((res: any) => {
+    // 创建一个带进度回调的版本
+    const originalLog = console.log
+    let isHighPerformanceMode = true  // 假设开始是高性能模式
+    
+    console.log = function(message: any, ...args: any[]) {
+        if (typeof message === 'string') {
+            if (message.includes('计算进度:')) {
+                // 批处理模式的进度更新
+                isHighPerformanceMode = false
+                const match = message.match(/(\d+)%/)
+                if (match) {
+                    loading.setText(t("misc", "monaCalculatingProgress").replace('{0}', match[1]))
+                }
+            } else if (message.includes('high-performance') || message.includes('High-performance')) {
+                // 高性能模式消息
+                if (message.includes('Starting')) {
+                    loading.setText(t("misc", "monaCalculatingHighPerf"))
+                } else if (message.includes('completed')) {
+                    loading.setText(t("misc", "monaCalculatingComplete"))
+                }
+            } else if (message.includes('safe batch processing') || message.includes('Starting safe')) {
+                // 切换到安全模式
+                isHighPerformanceMode = false
+                loading.setText(t("misc", "monaCalculatingSafe"))
+            }
+        }
+        originalLog.call(console, message, ...args)
+    }
+
+    wasmComputeArtifactPotential(pfInterface, artifactsWasm, 600000).then((res: any) => {
         // console.log(results)
         results.value = res
     }).catch((e: any) => {
@@ -281,6 +362,8 @@ function handleClickStart() {
             type: "error"
         })
     }).finally(() => {
+        // 恢复原始的 console.log
+        console.log = originalLog
         loading.close()
     })
 }

@@ -1516,7 +1516,7 @@ function handleOptimizeArtifact() {
     const loading = ElLoading.service({
         lock: true,
         fullscreen: true,
-        text: "莫娜占卜中"
+        text: t("misc", "monaCalculating")
     })
 
     wasmSingleOptimize(optimizeInterface, artifacts).then(results => {
@@ -1665,10 +1665,6 @@ watch(() => accountStore.currentAccountId.value, () => {
         // top: 30px;
         width: 150px;
         opacity: 0.3;
-    }
-
-    .select-weapon {
-        // padding-left: 250px;
     }
 
     .weapon-extra-config {

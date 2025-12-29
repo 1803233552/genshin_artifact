@@ -1,6 +1,476 @@
+:root {
+    // 默认主题变量
+    --theme-primary-color: #409EFF;
+    --theme-background-color: #f5f7fa;
+    --theme-text-color: #606266;
+    --theme-card-background: #ffffff;
+    --theme-border-color: #EBEEF5;
+    --theme-background-image: none;
+    --theme-background-type: color;
+}
+
+// 强制所有页面元素应用主题
+html {
+    background-color: var(--theme-background-color) !important;
+}
+
 body {
     margin: 0;
     padding: 0;
+    background-color: var(--theme-background-color) !important;
+    color: var(--theme-text-color) !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    
+    // 确保背景图片设置能够正确应用
+    &[style*="background-image"] {
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        background-repeat: no-repeat !important;
+    }
+}
+
+// 应用容器强制主题
+#app {
+    background-color: var(--theme-background-color) !important;
+    color: var(--theme-text-color) !important;
+    min-height: 100vh;
+}
+
+// 主要容器的主题支持
+.main {
+    background-color: var(--theme-background-color) !important;
+    color: var(--theme-text-color) !important;
+}
+
+.main-view {
+    background-color: transparent !important;
+    color: var(--theme-text-color) !important;
+}
+
+// 页面内容区域主题支持
+.page-root, .theme-settings-page {
+    background-color: transparent !important;
+    color: var(--theme-text-color) !important;
+}
+
+// 主题相关的全局样式
+.theme-card {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    color: var(--theme-text-color) !important;
+}
+
+.theme-primary {
+    color: var(--theme-primary-color) !important;
+}
+
+.theme-background {
+    background-color: var(--theme-background-color) !important;
+}
+
+.theme-text {
+    color: var(--theme-text-color) !important;
+}
+
+// Element Plus组件主题覆盖
+.el-card {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    color: var(--theme-text-color) !important;
+}
+
+.el-button {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    color: var(--theme-text-color) !important;
+    
+    &:hover {
+        background-color: rgba(64, 158, 255, 0.1) !important;
+        border-color: var(--theme-primary-color) !important;
+        color: var(--theme-primary-color) !important;
+    }
+    
+    &.el-button--primary {
+        background-color: var(--theme-primary-color) !important;
+        border-color: var(--theme-primary-color) !important;
+        color: #ffffff !important;
+        
+        &:hover {
+            background-color: var(--theme-primary-color) !important;
+            border-color: var(--theme-primary-color) !important;
+            opacity: 0.8;
+        }
+    }
+    
+    &.el-button--success {
+        background-color: #67C23A !important;
+        border-color: #67C23A !important;
+        color: #ffffff !important;
+    }
+    
+    &.el-button--warning {
+        background-color: #E6A23C !important;
+        border-color: #E6A23C !important;
+        color: #ffffff !important;
+    }
+    
+    &.el-button--danger {
+        background-color: #F56C6C !important;
+        border-color: #F56C6C !important;
+        color: #ffffff !important;
+    }
+    
+    &.el-button--info {
+        background-color: #909399 !important;
+        border-color: #909399 !important;
+        color: #ffffff !important;
+    }
+}
+
+// Input Number 组件主题支持
+.el-input-number {
+    .el-input__wrapper {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        
+        .el-input__inner {
+            color: var(--theme-text-color) !important;
+        }
+    }
+    
+    .el-input-number__increase {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        color: var(--theme-text-color) !important;
+        
+        &:hover {
+            background-color: var(--theme-primary-color) !important;
+            color: #ffffff !important;
+        }
+        
+        &:active {
+            background-color: var(--theme-primary-color) !important;
+            color: #ffffff !important;
+        }
+    }
+    
+    .el-input-number__decrease {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        color: var(--theme-text-color) !important;
+        
+        &:hover {
+            background-color: var(--theme-primary-color) !important;
+            color: #ffffff !important;
+        }
+        
+        &:active {
+            background-color: var(--theme-primary-color) !important;
+            color: #ffffff !important;
+        }
+    }
+}
+
+// Radio Button 组件主题支持
+.el-radio-button {
+    .el-radio-button__inner {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        color: var(--theme-text-color) !important;
+        
+        &:hover {
+            background-color: rgba(64, 158, 255, 0.1) !important;
+            border-color: var(--theme-primary-color) !important;
+            color: var(--theme-primary-color) !important;
+        }
+    }
+    
+    &.is-active {
+        .el-radio-button__inner {
+            background-color: var(--theme-primary-color) !important;
+            border-color: var(--theme-primary-color) !important;
+            color: #ffffff !important;
+        }
+    }
+}
+
+// Weapon Extra Config 组件主题支持
+.weapon-extra-config {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    color: var(--theme-text-color) !important;
+    
+    .config-item {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        color: var(--theme-text-color) !important;
+    }
+    
+    .config-label {
+        color: var(--theme-text-color) !important;
+    }
+    
+    .config-value {
+        color: var(--theme-text-color) !important;
+        background-color: var(--theme-card-background) !important;
+    }
+}
+
+// Config Root 组件主题支持
+.config-root {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    color: var(--theme-text-color) !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    
+    .config {
+        background-color: transparent !important;
+        color: var(--theme-text-color) !important;
+    }
+    
+    .config-item {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        color: var(--theme-text-color) !important;
+    }
+    
+    .config-label {
+        color: var(--theme-text-color) !important;
+    }
+    
+    .config-value {
+        color: var(--theme-text-color) !important;
+        background-color: var(--theme-card-background) !important;
+    }
+    
+    // 配置项输入框
+    .el-input {
+        .el-input__wrapper {
+            background-color: var(--theme-card-background) !important;
+            border-color: var(--theme-border-color) !important;
+            
+            .el-input__inner {
+                color: var(--theme-text-color) !important;
+            }
+        }
+    }
+    
+    // 配置项选择器
+    .el-select {
+        .el-input__wrapper {
+            background-color: var(--theme-card-background) !important;
+            border-color: var(--theme-border-color) !important;
+        }
+    }
+    
+    // 配置项数字输入
+    .el-input-number {
+        .el-input__wrapper {
+            background-color: var(--theme-card-background) !important;
+            border-color: var(--theme-border-color) !important;
+            
+            .el-input__inner {
+                color: var(--theme-text-color) !important;
+            }
+        }
+        
+        .el-input-number__increase {
+            background-color: var(--theme-card-background) !important;
+            border-color: var(--theme-border-color) !important;
+            color: var(--theme-text-color) !important;
+            
+            &:hover {
+                background-color: var(--theme-primary-color) !important;
+                color: #ffffff !important;
+            }
+        }
+        
+        .el-input-number__decrease {
+            background-color: var(--theme-card-background) !important;
+            border-color: var(--theme-border-color) !important;
+            color: var(--theme-text-color) !important;
+            
+            &:hover {
+                background-color: var(--theme-primary-color) !important;
+                color: #ffffff !important;
+            }
+        }
+    }
+}
+
+// 特定配置组件主题支持
+.config-character {
+    background-color: transparent !important;
+    color: var(--theme-text-color) !important;
+    
+    .character-extra-config {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        color: var(--theme-text-color) !important;
+    }
+    
+    .config-character-skill {
+        color: var(--theme-text-color) !important;
+        
+        .skill-div {
+            color: var(--theme-text-color) !important;
+        }
+    }
+}
+
+.config-weapon {
+    background-color: transparent !important;
+    color: var(--theme-text-color) !important;
+    
+    .weapon-extra-config {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        color: var(--theme-text-color) !important;
+    }
+    
+    .select-weapon {
+        color: var(--theme-text-color) !important;
+    }
+}
+
+.config-target-function {
+    background-color: transparent !important;
+    color: var(--theme-text-color) !important;
+    
+    .target-function-detail {
+        color: var(--theme-text-color) !important;
+        
+        .detail-left {
+            color: var(--theme-text-color) !important;
+        }
+    }
+}
+
+// 通用配置标题
+.config-title {
+    color: var(--theme-text-color) !important;
+    font-weight: 500;
+}
+
+.el-dialog {
+    background-color: var(--theme-card-background) !important;
+    color: var(--theme-text-color) !important;
+}
+
+.el-form-item__label {
+    color: var(--theme-text-color) !important;
+}
+
+.el-input__wrapper {
+    background-color: var(--theme-card-background) !important;
+    
+    .el-input__inner {
+        color: var(--theme-text-color) !important;
+    }
+}
+
+// Cascader 输入框主题支持
+.el-cascader {
+    .el-input__wrapper {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        
+        .el-input__inner {
+            color: var(--theme-text-color) !important;
+        }
+        
+        .el-input__suffix {
+            color: var(--theme-text-color) !important;
+        }
+    }
+    
+    .el-input__prefix {
+        color: var(--theme-text-color) !important;
+    }
+}
+
+// Loading 组件主题支持
+.el-loading-mask {
+    background-color: rgba(0, 0, 0, 0.3) !important;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    
+    .el-loading-spinner {
+        .circular {
+            stroke: var(--theme-primary-color, #409EFF) !important;
+        }
+        
+        .el-loading-text {
+            color: var(--theme-text-color, #606266) !important;
+            font-weight: 500;
+            text-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+        }
+    }
+}
+
+.el-menu {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+}
+
+// Table 组件主题支持
+.el-table {
+    background-color: var(--theme-card-background) !important;
+    color: var(--theme-text-color) !important;
+    
+    .el-table__inner-wrapper {
+        background-color: var(--theme-card-background) !important;
+    }
+    
+    .el-table__header-wrapper {
+        background-color: var(--theme-card-background) !important;
+        
+        th {
+            background-color: var(--theme-card-background) !important;
+            color: var(--theme-text-color) !important;
+            border-color: var(--theme-border-color) !important;
+        }
+    }
+    
+    .el-table__body-wrapper {
+        background-color: var(--theme-card-background) !important;
+        
+        td {
+            background-color: var(--theme-card-background) !important;
+            color: var(--theme-text-color) !important;
+            border-color: var(--theme-border-color) !important;
+        }
+        
+        .el-table__row {
+            background-color: var(--theme-card-background) !important;
+            
+            &:hover {
+                background-color: rgba(64, 158, 255, 0.1) !important;
+            }
+        }
+    }
+    
+    .el-table__fixed {
+        background-color: var(--theme-card-background) !important;
+    }
+    
+    .el-table__fixed-right {
+        background-color: var(--theme-card-background) !important;
+    }
+}
+
+.el-menu-item {
+    color: var(--theme-text-color) !important;
+    
+    &:hover {
+        background-color: rgba(var(--theme-primary-color), 0.1) !important;
+    }
+    
+    &.is-active {
+        color: var(--theme-primary-color) !important;
+        background-color: rgba(var(--theme-primary-color), 0.1) !important;
+    }
 }
 
 * {
@@ -43,7 +513,22 @@ body {
 }
 
 .color-normal {
-    color: #606266;
+    color: var(--theme-text-color, #606266);
+}
+
+.theme-card {
+    background: var(--theme-card-background, #ffffff);
+    border: 1px solid var(--theme-border-color, #EBEEF5);
+    color: var(--theme-text-color, #606266);
+    transition: all 0.3s ease;
+}
+
+.theme-primary {
+    color: var(--theme-primary-color, #409EFF);
+}
+
+.theme-background {
+    background: var(--theme-background-color, #f5f7fa);
 }
 
 .br-3 {
@@ -119,6 +604,133 @@ body {
         width: 0;
         background: transparent;
     }
+}
+
+// 更多 Element Plus 组件主题支持
+.el-radio {
+    .el-radio__label {
+        color: var(--theme-text-color) !important;
+    }
+    
+    &.is-checked {
+        .el-radio__label {
+            color: var(--theme-primary-color) !important;
+        }
+    }
+}
+
+.el-checkbox {
+    .el-checkbox__label {
+        color: var(--theme-text-color) !important;
+    }
+    
+    &.is-checked {
+        .el-checkbox__label {
+            color: var(--theme-primary-color) !important;
+        }
+    }
+}
+
+.el-select {
+    .el-input__wrapper {
+        background-color: var(--theme-card-background) !important;
+        
+        .el-input__inner {
+            color: var(--theme-text-color) !important;
+        }
+    }
+}
+
+.el-select-dropdown {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    
+    .el-select-dropdown__item {
+        color: var(--theme-text-color) !important;
+        
+        &:hover {
+            background-color: rgba(64, 158, 255, 0.1) !important;
+        }
+        
+        &.selected {
+            background-color: var(--theme-primary-color) !important;
+            color: #ffffff !important;
+        }
+    }
+}
+
+.el-message-box {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    
+    .el-message-box__title {
+        color: var(--theme-text-color) !important;
+    }
+    
+    .el-message-box__content {
+        color: var(--theme-text-color) !important;
+    }
+}
+
+.el-drawer {
+    background-color: var(--theme-card-background) !important;
+    color: var(--theme-text-color) !important;
+    
+    .el-drawer__header {
+        color: var(--theme-text-color) !important;
+    }
+}
+
+// Cascader Panel 组件主题支持
+.el-cascader-panel {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    
+    .el-cascader-menu {
+        background-color: var(--theme-card-background) !important;
+        border-color: var(--theme-border-color) !important;
+        
+        .el-cascader-node {
+            color: var(--theme-text-color) !important;
+            
+            &:hover {
+                background-color: rgba(64, 158, 255, 0.1) !important;
+            }
+            
+            &.is-active {
+                background-color: var(--theme-primary-color) !important;
+                color: #ffffff !important;
+            }
+            
+            &.in-active-path {
+                color: var(--theme-primary-color) !important;
+            }
+            
+            .el-cascader-node__label {
+                color: inherit !important;
+            }
+            
+            .el-cascader-node__postfix {
+                color: var(--theme-text-color) !important;
+            }
+        }
+    }
+    
+    .el-scrollbar__bar {
+        background-color: var(--theme-border-color) !important;
+    }
+}
+
+// Cascader 下拉框主题支持
+.el-cascader__dropdown {
+    background-color: var(--theme-card-background) !important;
+    border-color: var(--theme-border-color) !important;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+// Cascader 下拉菜单高度设置
+.el-cascader-menu__wrap.el-scrollbar__wrap {
+    height: 250px !important; // 从默认的 204px 增加到 250px
 }
 
 //* {

@@ -5,6 +5,7 @@ import {artifactsData} from "@/assets/artifacts"
 import { toSnakeCase, deepCopy } from "@/utils/common"
 import { wasmGetArtifactsRankByCharacter } from "@/wasm"
 import {convertArtifact, convertArtifactStatNameBack} from "@/utils/converter"
+import { isGOODFormat, convertGOODToMona } from "@/utils/goodConverter"
 import type {
     ArtifactPosition,
     ArtifactSetName, ArtifactStatName,
@@ -101,6 +102,13 @@ interface ImportJsonResult {
 }
 
 export function importMonaJson(rawObj: any, removeNonExisting: boolean, backupImportDir: boolean): ImportJsonResult {
+    // 检测并转换 GOOD 格式
+    let processedObj = rawObj
+    if (isGOODFormat(rawObj)) {
+        console.log("Detected GOOD format, converting to Mona format...")
+        processedObj = convertGOODToMona(rawObj)
+    }
+
     // hash of level, main stat, sub stats, rarity, set name, slot
     let hashAll: Record<string, IArtifact> = {}
     // hash of level, main stat without value, sub stats without value, rarity, set name, slot
@@ -121,7 +129,7 @@ export function importMonaJson(rawObj: any, removeNonExisting: boolean, backupIm
     let upgradeCount = 0
     let newCount = 0
 
-    let importFlat: any[] = [].concat(rawObj.flower ?? []).concat(rawObj.feather ?? []).concat(rawObj.sand ?? []).concat(rawObj.cup ?? []).concat(rawObj.head ?? [])
+    let importFlat: any[] = [].concat(processedObj.flower ?? []).concat(processedObj.feather ?? []).concat(processedObj.sand ?? []).concat(processedObj.cup ?? []).concat(processedObj.head ?? [])
     for (let artifact of importFlat) {
         const h = hash(artifact)
         const hev = hashExceptValue(artifact)

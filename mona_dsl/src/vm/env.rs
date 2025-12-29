@@ -106,6 +106,10 @@ impl MonaEnv {
                     vaporize: damage.vaporize.clone(),
                     spread: damage.spread.clone(),
                     aggravate: damage.aggravate.clone(),
+                    direct_moonelectro: damage.direct_moonelectro.clone(),
+                    direct_moonbloom: damage.direct_moonbloom.clone(),
+                    moonelectro: damage.moonelectro.clone(),
+                    moonbloom: damage.direct_moonbloom.clone(),
                     is_heal: damage.is_heal,
                     is_shield: damage.is_shield
                 };

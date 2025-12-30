@@ -181,6 +181,8 @@ lazy_static! {
             ("MasterKey", "68c0b17a/bf204697b55c81571860b964707430e7"),
             ("ProspectorsShovel", "68c0b17a/5bd3fed061ae6bae4c084353c48df759"),
             ("SnareHook", "68c0b17a/8820ca86f5d001904454f08b286da125"),
+            ("DaybreakChronicles", "692f7d8b/1112f5bf9c69ad6a989b8cb259497f6c"),
+            ("AthameArtis", "692f7d8b/9708b5d495021c4c5472f1615be537e0"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),

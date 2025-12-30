@@ -56,6 +56,7 @@ pub enum WeaponName {
     SplendorOfTranquilWaters,
     UrakuMisugiri,
     Absolution,
+    AthameArtis,
     FluteOfEzpitzal,
     SturdyBone,
     PeakPatrolSong,
@@ -243,4 +244,5 @@ pub enum WeaponName {
     FlowerWreathedFeathers,
     AstralVulturesCrimsonPlumage,
     SnareHook,
+    DaybreakChronicles,
 }

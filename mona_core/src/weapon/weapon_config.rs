@@ -32,6 +32,7 @@ pub enum WeaponConfig {
     SplendorOfTranquilWaters { stack1: f64, stack2: f64 },
     UrakuMisugiri { rate: f64 },
     Absolution { stack: f64 },
+    AthameArtis { rate: f64, magus: bool },
     FluteOfEzpitzal { rate: f64 },
     SturdyBone { rate: f64 },
     PeakPatrolSong { stack: f64, rate: f64 },
@@ -167,6 +168,7 @@ pub enum WeaponConfig {
     FlowerWreathedFeathers { stack: f64 },
     AstralVulturesCrimsonPlumage { rate: f64, different_count: usize },
     SnareHook { enable: bool, moon_state: u8 },
+    DaybreakChronicles { #[serde(default)] rate: f64, #[serde(default)] magus: bool },
 }
 
 impl Default for WeaponConfig {

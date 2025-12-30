@@ -138,6 +138,7 @@ pub enum BuffName {
 
     // weapon
     FreedomSworn,
+    AthameArtis,
     SongOfBrokenPines,
     WolfsGravestone,
     ThrillingTalesOfDragonSlayers,

@@ -109,6 +109,7 @@ pub enum BuffConfig {
     KeyOfKhajNisut { refine: usize, hp: f64 },
     PeakPatrolSong { refine: usize, rate: f64, def: f64 },
     NightweaversLookingGlass { refine: usize, northernmost_runo_active: bool, crescent_verse_active: bool },
+    AthameArtis { refine: usize, magus: bool },
 
     ResonanceCryo2 { rate: f64 },
     ResonanceGeo2 { rate1: f64, rate2: f64 },

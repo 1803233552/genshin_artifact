@@ -41,6 +41,7 @@ pub use chain_breaker::ChainBreaker;
 pub use flower_wreathed_feathers::FlowerWreathedFeathers;
 pub use astral_vultures_crimson_plumage::AstralVulturesCrimsonPlumage;
 pub use snare_hook::SnareHook;
+pub use daybreak_chronicles::DaybreakChronicles;
 
 pub mod polar_star;
 pub mod thundering_pulse;
@@ -85,3 +86,4 @@ mod chain_breaker;
 mod flower_wreathed_feathers;
 mod astral_vultures_crimson_plumage;
 mod snare_hook;
+pub mod daybreak_chronicles;

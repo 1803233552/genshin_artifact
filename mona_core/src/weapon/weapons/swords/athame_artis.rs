@@ -44,7 +44,7 @@ impl WeaponTrait for AthameArtis {
         internal_name: "AthameArtis",
         weapon_type: WeaponType::Sword,
         weapon_sub_stat: Some(WeaponSubStatFamily::CriticalRate72),
-        weapon_base: WeaponBaseATKFamily::ATK674,
+        weapon_base: WeaponBaseATKFamily::ATK608,
         star: 5,
         #[cfg(not(target_family = "wasm"))]
         effect: Some(locale!(

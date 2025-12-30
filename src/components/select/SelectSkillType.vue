@@ -3,10 +3,10 @@
         :model-value="modelValue"
         @update:modelValue="$emit('update:modelValue', $event)"
     >
-        <el-radio-button label="NormalAttack">{{ t("skillType.a") }}</el-radio-button>
-        <el-radio-button label="ChargedAttack">{{ t("skillType.b") }}</el-radio-button>
-        <el-radio-button label="ElementalSkill">{{ t("skillType.e") }}</el-radio-button>
-        <el-radio-button label="ElementalBurst">{{ t("skillType.q") }}</el-radio-button>
+        <el-radio-button value="NormalAttack">{{ t("skillType.a") }}</el-radio-button>
+        <el-radio-button value="ChargedAttack">{{ t("skillType.b") }}</el-radio-button>
+        <el-radio-button value="ElementalSkill">{{ t("skillType.e") }}</el-radio-button>
+        <el-radio-button value="ElementalBurst">{{ t("skillType.q") }}</el-radio-button>
     </el-radio-group>
 </template>
 

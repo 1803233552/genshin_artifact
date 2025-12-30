@@ -14,6 +14,7 @@
     >
         <el-table-column
             :label="t('misc.type1')"
+            min-width="140"
         >
             <template #default="{ row }">
                 {{ t("dmg", row.key) }}

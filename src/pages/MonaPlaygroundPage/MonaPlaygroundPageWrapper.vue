@@ -10,7 +10,19 @@ import { loadScript } from "@/utils/common"
 
 async function loadMonaco() {
     const monacoBase = "https://s1.pstatp.com/cdn/expire-1-y/monaco-editor/0.31.1/min/vs"
-    await loadScript(monacoBase + "/loader.min.js")
+    // 如果已存在全局 monaco，直接返回
+    // 避免重复注入 AMD loader（loader.min.js）导致 "Duplicate definition of module '===anonymous1==='" 错误
+    // @ts-ignore
+    if (window.monaco) {
+        // @ts-ignore
+        return window.monaco
+    }
+
+    // 如果全局 require/AMD loader 已存在，则不要再次注入 script
+    // @ts-ignore
+    if (!window.require) {
+        await loadScript(monacoBase + "/loader.min.js")
+    }
     // @ts-ignore
     window.require.config({ paths: { vs: monacoBase } })
     // @ts-ignore

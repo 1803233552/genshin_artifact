@@ -86,7 +86,7 @@
                 <el-radio-button
                     v-for="(option, index) in params.options"
                     :key="index"
-                    :label="index"
+                    :value="index"
                 >{{ option }}</el-radio-button>
             </el-radio-group>
         </template>

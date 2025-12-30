@@ -87,12 +87,12 @@ const useCDN = !!customEnv["USE_CDN"]
 
 module.exports = {
     publicPath: process.env.PublicPath || '/',
-    css: {
-        extract: {
-            // 忽略 CSS 导入顺序以避免 mini-css-extract-plugin 的 Conflicting order 警告
-            ignoreOrder: true
-        }
-    },
+    // css: {
+    //     extract: {
+    //         // 忽略 CSS 导入顺序以避免 mini-css-extract-plugin 的 Conflicting order 警告
+    //         ignoreOrder: true
+    //     }
+    // },
     devServer: {
         proxy: {
             "^/api/compute_result/analysis": {

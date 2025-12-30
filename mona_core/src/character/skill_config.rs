@@ -10,7 +10,7 @@ fn default_false() -> bool {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub enum CharacterSkillConfig {
-    Albedo { fatal_count: usize },
+    Albedo { fatal_count: usize, #[serde(default)] c1: bool, #[serde(default)] c4_rate: f64, #[serde(default)] magus: bool, #[serde(default)] chalk_rate: f64, #[serde(default)] enemy_le_50: bool, #[serde(default)] own_fumo: bool, #[serde(default)] isotoma_team_rate: f64, #[serde(default)] fumo_team_rate: f64 },
     Aloy { coil_count: usize },
     AratakiItto { after_q: bool },
 

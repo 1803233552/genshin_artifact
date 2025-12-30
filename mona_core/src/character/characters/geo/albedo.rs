@@ -1,7 +1,9 @@
 use num_derive::FromPrimitive;
-use crate::attribute::Attribute;
+use crate::attribute::{Attribute, AttributeName};
+use crate::attribute::attribute::AttributeCommon;
 use crate::character::character_common_data::CharacterCommonData;
 use crate::common::{Element, WeaponType, StatName, SkillType, ChangeAttribute};
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::character::character_sub_stat::CharacterSubStatFamily;
 use crate::character::characters::geo::albedo::AlbedoDamageEnum::ETransientBlossom;
@@ -134,6 +136,94 @@ impl AlbedoDamageEnum {
 
 pub struct Albedo;
 
+
+
+pub struct AlbedoEffect {
+    pub fatal_count: usize,
+    pub magus: bool,
+    pub chalk_rate: f64,
+    pub enemy_le_50: bool,
+    pub own_fumo: bool,
+    // `c1_active` = 前端开关 && 命座>=1（在 new_effect 中计算）
+    pub c1_active: bool,
+    // `c4_active` = 前端开关 && 命座>=4（在 new_effect 中计算）
+    // `c4_active` = 命座>=4（在 new_effect 中计算）
+    pub c4_active: bool,
+    pub c4_rate: f64,
+    pub has_c2: bool,
+    pub isotoma_team_rate: f64,
+    pub fumo_team_rate: f64,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for AlbedoEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        // fatal_count 仍由 config 提供（没有合适的通用整数字段）
+        // 将 magus/chalk/own_fumo 的效果映射到通用属性：
+        if self.magus {
+            if self.enemy_le_50 {
+                attribute.set_value_by(AttributeName::BonusElementalSkill, "阿贝多-白垩色的威压(低血量)", 0.25 * self.chalk_rate);
+            }
+            if self.own_fumo {
+                attribute.set_value_by(AttributeName::DEFRatioElementalSkill, "阿贝多-白垩色的威压(瑰银)", 2.4 * self.chalk_rate);
+            }
+        }
+
+        // 如果存在二命，则将生灭计数的防御加成写入元素爆发专用的 DEFRatio 属性，供 damage_internal 使用
+        if self.has_c2 && self.fatal_count > 0 {
+            let stacks = std::cmp::min(self.fatal_count, 4);
+            attribute.set_value_by(AttributeName::DEFRatioElementalBurst, "阿贝多-显生之宙(二命)", stacks as f64 * 0.3);
+        }
+
+        // 一命伊甸之花：仅在 active 且 魔导·秘仪 开启时，自身防御提升50%
+        if self.c1_active && self.magus {
+            attribute.add_def_percentage("阿贝多-伊甸之花-C1", 0.5);
+        }
+
+        // 四命神性之陨：下落攻击伤害提高 30%（若魔导开启则为 60%），按 user-specified `c4_rate` 缩放
+        if self.c4_active && self.c4_rate > 0.0 {
+            let base = if self.magus { 0.60 } else { 0.30 };
+            let bonus = base * self.c4_rate;
+            attribute.set_value_by(AttributeName::BonusPlungingAttack, "阿贝多-神性之陨-C4", bonus);
+        }
+
+        // 追加：炼成阳华/瑰银 后的队伍防御增伤（按阿贝多总防御计算）
+        // 使用属性边（edge）将 DEF 映射到各类伤害 Bonus，这样能在属性合成阶段正确包含所有来源的 DEF。
+        // 阳华：每1000点防御提高4%，最多12%，再乘以 isotoma_team_rate
+        if self.isotoma_team_rate > 0.0 {
+            let isotoma_rate = self.isotoma_team_rate;
+            let fwd = Box::new(move |def_val: f64, _| {
+                let mut v = def_val / 1000.0 * 0.04;
+                if v > 0.12 { v = 0.12; }
+                v * isotoma_rate
+            });
+            let bwd = Box::new(move |grad: f64, _x1: f64, _x2: f64| (grad * (1.0/1000.0 * 0.04 * isotoma_rate), 0.0));
+
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusNormalAttack, fwd.clone(), bwd.clone(), "阿贝多-炼成阳华-普攻");
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusChargedAttack, fwd.clone(), bwd.clone(), "阿贝多-炼成阳华-重击");
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusPlungingAttack, fwd.clone(), bwd.clone(), "阿贝多-炼成阳华-下落");
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusElementalSkill, fwd.clone(), bwd.clone(), "阿贝多-炼成阳华-技能");
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusElementalBurst, fwd, bwd, "阿贝多-炼成阳华-爆发");
+        }
+
+        // 瑰银：每1000点防御提高10%，最多30%，再乘以 fumo_team_rate
+        if self.fumo_team_rate > 0.0 {
+            let fumo_rate = self.fumo_team_rate;
+            let fwd2 = Box::new(move |def_val: f64, _| {
+                let mut v = def_val / 1000.0 * 0.10;
+                if v > 0.30 { v = 0.30; }
+                v * fumo_rate
+            });
+            let bwd2 = Box::new(move |grad: f64, _x1: f64, _x2: f64| (grad * (1.0/1000.0 * 0.10 * fumo_rate), 0.0));
+
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusNormalAttack, fwd2.clone(), bwd2.clone(), "阿贝多-炼成瑰银-普攻");
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusChargedAttack, fwd2.clone(), bwd2.clone(), "阿贝多-炼成瑰银-重击");
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusPlungingAttack, fwd2.clone(), bwd2.clone(), "阿贝多-炼成瑰银-下落");
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusElementalSkill, fwd2.clone(), bwd2.clone(), "阿贝多-炼成瑰银-技能");
+            attribute.add_edge1(AttributeName::DEF, AttributeName::BonusElementalBurst, fwd2, bwd2, "阿贝多-炼成瑰银-爆发");
+        }
+    }
+}
+
 #[derive(Copy, Clone, FromPrimitive)]
 pub enum AlbedoRoleEnum {
     Sub
@@ -170,12 +260,78 @@ impl CharacterTrait for Albedo {
         ])
     };
 
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "fatal_count",
+            title: locale!(zh_cn: "Q-生灭之花(数量)", en: "Fatal Blossom Count"),
+            config: ItemConfigType::Int { min: 0, max: 10, default: 4 }
+        },
+        ItemConfig {
+            name: "c1",
+            title: locale!(zh_cn: "伊甸之花(C1)", en: "Edenic Flower C1"),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "c4_rate",
+            title: locale!(zh_cn: "神性之陨 应用比例", en: "C4 Application Rate"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
+        },
+        ItemConfig {
+            name: "magus",
+            title: locale!(zh_cn: "魔导·秘仪", en: "Magus (Magical Mystery)"),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "chalk_rate",
+            title: locale!(zh_cn: "白垩色的威压 生效比例", en: "Chalk Rate"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "enemy_le_50",
+            title: locale!(zh_cn: "敌人生命低于50%", en: "Enemy HP <= 50%"),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "own_fumo",
+            title: locale!(zh_cn: "存在自身瑰银", en: "Own Fumo Present"),
+            config: ItemConfigType::Bool { default: false }
+        }
+        ,
+        ItemConfig {
+            name: "isotoma_team_rate",
+            title: locale!(zh_cn: "炼成阳华 增伤比例", en: "Isotoma Team DEF->DMG Rate"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "fumo_team_rate",
+            title: locale!(zh_cn: "炼成瑰银 增伤比例", en: "Fumo Team DEF->DMG Rate (Magus)"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        }
+    ]);
+
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s = num::FromPrimitive::from_usize(s).unwrap();
-        let fatal_count = match *config {
-            CharacterSkillConfig::Albedo { fatal_count } => fatal_count,
-            _ => 0
+        // 优先使用通用属性（若 new_effect 已写入），否则退回到传入的 config
+        let attr_bonus_skill = context.attribute.get_value(AttributeName::BonusElementalSkill);
+        let attr_def_ratio_skill = context.attribute.get_value(AttributeName::DEFRatioElementalSkill);
+
+        let (fatal_count, magus, chalk_rate, enemy_le_50, own_fumo) = match *config {
+            CharacterSkillConfig::Albedo { fatal_count, magus, chalk_rate, enemy_le_50, own_fumo, .. } => {
+                // 若通用属性存在，则用之（视为 magus 已开启，并根据 DEFRatio 反推 chalk_rate）
+                let magus_final = magus || attr_bonus_skill > 0.0 || attr_def_ratio_skill > 0.0;
+                let chalk_final = if attr_def_ratio_skill > 0.0 {
+                    // attr_def_ratio_skill = 2.4 * chalk_rate => chalk_rate = attr_def_ratio_skill / 2.4
+                    attr_def_ratio_skill / 2.4
+                } else {
+                    chalk_rate
+                };
+                (fatal_count, magus_final, chalk_final, enemy_le_50, own_fumo)
+            }
+            _ => (0, false, 0.0, false, false)
         };
+
+        // 元素爆发专用的 DEFRatio 属性（若 new_effect 已写入，则通过属性系统生效）
 
         let s1 = context.character_common_data.skill1;
         let s2 = context.character_common_data.skill2;
@@ -202,8 +358,22 @@ impl CharacterTrait for Albedo {
         } else {
             builder.add_atk_ratio("技能倍率", ratio)
         }
-        if context.character_common_data.constellation >= 2 {
-            builder.add_def_ratio("阿贝多二命「显生之宙」", fatal_count as f64 * 0.3);
+        // 二命生灭计数的防御加成由属性系统统一写入（见 AlbedoEffect::change_attribute），
+        // damage_internal 不再在 builder 端重复添加，避免双重计入。
+
+        // 当魔导·秘仪开关开启时，应用“白垩色的威压”Buffed State
+        // - 对生命值低于50%的敌人：刹那之花造成伤害提高25%
+        // - 若场上存在由阿贝多自身生成的瑰银，还会额外增加相当于阿贝多防御力240%的伤害
+        // 上述效果均按用户设置的比例 `chalk_rate` 应用（0..1）以近似表示平均命中/生效比例
+        if magus {
+            if enemy_le_50 {
+                builder.add_extra_independent_multiplier("白垩色的威压·低血量增伤", 0.25 * chalk_rate);
+            }
+
+            if own_fumo {
+                // 额外基于防御的固定伤害部分：相当于防御的240% -> add_def_ratio 乘以 def
+                builder.add_def_ratio("白垩色的威压·瑰银加成", 2.4 * chalk_rate);
+            }
         }
 
         builder.damage(
@@ -217,7 +387,29 @@ impl CharacterTrait for Albedo {
     }
 
     fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+        // 将 common_data 的命座信息传入 effect，以便 effect 在属性阶段写入二命相关属性
+        match *_config {
+            CharacterConfig::Albedo { fatal_count, c1, c4_rate, magus, chalk_rate, enemy_le_50, own_fumo, isotoma_team_rate, fumo_team_rate } => {
+                let c1_constellation = _common_data.constellation >= 1;
+                let c4_constellation = _common_data.constellation >= 4;
+                let has_c2 = _common_data.constellation >= 2;
+                Some(Box::new(AlbedoEffect {
+                    fatal_count,
+                    magus,
+                    chalk_rate,
+                    enemy_le_50,
+                    own_fumo,
+                    c1_active: c1 && c1_constellation,
+                    // 不再使用前端开关，C4 仅由命座（>=4）控制；前端可通过 c4_rate=0 关闭效果
+                    c4_active: c4_constellation,
+                    c4_rate,
+                    has_c2,
+                    isotoma_team_rate,
+                    fumo_team_rate,
+                }))
+            }
+            _ => None
+        }
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {

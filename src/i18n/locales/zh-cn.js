@@ -378,6 +378,12 @@ export default {
         clear: "清空本地存储",
         confirmClear: "确定清空本地存储吗？",
         loading: "正在切换语言",
+        enemyDefaults: "敌人默认",
+        edit: "编辑",
+        restoreDefault: "恢复默认",
+        save: "保存",
+        saveSuccess: "保存成功",
+        saveFail: "保存失败",
     },
     skillType: {
         a: "普通攻击",

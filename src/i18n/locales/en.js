@@ -376,6 +376,12 @@ export default {
         clear: "Clear local storage",
         confirmClear: "Confirm clear local storage?",
         loading: "Switching language",
+        enemyDefaults: "Enemy Defaults",
+        edit: "Edit",
+        restoreDefault: "Restore Defaults",
+        save: "Save",
+        saveSuccess: "Saved successfully",
+        saveFail: "Save failed",
     },
     skillType: {
         a: "Normal Attack",

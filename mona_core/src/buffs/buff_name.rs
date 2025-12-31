@@ -32,6 +32,7 @@ pub enum BuffName {
     AlbedoTalent2,
     AlbedoC4,
     AlbedoC6,
+    AlbedoWitchEve,
     AloyTalent1,
     AratakiIttoC4,
     BeidouC6,

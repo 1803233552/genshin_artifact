@@ -1,4 +1,4 @@
-pub use albedo::{BuffAlbedoC4, BuffAlbedoC6, BuffAlbedoTalent2};
+pub use albedo::{BuffAlbedoC4, BuffAlbedoC6, BuffAlbedoTalent2, BuffAlbedoWitchEve};
 pub use aloy::BuffAloyTalent1;
 pub use aino::{BuffAinoC1, BuffAinoC6};
 pub use arataki_itto::BuffAratakiIttoC4;

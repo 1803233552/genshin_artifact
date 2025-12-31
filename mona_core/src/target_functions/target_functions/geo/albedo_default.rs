@@ -114,7 +114,7 @@ impl TargetFunction for AlbedoDefaultTargetFunction {
 
         type SkillEnum = <Albedo as CharacterTrait>::DamageEnumType;
 
-        let config = CharacterSkillConfig::Albedo { fatal_count: 4, c1: false, c4_rate: 1.0, magus: false, chalk_rate: 0.0, enemy_le_50: false, own_fumo: false, isotoma_team_rate: 0.0, fumo_team_rate: 0.0 };
+        let config = CharacterSkillConfig::Albedo { fatal_count: 4, c1: false, c4_rate: 1.0, magus: false, chalk_rate: 0.0, enemy_le_50: false, own_fumo: false, isotoma_team_rate: 0.0, fumo_team_rate: 0.0, c6_rate: 0.0 };
 
         let damage_transient_blossom = Albedo::damage::<SimpleDamageBuilder>(&context, SkillEnum::ETransientBlossom, &config, None);
         let damage_q_blossom = Albedo::damage::<SimpleDamageBuilder>(&context, SkillEnum::QFatalBlossom, &config, None);

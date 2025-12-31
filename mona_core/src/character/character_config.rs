@@ -35,7 +35,7 @@ pub enum CharacterConfig {
     Navia { talent2_character_count: usize },
     Gaming { hp_above50: bool, c2_rate: f64 },
     Xianyun { talent1_stack: f64, talent2_rate: f64, butianti_count: usize },
-    Albedo { fatal_count: usize, #[serde(default)] c1: bool, #[serde(default)] c4_rate: f64, #[serde(default)] magus: bool, #[serde(default)] chalk_rate: f64, #[serde(default)] enemy_le_50: bool, #[serde(default)] own_fumo: bool, #[serde(default)] isotoma_team_rate: f64, #[serde(default)] fumo_team_rate: f64 },
+    Albedo { fatal_count: usize, #[serde(default)] c1: bool, #[serde(default)] c4_rate: f64, #[serde(default)] magus: bool, #[serde(default)] chalk_rate: f64, #[serde(default)] enemy_le_50: bool, #[serde(default)] own_fumo: bool, #[serde(default)] isotoma_team_rate: f64, #[serde(default)] fumo_team_rate: f64, #[serde(default)] c6_rate: f64 },
     Chiori { talent2: bool },
     Arlecchino { c6_ratio: f64 },
     Clorinde { talent1_stack: f64, talent2_stack: f64, c6_rate: f64 },

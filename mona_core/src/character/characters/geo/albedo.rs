@@ -150,6 +150,8 @@ pub struct AlbedoEffect {
     // `c4_active` = 命座>=4（在 new_effect 中计算）
     pub c4_active: bool,
     pub c4_rate: f64,
+    pub c6_active: bool,
+    pub c6_rate: f64,
     pub has_c2: bool,
     pub isotoma_team_rate: f64,
     pub fumo_team_rate: f64,
@@ -221,6 +223,20 @@ impl<A: Attribute> ChangeAttribute<A> for AlbedoEffect {
             attribute.add_edge1(AttributeName::DEF, AttributeName::BonusElementalSkill, fwd2.clone(), bwd2.clone(), "阿贝多-炼成瑰银-技能");
             attribute.add_edge1(AttributeName::DEF, AttributeName::BonusElementalBurst, fwd2, bwd2, "阿贝多-炼成瑰银-爆发");
         }
+
+        // 六命无垢之土：按配置应用全局增伤与生灭之花的防御固定伤害
+        if self.c6_active && self.c6_rate > 0.0 {
+            let mut total_bonus = 0.17 * self.c6_rate;
+            if self.magus {
+                total_bonus += 0.17 * self.c6_rate;
+            }
+            if total_bonus > 0.0 {
+                attribute.set_value_by(AttributeName::BonusBase, "阿贝多-无垢之土-C6-增伤", total_bonus);
+            }
+
+            // 对于生灭之花（元素爆发），额外添加基于防御的固定伤害：250% * c6_rate
+            attribute.set_value_by(AttributeName::DEFRatioElementalBurst, "阿贝多-无垢之土-C6-生灭之花防御加成", 2.5 * self.c6_rate);
+        }
     }
 }
 
@@ -263,29 +279,9 @@ impl CharacterTrait for Albedo {
     #[cfg(not(target_family = "wasm"))]
     const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
         ItemConfig {
-            name: "fatal_count",
-            title: locale!(zh_cn: "Q-生灭之花(数量)", en: "Fatal Blossom Count"),
-            config: ItemConfigType::Int { min: 0, max: 10, default: 4 }
-        },
-        ItemConfig {
-            name: "c1",
-            title: locale!(zh_cn: "伊甸之花(C1)", en: "Edenic Flower C1"),
-            config: ItemConfigType::Bool { default: false }
-        },
-        ItemConfig {
-            name: "c4_rate",
-            title: locale!(zh_cn: "神性之陨 应用比例", en: "C4 Application Rate"),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
-        },
-        ItemConfig {
             name: "magus",
             title: locale!(zh_cn: "魔导·秘仪", en: "Magus (Magical Mystery)"),
             config: ItemConfigType::Bool { default: false }
-        },
-        ItemConfig {
-            name: "chalk_rate",
-            title: locale!(zh_cn: "白垩色的威压 生效比例", en: "Chalk Rate"),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
         },
         ItemConfig {
             name: "enemy_le_50",
@@ -296,8 +292,12 @@ impl CharacterTrait for Albedo {
             name: "own_fumo",
             title: locale!(zh_cn: "存在自身瑰银", en: "Own Fumo Present"),
             config: ItemConfigType::Bool { default: false }
-        }
-        ,
+        },
+        ItemConfig {
+            name: "chalk_rate",
+            title: locale!(zh_cn: "白垩色的威压 生效比例", en: "Chalk Rate"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
         ItemConfig {
             name: "isotoma_team_rate",
             title: locale!(zh_cn: "炼成阳华 增伤比例", en: "Isotoma Team DEF->DMG Rate"),
@@ -306,6 +306,26 @@ impl CharacterTrait for Albedo {
         ItemConfig {
             name: "fumo_team_rate",
             title: locale!(zh_cn: "炼成瑰银 增伤比例", en: "Fumo Team DEF->DMG Rate (Magus)"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "c1",
+            title: locale!(zh_cn: "伊甸之花(C1)", en: "Edenic Flower (C1)"),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "fatal_count",
+            title: locale!(zh_cn: "生灭之花数量(C2)", en: "Fatal Blossom Count (C2)"),
+            config: ItemConfigType::Int { min: 0, max: 4, default: 0 }
+        },
+        ItemConfig {
+            name: "c4_rate",
+            title: locale!(zh_cn: "神性之陨(C4) 应用比例", en: "C4 Application Rate (Divine Fall)"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "c6_rate",
+            title: locale!(zh_cn: "无垢之土(C6) 应用比例", en: "C6 Application Rate (Pure Land)"),
             config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
         }
     ]);
@@ -316,8 +336,8 @@ impl CharacterTrait for Albedo {
         let attr_bonus_skill = context.attribute.get_value(AttributeName::BonusElementalSkill);
         let attr_def_ratio_skill = context.attribute.get_value(AttributeName::DEFRatioElementalSkill);
 
-        let (fatal_count, magus, chalk_rate, enemy_le_50, own_fumo) = match *config {
-            CharacterSkillConfig::Albedo { fatal_count, magus, chalk_rate, enemy_le_50, own_fumo, .. } => {
+        let (fatal_count, magus, chalk_rate, enemy_le_50, own_fumo, c6_rate) = match *config {
+            CharacterSkillConfig::Albedo { fatal_count, magus, chalk_rate, enemy_le_50, own_fumo, c6_rate, .. } => {
                 // 若通用属性存在，则用之（视为 magus 已开启，并根据 DEFRatio 反推 chalk_rate）
                 let magus_final = magus || attr_bonus_skill > 0.0 || attr_def_ratio_skill > 0.0;
                 let chalk_final = if attr_def_ratio_skill > 0.0 {
@@ -326,9 +346,9 @@ impl CharacterTrait for Albedo {
                 } else {
                     chalk_rate
                 };
-                (fatal_count, magus_final, chalk_final, enemy_le_50, own_fumo)
+                (fatal_count, magus_final, chalk_final, enemy_le_50, own_fumo, c6_rate)
             }
-            _ => (0, false, 0.0, false, false)
+            _ => (0, false, 0.0, false, false, 0.0)
         };
 
         // 元素爆发专用的 DEFRatio 属性（若 new_effect 已写入，则通过属性系统生效）
@@ -376,6 +396,21 @@ impl CharacterTrait for Albedo {
             }
         }
 
+        // C6: 无垢之土的增伤效果
+        // - 若命座>=6，则按 c6_rate 应用 17% 的全局增伤
+        // - 若同时魔导·秘仪开启，再额外应用 17%（按 c6_rate 缩放）
+        // - 对于生灭之花（QFatalBlossom），额外添加基于防御的固定伤害，等同于阿贝多防御力的 250% * c6_rate
+        if c6_rate > 0.0 && context.character_common_data.constellation >= 6 {
+            builder.add_extra_independent_multiplier("无垢之土·六命增伤", 0.17 * c6_rate);
+            if magus {
+                builder.add_extra_independent_multiplier("无垢之土·六命·魔导加成", 0.17 * c6_rate);
+            }
+
+            if s == AlbedoDamageEnum::QFatalBlossom {
+                builder.add_def_ratio("无垢之土·生灭之花防御加成", 2.5 * c6_rate);
+            }
+        }
+
         builder.damage(
             &context.attribute,
             &context.enemy,
@@ -389,9 +424,10 @@ impl CharacterTrait for Albedo {
     fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
         // 将 common_data 的命座信息传入 effect，以便 effect 在属性阶段写入二命相关属性
         match *_config {
-            CharacterConfig::Albedo { fatal_count, c1, c4_rate, magus, chalk_rate, enemy_le_50, own_fumo, isotoma_team_rate, fumo_team_rate } => {
+            CharacterConfig::Albedo { fatal_count, c1, c4_rate, magus, chalk_rate, enemy_le_50, own_fumo, isotoma_team_rate, fumo_team_rate, c6_rate } => {
                 let c1_constellation = _common_data.constellation >= 1;
                 let c4_constellation = _common_data.constellation >= 4;
+                let c6_constellation = _common_data.constellation >= 6;
                 let has_c2 = _common_data.constellation >= 2;
                 Some(Box::new(AlbedoEffect {
                     fatal_count,
@@ -403,6 +439,8 @@ impl CharacterTrait for Albedo {
                     // 不再使用前端开关，C4 仅由命座（>=4）控制；前端可通过 c4_rate=0 关闭效果
                     c4_active: c4_constellation,
                     c4_rate,
+                    c6_active: c6_constellation,
+                    c6_rate,
                     has_c2,
                     isotoma_team_rate,
                     fumo_team_rate,

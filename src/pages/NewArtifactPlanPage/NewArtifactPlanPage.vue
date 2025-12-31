@@ -60,9 +60,9 @@
                 style="margin-bottom: 12px"
             ></el-alert>
             <el-radio-group v-model="algorithm">
-                <el-radio value="AStar">{{ t("calcPage.aStar") }}</el-radio>
-<!--                <el-radio value="Heuristic">{{t("calcPage.heuristic")}}</el-radio>-->
-                <el-radio value="Naive">{{ t("calcPage.naive") }}</el-radio>
+                <el-radio label="AStar">{{ t("calcPage.aStar") }}</el-radio>
+<!--                <el-radio label="Heuristic">{{t("calcPage.heuristic")}}</el-radio>-->
+                <el-radio label="Naive">{{ t("calcPage.naive") }}</el-radio>
             </el-radio-group>
 
             <p class="common-title2">{{ t("calcPage.constSet") }}</p>

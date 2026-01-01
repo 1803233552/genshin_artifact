@@ -60,7 +60,7 @@
             <el-col :xs="24" :sm="8" class="mb16">
                 <use-case-item :text="t('intro.fbQQ')" :icon="IconFa6BrandsQQ"
                                :description="t('intro.fbQQDescription')"
-                               @click="newPage('https://qm.qq.com/q/33s1QwGQ9q')"
+                               @click="newPage('https://qm.qq.com/q/TAV0ovoeQ0')"
                 ></use-case-item>
             </el-col>
             <el-col :xs="24" :sm="8" class="mb16">

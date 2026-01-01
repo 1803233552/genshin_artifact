@@ -18,7 +18,7 @@ export default {
         fbGithubIssue: "Github Issue",
         fbIssueDescription: "在Github仓库提出Issue",
         fbQQ: "QQ群",
-        fbQQDescription: "在QQ群反馈或是水群（群号：1035783390）",
+        fbQQDescription: "在QQ群反馈或是水群（群号：837711522）",
         fbNGA: "NGA讨论帖",
         fbNGADescription: "在NGA进行反馈",
 
@@ -26,7 +26,7 @@ export default {
         donateMessage: "才...才不是因为交不起服务器费呢。",
         currentAuthorWechat: "现作者微信支付：",
         currentAuthorAlipay: "现作者支付宝：",
-    currentAuthorMiniProgram: "现作者微信小程序：",
+    currentAuthorMiniProgram: "命定的星轨(微信小程序)：",
         originalAuthorWechat: "原作者微信支付：",
         originalAuthorAlipay: "原作者支付宝：",
         alipayRedPacket: "支付宝领红包：",

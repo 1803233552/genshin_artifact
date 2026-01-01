@@ -1,18 +1,18 @@
 <template>
     <div style="margin-bottom: 16px;" class="flex-row">
         <el-radio-group v-model="damageType" style="margin-right: 24px;">
-            <el-radio-button value="normal">{{ normalDamageName }}</el-radio-button>
-            <el-radio-button v-if="showMeltOption" value="melt">融化</el-radio-button>
-            <el-radio-button v-if="showVaporizeOption" value="vaporize">蒸发</el-radio-button>
-            <el-radio-button v-if="showSpreadOption" value="spread">蔓激化</el-radio-button>
-            <el-radio-button v-if="showAggravateOption" value="aggravate">超激化</el-radio-button>
+            <el-radio-button label="normal">{{ normalDamageName }}</el-radio-button>
+            <el-radio-button v-if="showMeltOption" label="melt">融化</el-radio-button>
+            <el-radio-button v-if="showVaporizeOption" label="vaporize">蒸发</el-radio-button>
+            <el-radio-button v-if="showSpreadOption" label="spread">蔓激化</el-radio-button>
+            <el-radio-button v-if="showAggravateOption" label="aggravate">超激化</el-radio-button>
             <!-- 不显示月绽放(moonfall)反应选项 -->
             <!-- <el-radio-button v-if="showMoonfallOption" label="moonfall">月绽放</el-radio-button> -->
-            <el-radio-button v-if="showMoonElectroOption" value="moonelectro">月感电</el-radio-button>
-            <el-radio-button v-if="showDirectMoonElectroOption" value="direct_moonelectro">直伤月感电</el-radio-button>
+            <el-radio-button v-if="showMoonElectroOption" label="moonelectro">月感电</el-radio-button>
+            <el-radio-button v-if="showDirectMoonElectroOption" label="direct_moonelectro">直伤月感电</el-radio-button>
             <!-- 不显示月绽放反应选项，只显示直伤月绽放 -->
             <!-- <el-radio-button v-if="showMoonbloomOption" label="moonbloom">月绽放</el-radio-button> -->
-            <el-radio-button v-if="showDirectMoonbloomOption" value="direct_moonbloom">直伤月绽放</el-radio-button>
+            <el-radio-button v-if="showDirectMoonbloomOption" label="direct_moonbloom">直伤月绽放</el-radio-button>
         </el-radio-group>
 
         <span class="damage-display" v-if="damageType === 'normal'">{{ Math.round(damageNormal) }}</span>

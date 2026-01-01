@@ -240,8 +240,8 @@
             <el-radio-group
                 v-model="artifactEffectMode"
             >
-                <el-radio value="auto">{{ t("calcPage.modeAuto") }}</el-radio>
-                <el-radio value="custom">{{ t("calcPage.modeCustom") }}</el-radio>
+                <el-radio label="auto">{{ t("calcPage.modeAuto") }}</el-radio>
+                <el-radio label="custom">{{ t("calcPage.modeCustom") }}</el-radio>
             </el-radio-group>
 
             <h3 class="common-title2">{{ t("calcPage.artEffect") }}</h3>

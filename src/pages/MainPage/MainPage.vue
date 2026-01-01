@@ -35,11 +35,23 @@
         <div class="main-view">
             <router-view v-slot="{ Component }">
                 <template v-if="Component">
-                    <keep-alive>
-                        <transition mode="out-in" name="el-fade-in-linear">
-                            <component :is="Component" :key="$route.fullPath"></component>
-                        </transition>
-                    </keep-alive>
+                    <transition mode="out-in" name="el-fade-in-linear">
+                        <keep-alive>
+                            <component :is="Component"></component>
+                        </keep-alive>
+<!--                        <keep-alive>-->
+<!--                            <suspense>-->
+<!--                                <component :is="Component"></component>-->
+
+<!--                                <template #fallback>-->
+<!--                                    <div class="loading-container">-->
+<!--                                        <simple-loading></simple-loading>-->
+<!--                                    </div>-->
+
+<!--                                </template>-->
+<!--                            </suspense>-->
+<!--                        </keep-alive>-->
+                    </transition>
                 </template>
             </router-view>
         </div>

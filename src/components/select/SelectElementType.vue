@@ -3,15 +3,15 @@
         :model-value="modelValue"
         @update:modelValue="$emit('update:modelValue', $event)"
     >
-        <el-radio-button v-if="eleMap.has('None')" value="None">{{ t("ele.None") }}</el-radio-button>
-        <el-radio-button v-if="eleMap.has('Pyro')" value="Pyro">{{ t("ele.Pyro") }}</el-radio-button>
-        <el-radio-button v-if="eleMap.has('Electro')" value="Electro">{{ t("ele.Electro") }}</el-radio-button>
-        <el-radio-button v-if="eleMap.has('Hydro')" value="Hydro">{{ t("ele.Hydro") }}</el-radio-button>
-        <el-radio-button v-if="eleMap.has('Anemo')" value="Anemo">{{ t("ele.Anemo") }}</el-radio-button>
-        <el-radio-button v-if="eleMap.has('Geo')" value="Geo">{{ t("ele.Geo") }}</el-radio-button>
-        <el-radio-button v-if="eleMap.has('Cryo')" value="Cryo">{{ t("ele.Cryo") }}</el-radio-button>
-        <el-radio-button v-if="eleMap.has('Dendro')" value="Dendro">{{ t("ele.Dendro") }}</el-radio-button>
-        <el-radio-button v-if="eleMap.has('Physical')" value="Physical">{{ t("ele.Physical") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('None')" label="None">{{ t("ele.None") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('Pyro')" label="Pyro">{{ t("ele.Pyro") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('Electro')" label="Electro">{{ t("ele.Electro") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('Hydro')" label="Hydro">{{ t("ele.Hydro") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('Anemo')" label="Anemo">{{ t("ele.Anemo") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('Geo')" label="Geo">{{ t("ele.Geo") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('Cryo')" label="Cryo">{{ t("ele.Cryo") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('Dendro')" label="Dendro">{{ t("ele.Dendro") }}</el-radio-button>
+        <el-radio-button v-if="eleMap.has('Physical')" label="Physical">{{ t("ele.Physical") }}</el-radio-button>
     </el-radio-group>
 </template>
 

@@ -147,11 +147,8 @@ impl<A: Attribute> Buff<A> for BuffLaumaBurst {
         let base_bloom_ratio = bloom_ratios[skill_index];
         let base_moonbloom_ratio = moonbloom_ratios[skill_index];
         
-        // 二命 & 六命：苍色祷歌额外提升（也应用于队友）
-        let (c2_bloom_extra, c2_moonbloom_extra, c2_moonbloom_dmg_bonus) = if self.constellation >= 6 {
-            // C6: 绽放额外 500% EM, 月绽放额外 400% EM, 满辉月绽放 +65%
-            (5.0, 4.0, 0.65)
-        } else if self.constellation >= 2 {
+        // 二命：苍色祷歌额外提升（也应用于队友）
+        let (c2_bloom_extra, c2_moonbloom_extra, c2_moonbloom_dmg_bonus) = if self.constellation >= 2 {
             // C2: 绽放额外 500% EM, 月绽放额外 400% EM, 满辉月绽放 +40%
             (5.0, 4.0, 0.40)
         } else {
@@ -194,8 +191,8 @@ impl BuffMeta for BuffLaumaBurst {
         image: BuffImage::Avatar(CharacterName::Lauma),
         genre: BuffGenre::Character,
         description: Some(crate::common::i18n::locale!(
-            zh_cn: "菈乌玛元素爆发：苍色祷歌<br>队伍中附近的角色造成绽放、超绽放、烈绽放、月绽放反应伤害时，提升造成的伤害，提升值基于菈乌玛的元素精通。<br><br>提升效果（10级）：<br>· 绽放/超绽放/烈绽放：EM × 277.76%<br>· 月绽放：EM × 222.24%<br><br>二命额外提升：<br>· 绽放/超绽放/烈绽放：额外 EM × 500%<br>· 月绽放：额外 EM × 400%，满辉月绽放伤害 +40%<br><br>六命额外提升：<br>· 满辉月绽放伤害额外 +25%（总计 +65%）",
-            en: "Lauma Elemental Burst: Pale Hymn<br>When nearby party members deal Bloom, Hyperbloom, Burgeon, or Moonbloom reaction DMG, increases the DMG dealt based on Lauma's Elemental Mastery.<br><br>Bonus (Lv.10):<br>· Bloom/Hyperbloom/Burgeon: EM × 277.76%<br>· Moonbloom: EM × 222.24%<br><br>C2 Extra Bonus:<br>· Bloom/Hyperbloom/Burgeon: Extra EM × 500%<br>· Moonbloom: Extra EM × 400%, Full Radiance Moonbloom DMG +40%<br><br>C6 Extra Bonus:<br>· Full Radiance Moonbloom DMG extra +25% (Total +65%)",
+            zh_cn: "菈乌玛元素爆发：苍色祷歌<br>队伍中附近的角色造成绽放、超绽放、烈绽放、月绽放反应伤害时，提升造成的伤害，提升值基于菈乌玛的元素精通。<br><br>提升效果（10级）：<br>· 绽放/超绽放/烈绽放：EM × 277.76%<br>· 月绽放：EM × 222.24%<br><br>二命额外提升：<br>· 绽放/超绽放/烈绽放：额外 EM × 500%<br>· 月绽放：额外 EM × 400%，满辉月绽放伤害 +40%",
+            en: "Lauma Elemental Burst: Pale Hymn<br>When nearby party members deal Bloom, Hyperbloom, Burgeon, or Moonbloom reaction DMG, increases the DMG dealt based on Lauma's Elemental Mastery.<br><br>Bonus (Lv.10):<br>· Bloom/Hyperbloom/Burgeon: EM × 277.76%<br>· Moonbloom: EM × 222.24%<br><br>C2 Extra Bonus:<br>· Bloom/Hyperbloom/Burgeon: Extra EM × 500%<br>· Moonbloom: Extra EM × 400%, Full Radiance Moonbloom DMG +40%",
         )),
         from: BuffFrom::Character(CharacterName::Lauma),
     };
@@ -224,7 +221,7 @@ impl BuffMeta for BuffLaumaBurst {
                 zh_cn: "命座数",
                 en: "Constellation",
             ),
-            config: ItemConfigType::Int { min: 0, max: 6, default: 0 },
+            config: ItemConfigType::Int { min: 0, max: 2, default: 0 },
         }
     ]);
 

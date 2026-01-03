@@ -29,6 +29,11 @@ normal_damage
 - `a.normal`普通伤害
 - `a.melt`融化伤害
 - `a.vaporize`蒸发伤害
+- `a.spread`蔓激化伤害
+- `a.aggravate`超激化伤害
+- `a.moonbloom`月绽放伤害（等同于 `a.direct_moonbloom`）
+- `a.moonelectro`反应月感电伤害
+- `a.direct_moonelectro`直伤月感电伤害
 ```
 dmg a = Amber.Normal1
 print(type(a.normal))

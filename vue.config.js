@@ -94,8 +94,6 @@ module.exports = {
         }
     },
     configureWebpack: {
-        // 指定构建目标为支持 async/await 的现代环境，避免 wasm async/await 警告
-        target: ["web", "es2017"],
         plugins: [
             AutoImport({
                 imports: ["vue"],

@@ -359,6 +359,26 @@ async fn emit_final_log(app: &AppHandle, log_path: &Path) {
 }
 
 fn main() {
+    #[cfg(target_os = "windows")]
+    {
+        // 1. 自动清理旧的 WebAssembly 缓存文件夹
+        // 这样即使用户之前已经堆积了大量缓存，下次启动也会自动清除
+        if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
+            let cache_path = std::path::PathBuf::from(local_app_data)
+                .join("com.dw.genshin-artifact")
+                .join("EBWebView")
+                .join("Default")
+                .join("Code Cache");
+            if cache_path.exists() {
+                // 尝试删除整个代码缓存目录，如果失败（例如文件被占用）则忽略
+                let _ = std::fs::remove_dir_all(cache_path);
+            }
+        }
+
+        // 2. 禁用未来的 WASM 缓存生成
+        std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--disable-features=WebAssemblyCodeCache");
+    }
+
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![run_yas_artifact])
         .run(tauri::generate_context!())

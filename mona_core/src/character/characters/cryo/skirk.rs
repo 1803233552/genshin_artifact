@@ -95,6 +95,7 @@ pub struct SkirkEffect {
     pub death_crossing_stacks: usize,
     pub team_has_hydro_cryo: bool,
     pub c2_atk_bonus: bool,
+    pub constellation: usize,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for SkirkEffect {
@@ -108,9 +109,22 @@ impl<A: Attribute> ChangeAttribute<A> for SkirkEffect {
         if self.c2_atk_bonus {
             attribute.add_atk_percentage("丝柯克二命：攻击力提升", 0.70);
         }
+
+        // C4: 万流归寂强化
+        if self.constellation >= 4 && self.death_crossing_stacks > 0 {
+            let atk_bonus = match self.death_crossing_stacks {
+                1 => 0.10,
+                2 => 0.20,
+                3 => 0.40,
+                _ => 0.0,
+            };
+            if atk_bonus > 0.0 {
+                attribute.add_atk_percentage("丝柯克四命：攻击力提升", atk_bonus);
+            }
+        }
         
         // Passive 3: Return to Oblivion (万流归寂) - 死河渡断层数提供七相一闪模式和元素爆发的伤害加成
-        // 这个效果在damage_internal中根据技能类型单独处理，不在这里直接加属性
+        attribute.set_value_by(AttributeName::USER1, "死河渡断层数", self.death_crossing_stacks as f64);
     }
 }
 
@@ -244,14 +258,6 @@ impl CharacterTrait for Skirk {
             config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
-            name: "death_crossing_stacks",
-            title: locale!(
-                zh_cn: "死河渡断层数",
-                en: "Death's Crossing Stacks"
-            ),
-            config: ItemConfigType::Int { min: 0, max: 3, default: 0 }
-        },
-        ItemConfig {
             name: "void_rift_count",
             title: locale!(
                 zh_cn: "汲取虚境裂隙数量",
@@ -265,10 +271,12 @@ impl CharacterTrait for Skirk {
         let s: SkirkDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
 
-        let (cunning_stacks, seven_phase_mode, death_crossing_stacks, void_rift_count) = match *config {
-            CharacterSkillConfig::Skirk { cunning_stacks, seven_phase_mode, death_crossing_stacks, void_rift_count } => (cunning_stacks, seven_phase_mode, death_crossing_stacks, void_rift_count),
-            _ => (100, true, 0, 0)
+        let (cunning_stacks, seven_phase_mode, void_rift_count) = match *config {
+            CharacterSkillConfig::Skirk { cunning_stacks, seven_phase_mode, void_rift_count } => (cunning_stacks, seven_phase_mode, void_rift_count),
+            _ => (100, true, 0)
         };
+
+        let death_crossing_stacks = context.attribute.get_value(AttributeName::USER1) as usize;
 
         use SkirkDamageEnum::*;
         let ratio = match s {
@@ -396,6 +404,7 @@ impl CharacterTrait for Skirk {
             death_crossing_stacks,
             team_has_hydro_cryo,
             c2_atk_bonus,
+            constellation: common_data.constellation as usize,
         }))
     }
 

@@ -49,7 +49,7 @@ pub enum CharacterSkillConfig {
     Durin,
     Arlecchino { bond_of_life: f64 },
     Clorinde { bond_of_life: f64 },
-    Emilie { enemy_burn: bool, use_c6: bool },
+    Emilie { enemy_burn: bool, #[serde(default)] c2_res_minus: bool, use_c6: bool },
     Kinich { hunters_exp: f64 },
     Xilonen { nightsoul: bool },
     Chasca { element_count: usize, c6_rate: f64 },

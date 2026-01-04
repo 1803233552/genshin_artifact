@@ -174,6 +174,14 @@ impl CharacterTrait for Emilie {
             config: ItemConfigType::Bool { default: false }
         },
         ItemConfig {
+            name: "c2_res_minus",
+            title: locale!(
+                zh_cn: "C2「湖光顶调」草抗降低",
+                en: "C2 Dendro RES Minus"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
             name: "use_c6",
             title: locale!(
                 zh_cn: "C6「茉洁香迹」",
@@ -190,9 +198,9 @@ impl CharacterTrait for Emilie {
         let mut builder = D::new();
         use EmilieDamageEnum::*;
 
-        let (enemy_burn, use_c6) = match *config {
-            CharacterSkillConfig::Emilie { enemy_burn, use_c6 } => (enemy_burn, use_c6),
-            _ => (false, false)
+        let (enemy_burn, c2_res_minus, use_c6) = match *config {
+            CharacterSkillConfig::Emilie { enemy_burn, c2_res_minus, use_c6 } => (enemy_burn, c2_res_minus, use_c6),
+            _ => (false, false, false)
         };
 
         let ratio = match s {
@@ -219,6 +227,10 @@ impl CharacterTrait for Emilie {
 
         let skill_type = s.get_skill_type();
         let element = s.get_element(use_c6);
+
+        if c2_res_minus && context.character_common_data.constellation >= 2 && element == Element::Dendro {
+            builder.add_extra_res_minus("C2「湖光顶调」", 0.3);
+        }
 
         if use_c6 && (skill_type == SkillType::NormalAttack || skill_type == SkillType::ChargedAttack) {
             builder.add_atk_ratio("C6「」茉洁香迹", 3.0);

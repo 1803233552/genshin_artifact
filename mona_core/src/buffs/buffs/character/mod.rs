@@ -8,6 +8,7 @@ pub use chevreuse::{BuffChevreuseTalent1, BuffChevreuseTalent2, BuffChevreuseC6}
 pub use durin::{BuffDurinTalent2, BuffDurinC1, BuffDurinC2, BuffDurinC6};
 pub use chongyun::BuffChongyunTalent2;
 pub use diona::BuffDionaC6G50;
+pub use emilie::BuffEmilieC2;
 pub use escoffier::{BuffEscoffierTalent3, BuffEscoffierC1};
 pub use eula::BuffEulaE;
 pub use ganyu::{BuffGanyuC1, BuffGanyuTalent2};
@@ -105,6 +106,7 @@ pub mod kamisato_ayato;
 pub mod shikanoin_heizou;
 pub mod tighnari;
 pub mod dori;
+pub mod emilie;
 pub mod nilou;
 pub mod candace;
 pub mod nahida;

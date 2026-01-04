@@ -87,6 +87,22 @@ impl LaylaDamageEnum {
 
 pub struct Layla;
 
+pub struct LaylaEffect {
+    pub c4_enabled: bool,
+    pub constellation: i32,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for LaylaEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        if self.c4_enabled && self.constellation >= 4 {
+            let hp = attribute.get_value(AttributeName::HP);
+            let bonus = hp * 0.05;
+            attribute.set_value_by(AttributeName::ExtraDmgNormalAttack, "莱依拉-「星示昭明」", bonus);
+            attribute.set_value_by(AttributeName::ExtraDmgChargedAttack, "莱依拉-「星示昭明」", bonus);
+        }
+    }
+}
+
 impl CharacterTrait for Layla {
     const STATIC_DATA: CharacterStaticData = CharacterStaticData {
         name: CharacterName::Layla,
@@ -119,6 +135,18 @@ impl CharacterTrait for Layla {
     const SKILL: Self::SkillType = LAYLA_SKILL;
     type DamageEnumType = LaylaDamageEnum;
     type RoleEnum = ();
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "c4_enabled",
+            title: locale!(
+                zh_cn: "C4「星示昭明」效果",
+                en: "C4: Starry Illumination"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        }
+    ]);
 
     #[cfg(not(target_family = "wasm"))]
     const SKILL_MAP: CharacterSkillMap = CharacterSkillMap {
@@ -189,7 +217,14 @@ impl CharacterTrait for Layla {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+        let c4_enabled = match *config {
+            CharacterConfig::Layla { c4_enabled } => c4_enabled,
+            _ => false
+        };
+        Some(Box::new(LaylaEffect {
+            c4_enabled,
+            constellation: common_data.constellation,
+        }))
     }
 
     fn get_target_function_by_role(role_index: usize, team: &TeamQuantization, c: &CharacterCommonData, w: &WeaponCommonData) -> Box<dyn TargetFunction> {

@@ -1,8 +1,8 @@
-use num_derive::FromPrimitive;
 use crate::attribute::{Attribute, AttributeName, AttributeCommon};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::character::character_sub_stat::CharacterSubStatFamily;
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
+use crate::character::macros::damage_enum;
 use crate::character::prelude::CharacterTrait;
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem};
@@ -13,8 +13,6 @@ use crate::target_functions::target_functions::ZhongliDefaultTargetFunction;
 use crate::target_functions::TargetFunction;
 use crate::team::TeamQuantization;
 use crate::weapon::weapon_common_data::WeaponCommonData;
-use strum::EnumCount;
-use strum_macros::{EnumCount as EnumCountMacro, EnumString};
 use crate::common::i18n::{charged_dmg, hit_n_dmg, locale, plunging_dmg};
 
 pub struct ZhongliSkillType {
@@ -111,29 +109,30 @@ impl<T: Attribute> ChangeAttribute<T> for ZhongliEffect {
 
 pub struct Zhongli;
 
-#[derive(Copy, Clone, FromPrimitive, EnumString, EnumCountMacro)]
-pub enum ZhongliDamageEnum {
-    Normal1,
-    Normal2,
-    Normal3,
-    Normal4,
-    Normal5,
-    Normal6,
-    Charged,
-    Plunging1,
-    Plunging2,
-    Plunging3,
-    E1,
-    E2,
-    E3,
+damage_enum!(
+    ZhongliDamageEnum
+    Normal1
+    Normal2
+    Normal3
+    Normal4
+    Normal5
+    Normal6
+    Charged
+    Plunging1
+    Plunging2
+    Plunging3
+    E1
+    E2
+    E3
+    EShield
     Q1
-}
+);
 
 impl ZhongliDamageEnum {
     pub fn get_element(&self) -> Element {
         use ZhongliDamageEnum::*;
         match *self {
-            E1 | E2 | E3 | Q1 => Element::Geo,
+            E1 | E2 | E3 | EShield | Q1 => Element::Geo,
             _ => Element::Physical
         }
     }
@@ -145,15 +144,9 @@ impl ZhongliDamageEnum {
             Charged => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
-            E1 | E2 | E3 => SkillType::ElementalSkill,
+            E1 | E2 | E3 | EShield => SkillType::ElementalSkill,
             Q1 => SkillType::ElementalBurst
         }
-    }
-}
-
-impl Into<usize> for ZhongliDamageEnum {
-    fn into(self) -> usize {
-        self as usize
     }
 }
 
@@ -187,6 +180,7 @@ impl CharacterTrait for Zhongli {
             CharacterSkillMapItem { index: ZhongliDamageEnum::E1 as usize, text: locale!(zh_cn: "岩脊伤害", en: "Stone Stele DMG") },
             CharacterSkillMapItem { index: ZhongliDamageEnum::E2 as usize, text: locale!(zh_cn: "共鸣伤害", en: "Resonance DMG") },
             CharacterSkillMapItem { index: ZhongliDamageEnum::E3 as usize, text: locale!(zh_cn: "长按伤害", en: "Hold DMG") },
+            CharacterSkillMapItem { index: ZhongliDamageEnum::EShield as usize, text: locale!(zh_cn: "护盾吸收量", en: "Shield DMG Absorption") },
         ]),
         skill3: Some(&[
             CharacterSkillMapItem { index: ZhongliDamageEnum::Q1 as usize, text: locale!(zh_cn: "技能伤害", en: "Skill DMG") },
@@ -198,33 +192,46 @@ impl CharacterTrait for Zhongli {
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
 
         use ZhongliDamageEnum::*;
-        let ratio = match s {
-            Normal1 => ZHONGLI_SKILL.normal_dmg1[s1],
-            Normal2 => ZHONGLI_SKILL.normal_dmg2[s1],
-            Normal3 => ZHONGLI_SKILL.normal_dmg3[s1],
-            Normal4 => ZHONGLI_SKILL.normal_dmg4[s1],
-            Normal5 => ZHONGLI_SKILL.normal_dmg5[s1],
-            Normal6 => ZHONGLI_SKILL.normal_dmg6[s1],
-            Charged => ZHONGLI_SKILL.charged_dmg1[s1],
-            Plunging1 => ZHONGLI_SKILL.plunging_dmg1[s1],
-            Plunging2 => ZHONGLI_SKILL.plunging_dmg2[s1],
-            Plunging3 => ZHONGLI_SKILL.plunging_dmg3[s1],
-            E1 => ZHONGLI_SKILL.elemental_skill_dmg1[s2],
-            E2 => ZHONGLI_SKILL.elemental_skill_dmg2[s2],
-            E3 => ZHONGLI_SKILL.elemental_skill_dmg3[s2],
-            Q1 => ZHONGLI_SKILL.elemental_burst_dmg1[s3]
-        };
 
         let mut builder = D::new();
-        builder.add_atk_ratio("技能倍率", ratio);
-        builder.damage(
-            &context.attribute,
-            &context.enemy,
-            s.get_element(),
-            s.get_skill_type(),
-            context.character_common_data.level,
-            fumo,
-        )
+
+        if let EShield = s {
+            let base = ZHONGLI_SKILL.elemental_skill_shield_base[s2];
+            let additional = ZHONGLI_SKILL.elemental_skill_shield_additional[s2];
+
+            builder.add_hp_ratio("技能倍率", additional);
+            builder.add_extra_damage("技能倍率", base);
+
+            builder.shield(&context.attribute, Element::Geo)
+        } else {
+            let ratio = match s {
+                Normal1 => ZHONGLI_SKILL.normal_dmg1[s1],
+                Normal2 => ZHONGLI_SKILL.normal_dmg2[s1],
+                Normal3 => ZHONGLI_SKILL.normal_dmg3[s1],
+                Normal4 => ZHONGLI_SKILL.normal_dmg4[s1],
+                Normal5 => ZHONGLI_SKILL.normal_dmg5[s1],
+                Normal6 => ZHONGLI_SKILL.normal_dmg6[s1],
+                Charged => ZHONGLI_SKILL.charged_dmg1[s1],
+                Plunging1 => ZHONGLI_SKILL.plunging_dmg1[s1],
+                Plunging2 => ZHONGLI_SKILL.plunging_dmg2[s1],
+                Plunging3 => ZHONGLI_SKILL.plunging_dmg3[s1],
+                E1 => ZHONGLI_SKILL.elemental_skill_dmg1[s2],
+                E2 => ZHONGLI_SKILL.elemental_skill_dmg2[s2],
+                E3 => ZHONGLI_SKILL.elemental_skill_dmg3[s2],
+                Q1 => ZHONGLI_SKILL.elemental_burst_dmg1[s3],
+                _ => 0.0
+            };
+
+            builder.add_atk_ratio("技能倍率", ratio);
+            builder.damage(
+                &context.attribute,
+                &context.enemy,
+                s.get_element(),
+                s.get_skill_type(),
+                context.character_common_data.level,
+                fumo,
+            )
+        }
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {

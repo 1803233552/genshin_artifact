@@ -40,6 +40,7 @@ impl TargetFunction for EmilieDefaultTargetFunction {
             &context, S::E2,
             &CharacterSkillConfig::Emilie {
                 enemy_burn: true,
+                c2_res_minus: true,
                 use_c6: true,
             },
             None

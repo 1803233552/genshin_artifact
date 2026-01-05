@@ -9,12 +9,32 @@ export function useCharacter() {
     const characterName = ref("Amber")
     const characterLevel = ref("90")
     const characterConfig = ref<any>("NoConfig")
+
+    const { ta } = useI18n()
+
+    const initConfig = (name: string) => {
+        const hasConfigData = characterData[name].config.length > 0;
+        if (hasConfigData) {
+            const configs = characterData[name].config
+            let defaultConfig: any = {}
+            for (let c of configs) {
+                defaultConfig[c.name] = c.default
+            }
+            characterConfig.value = {
+                [name]: defaultConfig
+            }
+        } else {
+            characterConfig.value = "NoConfig"
+        }
+    }
+
+    initConfig(characterName.value)
+
     const characterSkill1 = ref(8)
     const characterSkill2 = ref(8)
     const characterSkill3 = ref(8)
     const characterConstellation = ref(0)
 
-    const { ta } = useI18n()
     // const characterWeaponType = ref<WeaponType>("Bow")
 
     const characterWeaponType = computed(() => {
@@ -64,23 +84,7 @@ export function useCharacter() {
 
     watch(() => characterName.value, name => {
         characterName.value = name
-
-        const hasConfigData = characterData[name].config.length > 0;
-
-        // change config
-        if (hasConfigData) {
-            const configs = characterData[name].config
-
-            let defaultConfig: any = {}
-            for (let c of configs) {
-                defaultConfig[c.name] = c.default
-            }
-            characterConfig.value = {
-                [name]: defaultConfig
-            }
-        } else {
-            characterConfig.value = "NoConfig"
-        }
+        initConfig(name)
     }, {
         flush: "sync"
     })
@@ -108,6 +112,25 @@ export function useCharacterSkill(characterName: Ref<CharacterName>) {
     const characterSkillConfig = ref<any>("NoConfig")
     const characterSkillIndex = ref(0)
 
+    const initConfig = (name: string) => {
+        const hasConfigSkill = characterData[name].configSkill.length > 0
+
+        // change skill config
+        if (hasConfigSkill) {
+            let defaultConfig: any = {}
+            for (let c of characterData[name].configSkill) {
+                defaultConfig[c.name] = c.default
+            }
+            characterSkillConfig.value = {
+                [name]: defaultConfig
+            }
+        } else {
+            characterSkillConfig.value = "NoConfig"
+        }
+    }
+
+    initConfig(characterName.value)
+
     const characterNeedSkillConfig = computed((): boolean => {
         let temp = characterData[characterName.value].configSkill
         return temp && temp.length > 0
@@ -125,20 +148,7 @@ export function useCharacterSkill(characterName: Ref<CharacterName>) {
     })
 
     watch(() => characterName.value, name => {
-        const hasConfigSkill = characterData[name].configSkill.length > 0
-
-        // change skill config
-        if (hasConfigSkill) {
-            let defaultConfig: any = {}
-            for (let c of characterData[name].configSkill) {
-                defaultConfig[c.name] = c.default
-            }
-            characterSkillConfig.value = {
-                [name]: defaultConfig
-            }
-        } else {
-            characterSkillConfig.value = "NoConfig"
-        }
+        initConfig(name)
 
         // change skill index
         characterSkillIndex.value = 0

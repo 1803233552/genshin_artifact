@@ -2,7 +2,7 @@ use num_derive::FromPrimitive;
 use strum::EnumCount;
 use strum_macros::{EnumCount as EnumCountMacro, EnumString};
 
-use crate::attribute::Attribute;
+use crate::attribute::{Attribute, AttributeCommon};
 use crate::attribute::attribute_name::AttributeName;
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::character::character_common_data::CharacterCommonData;
@@ -96,7 +96,7 @@ pub struct DehyaEffect {
 impl<A: Attribute> ChangeAttribute<A> for DehyaEffect {
     fn change_attribute(&self, attribute: &mut A) {
         if self.c1 {
-            attribute.set_value_by(AttributeName::HPPercentage, "迪希雅一命：皎洁之火铓辉灿漫", 0.2);
+            attribute.add_hp_percentage("迪希雅一命：皎洁之火铓辉灿漫", 0.2);
         }
     }
 }

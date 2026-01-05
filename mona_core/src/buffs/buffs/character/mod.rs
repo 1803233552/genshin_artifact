@@ -1,4 +1,5 @@
 pub use albedo::{BuffAlbedoC4, BuffAlbedoC6, BuffAlbedoTalent2, BuffAlbedoWitchEve};
+pub use amber::BuffAmberC6;
 pub use aloy::BuffAloyTalent1;
 pub use aino::{BuffAinoC1, BuffAinoC6};
 pub use arataki_itto::BuffAratakiIttoC4;
@@ -61,6 +62,7 @@ pub use anemo::*;
 pub use hydro::*;
 
 pub mod albedo;
+pub mod amber;
 pub mod aloy;
 pub mod aino;
 pub mod arataki_itto;

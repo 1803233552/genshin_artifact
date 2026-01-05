@@ -31,6 +31,7 @@ pub enum CharacterConfig {
     Wriothesley { talent2_stack: f64 },
     Charlotte { talent2_fontaine_count: usize, talent2_non_fontaine_count: usize, c2_count: usize, c2_rate: f64 },
     Layla { #[serde(default)] c4_enabled: bool },
+    Amber { #[serde(default)] c6_active: bool },
     Furina { c2_overflow: f64, q_enable: bool, q_fanfare: f64 },
     Chevreuse { talent1_rate: f64, talent2_rate: f64, c6_stack: f64 },
     Navia { talent2_character_count: usize },

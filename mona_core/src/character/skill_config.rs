@@ -30,6 +30,7 @@ pub enum CharacterSkillConfig {
     Xinyan { shield_rate: f64 },
     Yanfei { after_q: bool },
     Yoimiya { after_e: bool },
+    Amber { #[serde(default)] manual_detonation: bool },
     Dori { c6: bool },
     Candace { crown: bool },
     Cyno { under_judication: bool },

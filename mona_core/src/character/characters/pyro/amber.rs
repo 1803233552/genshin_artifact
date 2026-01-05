@@ -3,9 +3,10 @@ use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::common::{Element, WeaponType, ChangeAttribute, SkillType};
 use crate::character::character_sub_stat::CharacterSubStatFamily;
 use crate::character::character_common_data::CharacterCommonData;
-use crate::attribute::{Attribute, AttributeName};
+use crate::attribute::{Attribute, AttributeName, AttributeCommon};
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::damage::damage_builder::DamageBuilder;
 use crate::damage::DamageContext;
 use crate::target_functions::target_functions::AmberDefaultTargetFunction;
@@ -82,12 +83,20 @@ pub const AMBER_STATIC_DATA: CharacterStaticData = CharacterStaticData {
 
 pub struct AmberEffect {
     has_talent1: bool,
+    c6_active: bool,
+    constellation: i32,
 }
 
 impl AmberEffect {
-    pub fn new(common_data: &CharacterCommonData) -> AmberEffect {
+    pub fn new(common_data: &CharacterCommonData, config: &CharacterConfig) -> AmberEffect {
+        let c6_active = match config {
+            CharacterConfig::Amber { c6_active } => *c6_active,
+            _ => false,
+        };
         AmberEffect {
             has_talent1: common_data.has_talent1,
+            c6_active,
+            constellation: common_data.constellation,
         }
     }
 }
@@ -97,10 +106,13 @@ impl<T: Attribute> ChangeAttribute<T> for AmberEffect {
         if self.has_talent1 {
             attribute.set_value_by(AttributeName::CriticalElementalBurst, "安柏天赋1", 0.1);
         }
+        if self.c6_active && self.constellation >= 6 {
+            attribute.add_atk_percentage("安柏六命", 0.15);
+        }
     }
 }
 
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, PartialEq)]
 #[derive(FromPrimitive, EnumString, EnumCountMacro)]
 pub enum AmberDamageEnum {
     Normal1,
@@ -163,6 +175,30 @@ impl CharacterTrait for Amber {
     type RoleEnum = AmberRoleEnum;
 
     #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "c6_active",
+            title: locale!(
+                zh_cn: "六命效果",
+                en: "C6 Active"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        }
+    ]);
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "manual_detonation",
+            title: locale!(
+                zh_cn: "手动引爆（二命）",
+                en: "Manual Detonation (C2)"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        }
+    ]);
+
+    #[cfg(not(target_family = "wasm"))]
     const SKILL_MAP: CharacterSkillMap = CharacterSkillMap {
         skill1: Some(&[
             CharacterSkillMapItem { index: AmberDamageEnum::Normal1 as usize, text: locale!(zh_cn: "一段伤害", en: "1-Hit DMG") },
@@ -211,6 +247,14 @@ impl CharacterTrait for Amber {
         let mut builder = D::new();
         builder.add_atk_ratio("技能倍率", ratio);
 
+        if s == E1 {
+            if let CharacterSkillConfig::Amber { manual_detonation } = config {
+                if *manual_detonation && context.character_common_data.constellation >= 2 {
+                    builder.add_atk_ratio("安柏二命", ratio * 2.0);
+                }
+            }
+        }
+
         builder.damage(
             &context.attribute,
             &context.enemy,
@@ -221,8 +265,8 @@ impl CharacterTrait for Amber {
         )
     }
 
-    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        Some(Box::new(AmberEffect::new(common_data)))
+    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+        Some(Box::new(AmberEffect::new(common_data, config)))
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {

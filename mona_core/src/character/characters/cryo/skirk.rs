@@ -295,7 +295,7 @@ impl CharacterTrait for Skirk {
             Skill4 => SKIRK_SKILL.elemental_skill_dmg4[s2],
             Skill5 => SKIRK_SKILL.elemental_skill_dmg5[s2],
             SkillCharged => SKIRK_SKILL.elemental_skill_charged_dmg[s2],
-            BurstSlash => SKIRK_SKILL.elemental_burst_slash_dmg[s3] * 5.0, // 5 hits
+            BurstSlash => SKIRK_SKILL.elemental_burst_slash_dmg[s3],
             BurstFinalSlash => SKIRK_SKILL.elemental_burst_final_slash_dmg[s3],
         };
 
@@ -309,12 +309,7 @@ impl CharacterTrait for Skirk {
             let cunning_bonus_stacks = ((cunning_stacks - 50).min(max_cunning_bonus)) as f64;
             let cunning_bonus_ratio = SKIRK_SKILL.elemental_burst_cunning_bonus[s3] * cunning_bonus_stacks;
             
-            // 对于斩击伤害，蛇之狡谋加成也需要×5
-            if matches!(s, BurstSlash) {
-                builder.add_atk_ratio("蛇之狡谋加成", cunning_bonus_ratio * 5.0);
-            } else {
-                builder.add_atk_ratio("蛇之狡谋加成", cunning_bonus_ratio);
-            }
+            builder.add_atk_ratio("蛇之狡谋加成", cunning_bonus_ratio);
         }
 
         // 万流归寂 - 死河渡断效果
@@ -349,11 +344,7 @@ impl CharacterTrait for Skirk {
                             let max_cunning_bonus = if constellation >= 2 { 22 } else { 12 };
                             let cunning_bonus_stacks = ((cunning_stacks - 50).min(max_cunning_bonus)) as f64;
                             let cunning_bonus_ratio = SKIRK_SKILL.elemental_burst_cunning_bonus[s3] * cunning_bonus_stacks;
-                            if matches!(s, BurstSlash) {
-                                base_with_cunning += cunning_bonus_ratio * 5.0;
-                            } else {
-                                base_with_cunning += cunning_bonus_ratio;
-                            }
+                            base_with_cunning += cunning_bonus_ratio;
                         }
                         // 万流归寂额外倍率 = (基础+蛇之狡谋) × (伤害加成百分比 - 1)
                         builder.add_atk_ratio("天赋「万流归寂」额外倍率", base_with_cunning * (damage_multiplier - 1.0));

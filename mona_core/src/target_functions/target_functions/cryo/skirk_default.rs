@@ -122,10 +122,10 @@ impl TargetFunction for SkirkDefaultTargetFunction {
                                 dmg_skill5.normal.expectation;
         
         // 一轮循环伤害组成：
-        // 1. Q技能伤害（斩击+最终段）
+        // 1. Q技能伤害（斩击x5 + 最终段）
         // 2. 七相一闪模式5段攻击 × 4轮（前2轮 + 后2轮）
         // 3. 七相一闪模式重击 × 1次
-        let total_damage = dmg_burst_slash.normal.expectation + dmg_burst_final.normal.expectation +  // Q技能
+        let total_damage = dmg_burst_slash.normal.expectation * 5.0 + dmg_burst_final.normal.expectation +  // Q技能
                           skill_combo_damage * 4.0 +  // 七相一闪5段 × 4轮
                           dmg_skill_charged.normal.expectation;  // 七相一闪重击1次
         

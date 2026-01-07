@@ -215,6 +215,40 @@ result = talent.direct_moonelectro.e  // 直伤月感电</code></pre>
                     </div>
 
                     <div class="tutorial-section">
+                        <h3>⚡ 剧变反应 (Transformative)</h3>
+                        <p>剧变反应（扩散、感电、超载、超导、碎冰）不属于技能自身的倍率伤害，其伤害值仅取决于角色的等级、元素精通以及相关的反应加成。</p>
+                        
+                        <h4>声明方式</h4>
+                        <p>将普通伤害声明中的技能名替换为 <code>transformative</code>：</p>
+                        <pre><code>dmg 变量名 = 角色名.transformative</code></pre>
+
+                        <h4>可用反应属性</h4>
+                        <table class="reaction-table">
+                            <thead>
+                                <tr>
+                                    <th>属性名</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>.swirl_cryo</code></td><td>冰扩散伤害</td></tr>
+                                <tr><td><code>.swirl_pyro</code></td><td>火扩散伤害</td></tr>
+                                <tr><td><code>.swirl_electro</code></td><td>雷扩散伤害</td></tr>
+                                <tr><td><code>.swirl_hydro</code></td><td>水扩散伤害</td></tr>
+                                <tr><td><code>.overload</code></td><td>超载伤害</td></tr>
+                                <tr><td><code>.electro_charged</code></td><td>感电伤害</td></tr>
+                                <tr><td><code>.superconduct</code></td><td>超导伤害</td></tr>
+                                <tr><td><code>.shatter</code></td><td>碎冰伤害</td></tr>
+                            </tbody>
+                        </table>
+
+                        <h4>示例</h4>
+                        <pre><code>// 获取安柏触发的超载伤害
+dmg trans = Amber.transformative
+result = trans.overload</code></pre>
+                    </div>
+
+                    <div class="tutorial-section">
                         <h3>📊 第五步: 获取角色属性 (prop)</h3>
                         <p>有时你需要直接获取角色的面板属性(如攻击力、充能效率等)参与计算。</p>
                         
@@ -662,11 +696,13 @@ result = skill_total + illusion_total + burst_total</code></pre>
                     <h2>完整语法参考</h2>
                     
                     <h3>伤害声明</h3>
-                    <pre><code>// 基本格式
+                    <pre><code>// 1. 普通技能伤害 (普通/增幅/激化/月曜反应)
 dmg 变量名 = 角色名.技能名
+dmg 变量名 = 角色名.技能名({ 参数名: 值 })
 
-// 带参数
-dmg 变量名 = 角色名.技能名({ 参数名: 值 })</code></pre>
+// 2. 剧变反应伤害 (扩散/感电/超载/超导/碎冰等)
+// 剧变反应不属于特定技能，需使用 transformative 关键字声明
+dmg 变量名 = 角色名.transformative</code></pre>
 
                     <h3>伤害访问</h3>
                     <table>
@@ -691,6 +727,11 @@ dmg 变量名 = 角色名.技能名({ 参数名: 值 })</code></pre>
                             </tr>
                         </tbody>
                     </table>
+
+                    <h3>剧变反应 (Transformative)</h3>
+                    <p>剧变反应（如超载、扩散等）需要通过特殊的 <code>transformative</code> 声明获取。这类伤害不接受技能参数，其数值仅由角色等级、精通和反应加成决定。</p>
+                    <pre><code>dmg trans = Amber.transformative
+print(trans.overload) // 获取超载伤害值</code></pre>
 
                     <h3>反应类型</h3>
                     <table>
@@ -1344,6 +1385,38 @@ dmg talent2 = Ineffa.TalentOverclocking
 //薇尔琪塔放电伤害
 dmg talent3 =Ineffa.VilkitaDischarge
 result = talent.moonelectro.e+talent.direct_moonelectro.e +talent3.normal.e`
+    },
+    {
+        charName: 'Chasca',
+        charChs: '恰斯卡',
+        title: '多元素反应循环',
+        description: '模拟恰斯卡的一轮综合输出：2颗追影弹(风) + 火/水/冰/雷各含反应的转化弹',
+        code: `// 恰斯卡 (Chasca) 多元素反应循环
+// 1. 声明技能伤害
+// 基础追影弹(风)
+dmg e3 = Chasca.E3
+// 焕光追影弹(转化)
+dmg pyro = Chasca.E4Pyro
+dmg hydro = Chasca.E4Hydro
+dmg cryo = Chasca.E4Cryo
+dmg electro = Chasca.E4Electro
+dmg transformative = Chasca.transformative
+
+
+// 2. 反应计算（权重依实际场景调整）
+// 火弹(20%常规, 40%蒸发, 40%融化)
+p = pyro.normal.e * 0.2 + pyro.vaporize.e * 0.4 + pyro.melt.e * 0.4
+// 水弹(50%常规, 50%蒸发)
+h = hydro.normal.e * 0.5 + hydro.vaporize.e * 0.5
+// 冰弹(50%常规, 50%融化)
+c = cryo.normal.e * 0.5 + cryo.melt.e * 0.5
+// 雷弹(本体 + 0.5次超载)
+e = electro.normal.e + transformative.overload * 0.5
+// 风弹(2本体+50%扩散)
+x = e3.normal.e * 2 +transformative.swirl_pyro* 0.5* 2
+
+// 3. 总计：2颗风弹 + 4颗转化弹
+result = p + h + c + e +x`
     }
 ])
 

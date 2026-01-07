@@ -10,6 +10,7 @@ pub mod wanderer_default;
 pub mod faruzan_damage;
 pub mod xianyun_default;
 mod chasca_default;
+mod chasca_reaction;
 mod lanyan_default;
 mod yumemizuki_mizuki_default;
 
@@ -25,5 +26,6 @@ pub use wanderer_default::WandererDefaultTargetFunction;
 pub use faruzan_damage::FaruzanDamageTargetFunction;
 pub use xianyun_default::XianyunDefaultTargetFunction;
 pub use chasca_default::ChascaDefaultTargetFunction;
+pub use chasca_reaction::ChascaReactionTargetFunction;
 pub use lanyan_default::LanyanDefaultTargetFunction;
 pub use yumemizuki_mizuki_default::YumemizukiMizukiDefaultTargetFunction;

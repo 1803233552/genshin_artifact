@@ -188,7 +188,7 @@ impl CharacterTrait for Chasca {
     };
 
     #[cfg(not(target_family = "wasm"))]
-    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
         ItemConfig {
             name: "element_count",
             title: locale!(zh_cn: "符合转化元素数量", en: "Element Count"),
@@ -230,10 +230,8 @@ impl CharacterTrait for Chasca {
         };
         builder.add_atk_ratio("技能倍率", ratio);
 
-        let (element_count, c6_rate) = match *config {
-            CharacterSkillConfig::Chasca { element_count, c6_rate } => (element_count, c6_rate),
-            _ => (0, 0.0)
-        };
+        let element_count = context.attribute.get_value(AttributeName::USER1) as usize;
+        let c6_rate = context.attribute.get_value(AttributeName::USER2);
 
         let is_e4 = s == E4Pyro || s == E4Hydro || s == E4Cryo || s == E4Electro;
         if context.character_common_data.has_talent1 && is_e4 {
@@ -266,10 +264,30 @@ impl CharacterTrait for Chasca {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+        match *config {
+            CharacterConfig::Chasca { element_count, c6_rate } => {
+                Some(Box::new(ChascaEffect {
+                    element_count, c6_rate
+                }))
+            }
+            _ => None
+        }
     }
 
     fn get_target_function_by_role(role_index: usize, team: &TeamQuantization, c: &CharacterCommonData, w: &WeaponCommonData) -> Box<dyn TargetFunction> {
         unimplemented!()
     }
 }
+
+pub struct ChascaEffect {
+    pub element_count: usize,
+    pub c6_rate: f64,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for ChascaEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        attribute.set_value_by(AttributeName::USER1, "恰斯卡元素数量", self.element_count as f64);
+        attribute.set_value_by(AttributeName::USER2, "恰斯卡C6比例", self.c6_rate);
+    }
+}
+

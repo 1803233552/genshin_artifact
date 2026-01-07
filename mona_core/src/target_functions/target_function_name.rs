@@ -108,6 +108,7 @@ pub enum TargetFunctionName {
     KinichDefault,
     XilonenDefault,
     ChascaDefault,
+    ChascaReaction,
     LanyanDefault,
     MavuikaDefault,
     CitlaliDefault,

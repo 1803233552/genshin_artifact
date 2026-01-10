@@ -26,6 +26,8 @@ lazy_static! {
             ("Freminet", "40b78f33038bedf0e470a4a87c6fc968"),
             ("Lynette", "fd29fb6cb44268355f9a22153341019d"),
             ("Kirara", "2099863b9d6f7678002a3d7bc1c9450a"),
+            ("Dahlia", "9e5b1c5805948358c656e702e5eecae2"),
+            ("Ifa", "a43a859e911226194b595295c2763212"),
             // 5 Star Weapons Bow
             ("SilvershowerHeartstrings", "18d810e1ac439a81f371504efe7d8afe"),
             ("TheFirstGreatMagic", "686ed9187ebb59d480917881625f0eb6"),

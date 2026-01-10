@@ -74,4 +74,6 @@ pub enum CharacterConfig {
         c6_active: bool,
     },
     NoConfig,
+    Dahlia,
+    Ifa { p3_active: bool, c4_active: bool, rescue_essentials: f64 },
 }

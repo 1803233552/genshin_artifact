@@ -98,6 +98,8 @@ pub enum BuffConfig {
     DurinC2,
     DurinC6,
 
+    IfaTalent2 { rescue_essentials: f64 },
+
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },
     WolfsGravestone { refine: usize },

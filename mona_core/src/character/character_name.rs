@@ -60,6 +60,7 @@ pub enum CharacterName {
     Ganyu,
     Gorou,
     HuTao,
+    Ifa,
     Jean,
     KaedeharaKazuha,
     Kaeya,
@@ -137,4 +138,5 @@ pub enum CharacterName {
     Flins,
     Nefer,
     Lauma,
+    Dahlia,
 }

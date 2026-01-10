@@ -140,6 +140,8 @@ pub enum BuffName {
     DurinC2,
     DurinC6,
 
+    IfaTalent2,
+
     // weapon
     FreedomSworn,
     AthameArtis,

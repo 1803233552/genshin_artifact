@@ -1,6 +1,6 @@
 {
   "name": "genshin_artifacts",
-  "version": "5.33.37",
+  "version": "5.33.41",
   "private": true,
   "scripts": {
     "serve": "cross-env ENV_FILE=.env.development.yaml vue-cli-service serve",
@@ -23,7 +23,7 @@
     "@fortawesome/free-brands-svg-icons": "^5.15.1",
     "@fortawesome/free-solid-svg-icons": "^5.15.1",
     "@fortawesome/vue-fontawesome": "^3.0.1",
-    "@tauri-apps/api": "^1.0.0-rc.3",
+    "@tauri-apps/api": "^1.6.0",
     "axios": "^0.21.1",
     "core-js": "^3.20.3",
     "echarts": "^5.3.3",
@@ -48,7 +48,7 @@
     "@iconify-json/fa6-brands": "^1.1.3",
     "@iconify-json/fa6-regular": "^1.1.3",
     "@iconify-json/fa6-solid": "^1.1.4",
-    "@tauri-apps/cli": "^1.0.0-rc.8",
+    "@tauri-apps/cli": "^1.6.0",
     "@typescript-eslint/eslint-plugin": "^5.4.0",
     "@typescript-eslint/parser": "^5.4.0",
     "@vue/cli-plugin-babel": "~5.0.0",

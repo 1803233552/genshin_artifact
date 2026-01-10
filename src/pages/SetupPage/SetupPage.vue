@@ -36,6 +36,20 @@
                 </template>
                 <el-button type="primary" @click="showEnemyDefaults = true">{{ t('setupPage.edit') }}</el-button>
             </el-form-item>
+
+            <el-form-item v-if="isTauri">
+                <template #label>
+                    <div class="setup-item-label">
+                        {{ t("setupPage.version") }}
+                    </div>
+                </template>
+                <div style="display: flex; align-items: center; gap: 12px">
+                    <el-tag type="info">V{{ version }}</el-tag>
+                    <el-button type="primary" @click="handleCheckUpdate" :loading="checkingUpdate">
+                        {{ t("setupPage.checkUpdate") }}
+                    </el-button>
+                </div>
+            </el-form-item>
         </el-form>
         
         <el-dialog v-model="showEnemyDefaults" width="520px" :title="t('setupPage.enemyDefaults')">
@@ -54,7 +68,7 @@ import localforage from "localforage"
 import {useI18n} from "@/i18n/i18n"
 import IconEpDelete from "~icons/ep/delete"
 import { ref, nextTick } from 'vue'
-import { ElLoading, ElMessage } from 'element-plus'
+import { ElLoading, ElMessage, ElMessageBox } from 'element-plus'
 import EnemyConfig from "@/pages/NewArtifactPlanPage/EnemyConfig.vue"
 import { useEnemy } from "@/composables/enemy"
 
@@ -62,8 +76,77 @@ const { t, setLocale, locale } = useI18n()
 
 const { loadDefaults, saveDefaults, getFactoryDefaults } = useEnemy()
 
+const isTauri = (window as any).__TAURI_IPC__ || (window as any).__TAURI_METADATA__
+
+const version = process.env.MONA_VERSION
+
 let showEnemyDefaults = ref(false)
 let tempDefaults = ref(loadDefaults())
+
+let checkingUpdate = ref(false)
+
+async function handleCheckUpdate() {
+    if (!isTauri) return
+
+    checkingUpdate.value = true
+    try {
+        const { checkUpdate, installUpdate } = await import('@tauri-apps/api/updater')
+        const { relaunch } = await import('@tauri-apps/api/process')
+
+        const updateResult = await checkUpdate()
+        if (updateResult.shouldUpdate) {
+            const manifest = updateResult.manifest
+            const newVersion = manifest?.version
+
+            const body = (manifest?.body || t('setupPage', 'noUpdateContent')).replace(/\n/g, '<br>')
+            const message = `${t('setupPage', 'updateFound').replace('{version}', newVersion ?? '')}<br><br><b>${t('setupPage', 'updateContent')}</b><br>${body}`
+
+            ElMessageBox.confirm(
+                message,
+                t('setupPage', 'updateTitle'),
+                {
+                    dangerouslyUseHTMLString: true,
+                    confirmButtonText: t('setupPage', 'updateNow'),
+                    cancelButtonText: t('setupPage', 'skipVersion'),
+                    type: 'info',
+                    closeOnClickModal: false,
+                    distinguishCancelAndClose: true
+                }
+            ).then(async () => {
+                const loading = ElLoading.service({
+                    lock: true,
+                    text: t('setupPage', 'updating'),
+                    background: 'rgba(0, 0, 0, 0.7)',
+                })
+
+                try {
+                    await installUpdate()
+                    await relaunch()
+                } catch (e) {
+                    loading.close()
+                    ElMessage.error(t('setupPage', 'updateFail').replace('{error}', String(e)))
+                }
+            }).catch((action) => {
+                if (action === 'cancel') {
+                    if (newVersion) {
+                        localStorage.setItem('mona_skipped_version', newVersion)
+                        ElMessage({
+                            message: t('setupPage', 'skippedHint').replace('{version}', newVersion),
+                            type: 'success',
+                        })
+                    }
+                }
+            })
+        } else {
+            ElMessage.success(t('setupPage', 'alreadyLatest'))
+        }
+    } catch (e) {
+        console.error('检查更新失败:', e)
+        ElMessage.error(t('setupPage', 'checkUpdateFail'))
+    } finally {
+        checkingUpdate.value = false
+    }
+}
 
 function handleClearLocalStorage() {
     localStorage.clear()

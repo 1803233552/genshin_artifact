@@ -1311,19 +1311,17 @@
   "resolved" "https://registry.npmmirror.com/@soda/get-current-script/-/get-current-script-1.0.2.tgz"
   "version" "1.0.2"
 
-"@tauri-apps/api@^1.0.0-rc.3":
-  "integrity" "sha512-TJwKkXxtF52kN9Auu5TWD2AE4ssqTrsfdpIrixYwRb3gQ/FuYwvZjrMc9weYpgsW2cMhVNkvKgneNXF/4n04lw=="
-  "resolved" "https://registry.npmmirror.com/@tauri-apps/api/-/api-1.0.1.tgz"
-  "version" "1.0.1"
-  dependencies:
-    "type-fest" "2.13.1"
+"@tauri-apps/api@^1.6.0":
+  "integrity" "sha512-rqI++FWClU5I2UBp4HXFvl+sBWkdigBkxnpJDQUWttNyG7IZP4FwQGhTNL5EOw0vI8i6eSAJ5frLqO7n7jbJdg=="
+  "resolved" "https://registry.npmmirror.com/@tauri-apps/api/-/api-1.6.0.tgz"
+  "version" "1.6.0"
 
 "@tauri-apps/cli-win32-x64-msvc@1.6.3":
   "integrity" "sha512-HUkWZ+lYHI/Gjkh2QjHD/OBDpqLVmvjZGpLK9losur1Eg974Jip6k+vsoTUxQBCBDfj30eDBct9E1FvXOspWeg=="
   "resolved" "https://registry.npmmirror.com/@tauri-apps/cli-win32-x64-msvc/-/cli-win32-x64-msvc-1.6.3.tgz"
   "version" "1.6.3"
 
-"@tauri-apps/cli@^1.0.0-rc.8":
+"@tauri-apps/cli@^1.6.0":
   "integrity" "sha512-q46umd6QLRKDd4Gg6WyZBGa2fWvk0pbeUA5vFomm4uOs1/17LIciHv2iQ4UD+2Yv5H7AO8YiE1t50V0POiEGEw=="
   "resolved" "https://registry.npmmirror.com/@tauri-apps/cli/-/cli-1.6.3.tgz"
   "version" "1.6.3"
@@ -6641,11 +6639,6 @@
   "integrity" "sha512-4dbzIzqvjtgiM5rw1k5rEHtBANKmdudhGyBEajN01fEyhaAIhsoKNy6y7+IN93IfpFtwY9iqi7kD+xwKhQsNJA=="
   "resolved" "https://registry.npmmirror.com/type-fest/-/type-fest-0.8.1.tgz"
   "version" "0.8.1"
-
-"type-fest@2.13.1":
-  "integrity" "sha512-hXYyrPFwETT2swFLHeoKtJrvSF/ftG/sA15/8nGaLuaDGfVAaq8DYFpu4yOyV4tzp082WqnTEoMsm3flKMI2FQ=="
-  "resolved" "https://registry.npmmirror.com/type-fest/-/type-fest-2.13.1.tgz"
-  "version" "2.13.1"
 
 "type-is@~1.6.18":
   "integrity" "sha512-TkRKr9sUTxEH8MdfuCSP7VizJyzRNMjj2J2do2Jr3Kym598JVdEksuzPQCnlFPW4ky9Q+iA+ma9BGm06XQBy8g=="

@@ -397,6 +397,12 @@ result = base_dmg+melt_dmg</code></pre>
                             <h4>Q: 月绽放和月感电有什么区别?</h4>
                             <p>A: 月绽放=草+水(草系角色用), 月感电=雷+草(雷系角色用)</p>
 
+                            <h4>Q: 如何在 DSL 中传入多个参数？</h4>
+                            <p>A: 
+                                在大括号 <code>{ }</code> 中使用逗号分隔多个参数即可。这适用于角色参数和技能参数。<br>
+                                <strong>示例:</strong> <code>dmg s = Albedo.Skill({ fatal_count: 4, use_p2: true })</code>
+                            </p>
+
                             <h4>Q: 月感电的 .moonelectro 和 .direct_moonelectro 有什么区别?</h4>
                             <p>A: 
                                 <strong>.moonelectro.e</strong> = 反应月感电(通过元素反应触发的伤害)<br>
@@ -461,12 +467,65 @@ result = skill.moonelectro.e  // ✅ 使用月感电反应</code></pre>
                                 <p><strong>星级:</strong> {{ char.star }}★</p>
                             </div>
                             <div class="skills">
-                                <h4>可用技能:</h4>
+                                <h4>可用技能 ({{ char.skills.length }}):</h4>
                                 <ul>
-                                    <li v-for="skill in char.skills" :key="skill.key">
+                                    <li v-for="skill in char.skills" :key="skill.key" class="hover-item">
                                         <div class="skill-item">
-                                            <code>{{ char.name }}.{{ skill.key }}</code>
-                                            <span class="skill-desc">{{ skill.name }}</span>
+                                            <div class="skill-info">
+                                                <code>{{ char.name }}.{{ skill.key }}</code>
+                                                <span class="skill-desc">{{ skill.name }}</span>
+                                            </div>
+                                            <el-button 
+                                                class="copy-btn" 
+                                                link 
+                                                type="primary" 
+                                                size="small" 
+                                                @click="copyToClipboard(`${char.name}.${skill.key}`)"
+                                            >复制</el-button>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div v-if="char.configData.length > 0" class="configs">
+                                <h4>角色参数 (Character Config):</h4>
+                                <div class="config-desc-box">这些参数通常影响角色全局属性。如果有多个参数，使用逗号分隔。示例: <code>dmg s = {{ char.name }}.Skill({ {{ char.configData[0].name }}: {{ char.configData[0].default }}{{ char.configData[1] ? ', ' + char.configData[1].name + ': ' + char.configData[1].default : '' }} })</code></div>
+                                <ul>
+                                    <li v-for="config in char.configData" :key="config.name" class="hover-item">
+                                        <div class="skill-item">
+                                            <div class="skill-info">
+                                                <code>{{ config.name }}</code>
+                                                <span class="skill-desc">{{ config.title }}{{ formatConfigDesc(config) }}</span>
+                                            </div>
+                                            <el-button 
+                                                class="copy-btn" 
+                                                link 
+                                                type="primary" 
+                                                size="small" 
+                                                @click="copyToClipboard(`${config.name}: ${config.default}`)"
+                                            >复制</el-button>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div v-if="char.configSkill.length > 0" class="configs">
+                                <h4>技能参数 (Skill Config):</h4>
+                                <div class="config-desc-box">这些参数仅影响该技能单次伤害。如果有多个参数，使用逗号分隔。示例: <code>dmg s = {{ char.name }}.{{ char.skills[0]?.key || 'Skill' }}({ {{ char.configSkill[0].name }}: {{ char.configSkill[0].default }}{{ char.configSkill[1] ? ', ' + char.configSkill[1].name + ': ' + char.configSkill[1].default : '' }} })</code></div>
+                                <ul>
+                                    <li v-for="config in char.configSkill" :key="config.name" class="hover-item">
+                                        <div class="skill-item">
+                                            <div class="skill-info">
+                                                <code>{{ config.name }}</code>
+                                                <span class="skill-desc">{{ config.title }}{{ formatConfigDesc(config) }}</span>
+                                            </div>
+                                            <el-button 
+                                                class="copy-btn" 
+                                                link 
+                                                type="primary" 
+                                                size="small" 
+                                                @click="copyToClipboard(`${config.name}: ${config.default}`)"
+                                            >复制</el-button>
                                         </div>
                                     </li>
                                 </ul>
@@ -1443,12 +1502,14 @@ interface SkillInfo {
 function getSkillsFromMeta(charData: any): SkillInfo[] {
     const skills: SkillInfo[] = []
     
-    // 获取角色的枚举映射
-    const charEnumMap = (damageEnums as any)[charData.name]
-    if (!charEnumMap) {
-        console.warn(`No damage enum found for character: ${charData.name}`)
+    // 获取角色的元数据 (包括技能枚举和配置)
+    const charMetadata = (damageEnums as any)[charData.name]
+    if (!charMetadata || !charMetadata.skillEnums) {
+        console.warn(`No character metadata found for character: ${charData.name}`)
         return []
     }
+    
+    const charEnumMap = charMetadata.skillEnums
     
     // 获取技能类别名称
     const skillName1 = charData.skillName1 ? ta(charData.skillName1) : '普通攻击'
@@ -1501,12 +1562,36 @@ function getSkillsFromMeta(charData: any): SkillInfo[] {
 }
 
 // 处理角色数据
+interface CharacterConfig {
+    name: string
+    title: string
+    type: string
+    default: any
+    min?: number
+    max?: number
+}
+
 interface CharacterInfo {
     name: string
     chs: string
     element: string
     star: number
     skills: SkillInfo[]
+    configData: CharacterConfig[]
+    configSkill: CharacterConfig[]
+}
+
+async function copyToClipboard(text: string) {
+    try {
+        await navigator.clipboard.writeText(text);
+        ElMessage({
+            message: '已复制到剪贴板',
+            type: 'success',
+            duration: 1500
+        });
+    } catch (err) {
+        ElMessage.error('复制失败');
+    }
 }
 
 const characters = computed<CharacterInfo[]>(() => {
@@ -1515,6 +1600,8 @@ const characters = computed<CharacterInfo[]>(() => {
     
     for (const [key, value] of Object.entries(meta)) {
         const charData = value as any
+        const charMetadata = (damageEnums as any)[charData.name] || {}
+        
         // 使用 ta() 函数获取国际化的角色名称
         const chsName = charData.nameLocale ? ta(charData.nameLocale) : (charData.name || key)
         charList.push({
@@ -1522,12 +1609,29 @@ const characters = computed<CharacterInfo[]>(() => {
             chs: chsName,
             element: charData.element || 'Unknown',
             star: charData.star || 5,
-            skills: getSkillsFromMeta(charData)
+            skills: getSkillsFromMeta(charData),
+            configData: charMetadata.configData || [],
+            configSkill: charMetadata.configSkill || []
         })
     }
     
     return charList.sort((a, b) => a.name.localeCompare(b.name))
 })
+
+function formatConfigDesc(config: CharacterConfig) {
+    const typeMap: Record<string, string> = {
+        'Bool': '布尔',
+        'Int': '整数',
+        'Float': '浮点'
+    }
+    const typeName = typeMap[config.type] || config.type
+    let desc = ` (默认: ${config.default}, 类型: ${typeName}`;
+    if (config.min !== undefined && config.max !== undefined) {
+        desc += `, 范围: [${config.min}, ${config.max}]`;
+    }
+    desc += ')';
+    return desc;
+}
 
 const filteredCharacters = computed(() => {
     if (!searchQuery.value) return characters.value
@@ -1767,27 +1871,141 @@ function getElementColor(element: string): 'success' | 'info' | 'warning' | 'dan
                     border-radius: 4px;
                     font-size: 0.9rem;
                     border-left: 3px solid var(--theme-primary-color);
+                    position: relative;
+                    transition: all 0.2s ease;
+
+                    &.hover-item:hover {
+                        background: rgba(0, 0, 0, 0.06);
+                        
+                        .copy-btn {
+                            opacity: 1;
+                        }
+                    }
 
                     .skill-item {
                         display: flex;
-                        align-items: center;
-                        gap: 8px;
+                        justify-content: space-between;
+                        align-items: flex-start;
+                        gap: 10px;
+
+                        .skill-info {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 2px;
+                            flex: 1;
+                            min-width: 0;
+                        }
 
                         code {
                             color: #e96900;
                             background: transparent;
                             padding: 0;
                             font-weight: 600;
-                            flex-shrink: 0;
+                            font-size: 0.9rem;
+                            word-break: break-all;
                         }
 
                         .skill-desc {
                             color: var(--theme-text-color);
-                            font-size: 0.85rem;
+                            font-size: 0.8rem;
+                            line-height: 1.4;
+                            opacity: 0.8;
+                        }
+
+                        .copy-btn {
+                            opacity: 0;
+                            transition: opacity 0.2s ease;
+                            padding: 0 4px;
+                        }
+                    }
+                }
+            }
+        }
+
+        .configs {
+            margin: 12px 0;
+
+            h4 {
+                margin: 0 0 8px 0;
+                color: var(--theme-text-color);
+                font-size: 1rem;
+            }
+
+            .config-desc-box {
+                font-size: 12px;
+                color: var(--theme-text-color);
+                opacity: 0.7;
+                background: rgba(0, 0, 0, 0.03);
+                padding: 6px 10px;
+                border-radius: 4px;
+                margin-bottom: 8px;
+                line-height: 1.4;
+
+                code {
+                    color: var(--theme-primary-color);
+                    background: transparent;
+                    padding: 0 2px;
+                    font-weight: 600;
+                }
+            }
+
+            ul {
+                margin: 0;
+                padding-left: 0;
+                list-style: none;
+
+                li {
+                    margin: 4px 0;
+                    padding: 4px 10px;
+                    background: rgba(0, 0, 0, 0.02);
+                    border-radius: 4px;
+                    font-size: 0.85rem;
+                    border-left: 3px solid #909399;
+                    position: relative;
+                    transition: all 0.2s ease;
+
+                    &.hover-item:hover {
+                        background: rgba(0, 0, 0, 0.05);
+                        
+                        .copy-btn {
+                            opacity: 1;
+                        }
+                    }
+
+                    .skill-item {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-start;
+                        gap: 10px;
+
+                        .skill-info {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 2px;
                             flex: 1;
-                            overflow: hidden;
-                            text-overflow: ellipsis;
-                            white-space: nowrap;
+                            min-width: 0;
+                        }
+
+                        code {
+                            color: #409eff;
+                            background: transparent;
+                            padding: 0;
+                            font-weight: 600;
+                            font-size: 0.85rem;
+                            word-break: break-all;
+                        }
+
+                        .skill-desc {
+                            color: var(--theme-text-color);
+                            font-size: 0.8rem;
+                            line-height: 1.4;
+                            opacity: 0.8;
+                        }
+
+                        .copy-btn {
+                            opacity: 0;
+                            transition: opacity 0.2s ease;
+                            padding: 0 4px;
                         }
                     }
                 }

@@ -87,7 +87,7 @@ pub struct NahidaEffect {
 impl<A: Attribute> ChangeAttribute<A> for NahidaEffect {
     fn change_attribute(&self, attribute: &mut A) {
         if self.c4 {
-            let em = 20.0 * self.e_count as f64 + 80.0;
+            let em = if self.e_count == 0 { 0.0 } else { 20.0 * self.e_count as f64 + 80.0 };
             attribute.set_value_by(AttributeName::ElementalMastery, "C4: 比量现行之茎", em);
         }
     }

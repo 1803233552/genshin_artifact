@@ -100,6 +100,9 @@ pub enum BuffConfig {
 
     IfaTalent2 { rescue_essentials: f64 },
 
+    JahodaTalent2,
+    JahodaC6,
+
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },
     WolfsGravestone { refine: usize },

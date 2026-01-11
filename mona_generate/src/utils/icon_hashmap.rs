@@ -151,6 +151,7 @@ lazy_static! {
             ("Nefer", "68f81e8b/3599d082a372edcd04d8ba377b430180"),
             ("Durin", "692f7d8b/5c560e25f4233835ed39a98ac6a04c5d"),
             ("Lauma", "68c0b17a/4138ef0c4ecfba8f4e69b5ea1631e32d"),
+            ("Jahoda", "692f7d8b/8ce70ee6c41e48a78bdb1a17be8b554e"),
             // 武器
             ("AThousandBlazingSuns", "67c7f6c8/6e57c13f34e89eae3339461e4f1afe3f"),
             ("FangOfTheMountainKing", "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8"),

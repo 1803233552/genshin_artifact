@@ -61,6 +61,7 @@ pub enum CharacterName {
     Gorou,
     HuTao,
     Ifa,
+    Jahoda,
     Jean,
     KaedeharaKazuha,
     Kaeya,

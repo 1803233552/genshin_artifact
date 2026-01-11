@@ -55,6 +55,7 @@ pub enum CharacterSkillConfig {
     Xilonen { nightsoul: bool },
     Chasca,
     Mavuika { after_q: bool },
+    Jahoda,
     Skirk { cunning_stacks: i32, seven_phase_mode: bool, void_rift_count: i32 },
     Escoffier { hydro_cryo_count: usize, after_burst: bool },
     Ineffa,

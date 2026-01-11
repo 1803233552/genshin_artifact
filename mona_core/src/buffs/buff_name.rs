@@ -142,6 +142,9 @@ pub enum BuffName {
 
     IfaTalent2,
 
+    JahodaTalent2,
+    JahodaC6,
+
     // weapon
     FreedomSworn,
     AthameArtis,

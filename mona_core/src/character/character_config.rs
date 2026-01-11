@@ -76,4 +76,10 @@ pub enum CharacterConfig {
     NoConfig,
     Dahlia,
     Ifa { p3_active: bool, c4_active: bool, rescue_essentials: f64 },
+    Jahoda {
+        #[serde(default)] p2_pyro: bool,
+        #[serde(default)] p2_hydro: bool,
+        #[serde(default)] p3_active: bool,
+        #[serde(default)] c6_active: bool
+    },
 }

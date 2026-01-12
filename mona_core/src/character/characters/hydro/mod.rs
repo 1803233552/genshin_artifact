@@ -13,6 +13,7 @@ pub mod sigewinne;
 pub mod mualani;
 pub mod aino;
 pub mod dahlia;
+pub mod columbina;
 
 pub use barbara::Barbara;
 pub use mona::Mona;
@@ -29,3 +30,4 @@ pub use sigewinne::Sigewinne;
 pub use mualani::Mualani;
 pub use aino::Aino;
 pub use dahlia::Dahlia;
+pub use columbina::Columbina;

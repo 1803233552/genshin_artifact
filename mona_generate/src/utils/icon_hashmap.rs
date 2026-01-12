@@ -17,6 +17,7 @@ lazy_static! {
             ("Neuvillette", "1b877ac8988c675cb7b3b905544aad7c"),
             ("Wriothesley", "a7c3b6949ef42a1cf37cd3be87c34112"),
             ("Lyney", "16a33017e331f2768f486a5667cd0318"),
+            ("Columbina", "68c0b17ad9e5b1c5805948358c656e702e5eecae2"),
             // 4 Star Characters
             ("Kachina", "65bda5c712894dedc44a5b7f0e2560ff"),
             ("Sethos", "73f63b00c1bbe4c061e89a22765c9f93"),
@@ -131,6 +132,12 @@ lazy_static! {
 
     pub static ref ICON_PATH_MAP: HashMap<&'static str, &'static str> = {
         let data = vec![
+            ("AetherAnemo", "../static/player/UI_AvatarIcon_PlayerGirl"),
+            ("AetherDendro", "../static/player/UI_AvatarIcon_PlayerGirl"),
+            ("AetherElectro", "../static/player/UI_AvatarIcon_PlayerGirl"),
+            ("AetherGeo", "../static/player/UI_AvatarIcon_PlayerGirl"),
+            ("AetherHydro", "../static/player/UI_AvatarIcon_PlayerGirl"),
+            ("AetherPyro", "../static/player/UI_AvatarIcon_PlayerGirl"),
             ("Kinich", "67c7f6c8/ec67809641b4f1d2d2e87bc0e1e88b93"),
             ("Xilonen", "67c7f6c8/7c047dce3a1be70baa30f28111222e38"),
             ("Chasca", "67c7f6c8/c009627a0c0289646a10d41779001b9d"),
@@ -149,6 +156,7 @@ lazy_static! {
             ("Ineffa", "6889608b/f1723762f28902659f73902bbbda1fd6"),
             ("Flins", "68c0b17a/6aae9f16cbe14ac60dd6eb2956e4acf2"),
             ("Nefer", "68f81e8b/3599d082a372edcd04d8ba377b430180"),
+            ("Columbina", "../static/player/UI_AvatarIcon_PlayerGirl"),
             ("Durin", "692f7d8b/5c560e25f4233835ed39a98ac6a04c5d"),
             ("Lauma", "68c0b17a/4138ef0c4ecfba8f4e69b5ea1631e32d"),
             ("Jahoda", "692f7d8b/8ce70ee6c41e48a78bdb1a17be8b554e"),

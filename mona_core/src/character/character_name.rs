@@ -140,4 +140,5 @@ pub enum CharacterName {
     Nefer,
     Lauma,
     Dahlia,
+    Columbina,
 }

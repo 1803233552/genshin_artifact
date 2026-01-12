@@ -11,6 +11,7 @@ pub mod furina_default;
 pub mod sigewinne_default;
 pub mod mualani_default;
 pub mod aino_default;
+pub mod columbina_default;
 
 pub use barbara_default::BarbaraDefaultTargetFunction;
 pub use mona_default::MonaDefaultTargetFunction;
@@ -25,3 +26,4 @@ pub use furina_default::FurinaDefaultTargetFunction;
 pub use sigewinne_default::SigewinneDefaultTargetFunction;
 pub use mualani_default::MualaniDefaultTargetFunction;
 pub use aino_default::AinoDefaultTargetFunction;
+pub use columbina_default::ColumbinaDefaultTargetFunction;

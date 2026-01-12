@@ -120,4 +120,5 @@ pub enum TargetFunctionName {
     LaumaDefault,
     AinoDefault,
     DurinDefault,
+    ColumbinaDefault,
 }

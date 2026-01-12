@@ -82,4 +82,16 @@ pub enum CharacterConfig {
         #[serde(default)] p3_active: bool,
         #[serde(default)] c6_active: bool
     },
+    Columbina {
+        #[serde(default)] p1_max_hp_stack: bool,
+        #[serde(default)] p3_active: bool,
+        #[serde(default)] p2_stacks: usize,
+        #[serde(default)] c1_active: bool,
+        #[serde(default)] c2_active: bool,
+        #[serde(default)] c4_active: bool,
+        #[serde(default)] c6_active: bool,
+        #[serde(default)] lunar_domain_active: bool,
+        #[serde(default)] gravity_type: usize, // 0: None, 1: Moonelectro, 2: Moonbloom, 3: Mooncrystallize
+        #[serde(default)] has_verdant_dew: bool,
+    },
 }

@@ -135,6 +135,7 @@ pub enum WeaponConfig {
     DawningFrost { rate_charged: f64, rate_skill: f64 },
     EtherlightSpindlelute { rate: f64 },
     BlackmarrowLantern { moon_state: u8 },
+    NocturnesCurtainCall { sacred_wine_uptime: f64 },
 
     // bow
     PolarStar { stack: usize },

@@ -199,6 +199,7 @@ pub enum WeaponName {
     DawningFrost,
     EtherlightSpindlelute,
     BlackmarrowLantern,
+    NocturnesCurtainCall,
 
     // bows
     PolarStar,

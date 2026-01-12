@@ -47,6 +47,7 @@ pub use reliquary_of_truth::ReliquaryOfTruth;
 pub use dawning_frost::DawningFrost;
 pub use etherlight_spindlelute::EtherlightSpindlelute;
 pub use blackmarrow_lantern::BlackmarrowLantern;
+pub use nocturnes_curtain_call::NocturnesCurtainCall;
 
 pub mod lost_prayer_to_the_sacred_winds;
 pub mod skyward_atlas;
@@ -97,3 +98,4 @@ mod reliquary_of_truth;
 mod dawning_frost;
 mod etherlight_spindlelute;
 mod blackmarrow_lantern;
+pub mod nocturnes_curtain_call;

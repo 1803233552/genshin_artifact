@@ -37,7 +37,7 @@ export default {
                     s += parseFloat(item.value)
                 }
             }
-            return Math.round(s*1000)/1000
+            return Math.round(s*100000)/100000
         }
     }
 }

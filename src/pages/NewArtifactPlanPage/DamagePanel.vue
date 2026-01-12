@@ -119,6 +119,12 @@ export default {
             if (this.analysisFromWasm.direct_moonbloom) {
                 push("direct_moonbloom", this.t("dmg.direct_moonbloom"))
             }
+            if (this.analysisFromWasm.mooncrystallize) {
+                push("mooncrystallize", this.t("dmg.mooncrystallize"))
+            }
+            if (this.analysisFromWasm.direct_mooncrystallize) {
+                push("direct_mooncrystallize", this.t("dmg.direct_mooncrystallize"))
+            }
 
             return temp
         }

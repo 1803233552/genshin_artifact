@@ -71,6 +71,12 @@ export default defineComponent({
             if (this.data.direct_moonbloom !== undefined) {
                 results.push({ value: this.data.direct_moonbloom, key: "direct_moonbloom" })
             }
+            if (this.data.mooncrystallize !== undefined) {
+                results.push({ value: this.data.mooncrystallize, key: "mooncrystallize" })
+            }
+            if (this.data.direct_mooncrystallize !== undefined) {
+                results.push({ value: this.data.direct_mooncrystallize, key: "direct_mooncrystallize" })
+            }
             
             return results
         }

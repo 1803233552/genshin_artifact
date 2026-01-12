@@ -27,6 +27,7 @@
             <el-checkbox v-model="importBackupKumiDir" style="margin-top: 12px">{{ t("artPage.backupKumiDir") }}</el-checkbox>
 
             <template #footer>
+                <el-button @click="handleImportFromClipboard" type="success">{{ t("misc.importFromClipboard") }}</el-button>
                 <el-button @click="showImportDialog = false">{{ t("misc.cancel") }}</el-button>
                 <el-button type="primary" @click="handleImportJson">{{ t("misc.confirm") }}</el-button>
             </template>
@@ -432,6 +433,42 @@ function handleImportJson() {
                 loading.close()
                 showImportDialog.value = false
             });
+    }
+}
+
+async function handleImportFromClipboard() {
+    try {
+        const text = (await navigator.clipboard.readText()) || '';
+        const trimmedText = text.trim();
+
+        if (!trimmedText) {
+            ElMessage.error(t("artPage.clipboardEmpty"));
+            return;
+        }
+
+        if (!trimmedText.startsWith('{') && !trimmedText.startsWith('[')) {
+            ElMessage.error(t("artPage.wrongFormat"));
+            return;
+        }
+
+        // 简单的格式校验
+        try {
+            const data = JSON.parse(trimmedText);
+            const isArray = Array.isArray(data);
+            const hasArtifacts = data && (data.artifacts || (isArray && data.length > 0 && (data[0].set || data[0].setName)));
+
+            if (!hasArtifacts) {
+                ElMessage.error(t("artPage.wrongFormat"));
+                return;
+            }
+
+            await importJson(trimmedText, importDeleteUnseen.value, importBackupKumiDir.value);
+            showImportDialog.value = false;
+        } catch (e: any) {
+            ElMessage.error(t("artPage.wrongFormat") + ": " + e.message);
+        }
+    } catch (err: any) {
+        ElMessage.error(t("artPage.clipboardError") + ": " + (err.message || err));
     }
 }
 

@@ -63,6 +63,7 @@ export default {
         any: "任意",
         copy: "复制",
         "import": "导入",
+        importFromClipboard: "读取剪贴板",
         "export": "导出",
         cancel: "取消",
         confirm: "确定",
@@ -194,6 +195,8 @@ export default {
         createDesc: "莫娜正在创建分享链接",
         wrongFormat: "格式不正确",
         importing: "导入中",
+        clipboardEmpty: "剪贴板为空",
+        clipboardError: "读取剪贴板失败",
         msg1: "添加计算预设以使用该功能",
 
         // add artifact dialog
@@ -301,6 +304,8 @@ export default {
         direct_moonelectro: "直伤月感电",
         moonbloom: "月绽放",
         direct_moonbloom: "直伤月绽放",
+        mooncrystallize: "月结晶",
+        direct_mooncrystallize: "直伤月结晶",
         bloom: "绽放",
         hyperbloom: "超绽放",
         burgeon: "烈绽放",

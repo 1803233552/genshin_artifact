@@ -15,6 +15,7 @@ export interface IWindow {
 export class CocogoatWebControl {
     port = 32333;
     token = '';
+    type = 'yas';
     hwnd = 0;
     version = '';
     ev = new EventEmitter();
@@ -190,5 +191,83 @@ export class CocogoatWebControl {
         const xdelta = dx === 1 ? 1 : win.width / dx;
         const ydelta = dy === 1 ? 1 : win.height / dy;
         return { x: x * xdelta + win.x, y: y * ydelta + win.y, win };
+    }
+}
+
+export class IrminsulControl {
+    port = 32334;
+    version = '';
+    client: ReturnType<typeof axios.create>;
+    type = 'irminsul';
+    constructor(_port = 32334) {
+        this.port = _port;
+        this.client = axios.create({ baseURL: `http://localhost:${this.port}` });
+    }
+
+    async check(): Promise<boolean> {
+        try {
+            const { data } = await this.client.get('/', {
+                timeout: 800,
+            });
+            this.version = data.version;
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async launch() {
+        // Irminsul protocol launch
+        const launchUrl = 'irminsul-control://launch?headless=1';
+        // in iframe
+        const iframe = document.createElement('iframe');
+        iframe.src = launchUrl;
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+        setTimeout(() => {
+            document.body.removeChild(iframe);
+        }, 1000);
+    }
+
+    async authorize() {
+        // Irminsul doesn't need authorization for local requests yet
+        return true;
+    }
+
+    async status(): Promise<any> {
+        try {
+            const { data } = await this.client.get('/status', {
+                timeout: 800,
+            });
+            return data;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async listWindows(): Promise<IWindow[]> {
+        // Irminsul handles its own window detection, return a dummy for compatibility
+        return [
+            {
+                hWnd: 1,
+                title: 'Irminsul 网络监听',
+                classname: 'Irminsul',
+                width: 0,
+                height: 0,
+                x: 0,
+                y: 0,
+            },
+        ];
+    }
+
+    async export(params: any = {}) {
+        const { data } = await this.client.post('/export', params);
+        return data;
+    }
+
+    async exit() {
+        try {
+            await this.client.post('/exit');
+        } catch (e) {}
     }
 }

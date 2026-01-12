@@ -15,27 +15,49 @@ use tokio::process::Command;
 use tokio::time::{sleep, Duration};
 use tokio::task::spawn_blocking;
 
+/// 清理 Windows 路径中的 UNC 前缀 (\\?\)
+/// 解决中文路径兼容性以及 command.current_dir 不支持 UNC 路径的问题
+fn clean_path(path: PathBuf) -> PathBuf {
+    let s = path.to_string_lossy();
+    if s.starts_with(r"\\?\") {
+        PathBuf::from(&s[4..])
+    } else {
+        path
+    }
+}
+
 #[tauri::command]
 async fn run_yas_artifact(app: AppHandle, argv: String) -> Result<Value, String> {
-    // 优先在主程序同目录查找
-    let binary_path = std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|p| p.join("yas_artifact.exe")))
-        .filter(|p| p.exists())
-        .or_else(|| {
-            // 如果主程序目录没有，尝试从资源目录查找
-            app.path_resolver()
-                .resource_dir()
-                .map(|dir| dir.join("binaries").join("yas_artifact.exe"))
-        })
-        .unwrap_or_else(|| PathBuf::from("yas_artifact.exe"));
+    let mut possible_paths = Vec::new();
 
-    if !binary_path.exists() {
-        return Err(format!(
-            "无法定位 yas_artifact 可执行文件: {}",
-            binary_path.display()
-        ));
+    // 1. 优先尝试主程序同目录及 binaries 子目录
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            possible_paths.push(parent.join("yas_artifact.exe"));
+            possible_paths.push(parent.join("binaries").join("yas_artifact.exe"));
+        }
     }
+
+    // 2. 尝试资源目录 (Tauri 默认存放位置)
+    if let Some(res_dir) = app.path_resolver().resource_dir() {
+        possible_paths.push(res_dir.join("yas_artifact.exe"));
+        possible_paths.push(res_dir.join("binaries").join("yas_artifact.exe"));
+        // 处理可能存在的 _up_ 包装层
+        possible_paths.push(res_dir.join("_up_").join("binaries").join("yas_artifact.exe"));
+    }
+
+    // 搜索并清理路径
+    let binary_path = possible_paths
+        .into_iter()
+        .map(clean_path)
+        .find(|p| p.exists())
+        .ok_or_else(|| {
+            let res_dir = app.path_resolver().resource_dir().unwrap_or_else(|| PathBuf::from("."));
+            format!(
+                "无法定位 yas_artifact 可执行文件。请检查是否存在: {}",
+                clean_path(res_dir.join("binaries").join("yas_artifact.exe")).display()
+            )
+        })?;
 
     let binary_dir = binary_path
         .parent()
@@ -380,7 +402,44 @@ fn main() {
     }
 
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![run_yas_artifact])
+        .invoke_handler(tauri::generate_handler![
+            run_yas_artifact,
+            run_irminsul
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[tauri::command]
+async fn run_irminsul(app: AppHandle) -> Result<(), String> {
+    let mut possible_paths = Vec::new();
+
+    // 1. 尝试资源目录
+    if let Some(res_dir) = app.path_resolver().resource_dir() {
+        possible_paths.push(res_dir.join("irminsul.exe"));
+        possible_paths.push(res_dir.join("dist").join("extra").join("irminsul.exe"));
+        possible_paths.push(res_dir.join("_up_").join("dist").join("extra").join("irminsul.exe"));
+    }
+
+    // 2. 尝试主程序同目录
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            possible_paths.push(parent.join("irminsul.exe"));
+            possible_paths.push(parent.join("dist").join("extra").join("irminsul.exe"));
+        }
+    }
+
+    let binary_path = possible_paths
+        .into_iter()
+        .map(clean_path)
+        .find(|p| p.exists())
+        .ok_or_else(|| "无法定位内置的 Irminsul 插件，请确保 dist/extra/irminsul.exe 存在".to_string())?;
+
+    // 启动 irminsul，带上 headless 参数
+    Command::new(binary_path)
+        .arg("--headless")
+        .spawn()
+        .map_err(|e| format!("启动失败: {}", e))?;
+
+    Ok(())
 }

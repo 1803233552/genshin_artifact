@@ -1,7 +1,7 @@
 {
   "package": {
     "productName": "genshin_artifact",
-    "version": "5.33.41"
+    "version": "5.33.42"
   },
   "build": {
     "distDir": "../dist",
@@ -22,7 +22,8 @@
         "icons/icon.ico"
       ],
       "resources": [
-        "binaries/yas_artifact.exe"
+        "binaries/yas_artifact.exe",
+        "../dist/extra/irminsul.exe"
       ],
       "externalBin": [],
       "copyright": "",

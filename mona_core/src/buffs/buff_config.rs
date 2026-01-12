@@ -26,6 +26,8 @@ pub enum BuffConfig {
     EnhanceMoonReaction { p: f64 },
     ElevateMoonelectro { p: f64 },
     ElevateMoonbloom { p: f64 },
+    CriticalMoonReaction { p: f64 },
+    CriticalDamageMoonReaction { p: f64 },
 
     BennettQ { base_atk: f64, c1: bool, skill3: usize },
     EscoffierTalent3 { hydro_cryo_count: usize },

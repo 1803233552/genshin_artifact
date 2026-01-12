@@ -142,6 +142,8 @@ pub enum AttributeName {
     DurinC6Active, // 杜林六命是否激活
     CriticalMoonbloom,      // 月绽放专属暴击率
     CriticalDamageMoonbloom, // 月绽放专属暴击伤害
+    CriticalMoonReaction,   // 月曜反应通用暴击率
+    CriticalDamageMoonReaction, // 月曜反应通用暴击伤害
     CriticalBloom,          // 绽放/超绽放/烈绽放专属暴击率(如菈乌玛天赋2初辉15%)
     CriticalDamageBloom,    // 绽放/超绽放/烈绽放专属暴击伤害(如菈乌玛天赋2初辉100%)
     CriticalBurning,        // 燃烧专属暴击率

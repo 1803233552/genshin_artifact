@@ -27,6 +27,8 @@ pub enum BuffName {
     EnhanceMoonReaction,
     ElevateMoonelectro,
     ElevateMoonbloom,
+    CriticalMoonReaction,
+    CriticalDamageMoonReaction,
 
     // character
     AlbedoTalent2,

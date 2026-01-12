@@ -46,6 +46,8 @@ pub struct DamageAnalysis {
     pub direct_moonbloom_extra_fixed: HashMap<String, f64>, // 直伤月绽放额外固定伤害（乘法区之后，如菈乌玛苍色祷歌）
     pub critical_moonbloom: HashMap<String, f64>, // 月绽放专属暴击率组成
     pub critical_damage_moonbloom: HashMap<String, f64>, // 月绽放专属暴击伤害组成
+    pub critical_moon_reaction: HashMap<String, f64>, // 月曜反应通用暴击率组成
+    pub critical_damage_moon_reaction: HashMap<String, f64>, // 月曜反应通用暴击伤害组成
     pub enhance_moon_reaction_compose: HashMap<String, f64>, // 月曜反应通用增伤组成
     pub elevate_moonelectro_compose: HashMap<String, f64>, // 月感电反应擢升组成（独立乘区，作用于最终伤害）
     pub elevate_moonbloom_compose: HashMap<String, f64>, // 月绽放反应擢升组成（独立乘区，作用于最终伤害）

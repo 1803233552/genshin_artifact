@@ -208,6 +208,10 @@ impl DamageBuilder for SimpleDamageBuilder {
 
         let independent_multiplier = 1.0 + self.extra_independent_multiplier;
 
+        // 月曜反应专用暴击属性
+        let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
+        let moon_reaction_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonReaction);
+
         let normal_damage = DamageResult {
             critical: base * (1.0 + bonus) * (1.0 + critical_damage),
             non_critical: base * (1.0 + bonus),
@@ -299,10 +303,13 @@ impl DamageBuilder for SimpleDamageBuilder {
             let electro_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Electro, skill);
             let electro_resistance = enemy.get_resistance_ratio(Element::Electro, electro_res_minus);
             
+            let total_crit_rate = (critical_rate + moon_reaction_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
+
             let dmg = DamageResult {
-                critical: final_damage * (1.0 + critical_damage),
+                critical: final_damage * (1.0 + total_crit_dmg),
                 non_critical: final_damage,
-                expectation: final_damage * (1.0 + critical_damage * critical_rate),
+                expectation: final_damage * (1.0 + total_crit_dmg * total_crit_rate),
                 is_heal: false,
                 is_shield: false
             } * electro_resistance * (1.0 + elevate_moonelectro + elevate_moon_reaction);
@@ -328,10 +335,13 @@ impl DamageBuilder for SimpleDamageBuilder {
             let electro_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Electro, skill);
             let electro_resistance = enemy.get_resistance_ratio(Element::Electro, electro_res_minus);
             
+            let total_crit_rate = (critical_rate + moon_reaction_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
+            
             let dmg = DamageResult {
-                critical: moonelectro_base_damage * (1.0 + critical_damage),
+                critical: moonelectro_base_damage * (1.0 + total_crit_dmg),
                 non_critical: moonelectro_base_damage,
-                expectation: moonelectro_base_damage * (1.0 + critical_damage * critical_rate),
+                expectation: moonelectro_base_damage * (1.0 + total_crit_dmg * total_crit_rate),
                 is_heal: false,
                 is_shield: false
             } * electro_resistance * (1.0 + elevate_moonelectro + elevate_moon_reaction);
@@ -354,10 +364,15 @@ impl DamageBuilder for SimpleDamageBuilder {
             let dendro_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Dendro, skill);
             let dendro_resistance = enemy.get_resistance_ratio(Element::Dendro, dendro_res_minus);
             
+            let moonbloom_crit_rate = attribute.get_value(AttributeName::CriticalMoonbloom);
+            let moonbloom_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonbloom);
+            let total_crit_rate = (critical_rate + moon_reaction_crit_rate + moonbloom_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg + moonbloom_crit_dmg;
+            
             let dmg = DamageResult {
-                critical: moonbloom_base_damage,
+                critical: moonbloom_base_damage * (1.0 + total_crit_dmg),
                 non_critical: moonbloom_base_damage,
-                expectation: moonbloom_base_damage,
+                expectation: moonbloom_base_damage * (1.0 + total_crit_dmg * total_crit_rate),
                 is_heal: false,
                 is_shield: false
             } * dendro_resistance * (1.0 + elevate_moonbloom + elevate_moon_reaction);
@@ -381,10 +396,10 @@ impl DamageBuilder for SimpleDamageBuilder {
             let moonbloom_crit_rate = attribute.get_value(AttributeName::CriticalMoonbloom);
             let moonbloom_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonbloom);
             
-            // 总暴击率 = 角色暴击率 + 月绽放专属暴击率
-            let total_crit_rate = (critical_rate + moonbloom_crit_rate).min(1.0);
-            // 总暴击伤害 = 角色暴击伤害 + 月绽放专属暴击伤害
-            let total_crit_dmg = critical_damage + moonbloom_crit_dmg;
+            // 总暴击率 = 角色暴击率 + 通用月曜反应暴击率 + 月绽放专属暴击率
+            let total_crit_rate = (critical_rate + moon_reaction_crit_rate + moonbloom_crit_rate).min(1.0);
+            // 总暴击伤害 = 角色暴击伤害 + 通用月曜反应暴击伤害 + 月绽放专属暴击伤害
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg + moonbloom_crit_dmg;
             
             // EM公式: (6×EM)/(EM+2000)
             let em_formula = if em > 0.0 { 6.0 * em / (em + 2000.0) } else { 0.0 };
@@ -451,10 +466,13 @@ impl DamageBuilder for SimpleDamageBuilder {
             let geo_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Geo, skill);
             let geo_resistance = enemy.get_resistance_ratio(Element::Geo, geo_res_minus);
 
+            let total_crit_rate = (critical_rate + moon_reaction_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
+
             let dmg = DamageResult {
-                critical: final_damage * (1.0 + critical_damage),
+                critical: final_damage * (1.0 + total_crit_dmg),
                 non_critical: final_damage,
-                expectation: final_damage * (1.0 + critical_damage * critical_rate),
+                expectation: final_damage * (1.0 + total_crit_dmg * total_crit_rate),
                 is_heal: false,
                 is_shield: false
             } * geo_resistance * (1.0 + elevate_mooncrystallize + elevate_moon_reaction);
@@ -480,10 +498,13 @@ impl DamageBuilder for SimpleDamageBuilder {
             let geo_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Geo, skill);
             let geo_resistance = enemy.get_resistance_ratio(Element::Geo, geo_res_minus);
 
+            let total_crit_rate = (critical_rate + moon_reaction_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
+
             let dmg = DamageResult {
-                critical: mooncrystallize_base_damage * (1.0 + critical_damage),
+                critical: mooncrystallize_base_damage * (1.0 + total_crit_dmg),
                 non_critical: mooncrystallize_base_damage,
-                expectation: mooncrystallize_base_damage * (1.0 + critical_damage * critical_rate),
+                expectation: mooncrystallize_base_damage * (1.0 + total_crit_dmg * total_crit_rate),
                 is_heal: false,
                 is_shield: false
             } * geo_resistance * (1.0 + elevate_mooncrystallize + elevate_moon_reaction);

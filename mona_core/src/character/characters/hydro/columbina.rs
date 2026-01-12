@@ -402,9 +402,11 @@ impl<A: Attribute> ChangeAttribute<A> for ColumbinaEffect {
 
         // C6
         if self.constellation >= 6 && self.c6_active && self.p3_active {
-            // "使队伍中的所有角色造成的对应元素类型伤害的暴击伤害提升80%"
-            // This is a bit tricky to implement globally, but we can apply it to base CD
-            attribute.set_value_by(AttributeName::CriticalDamageBase, "哥伦比娅六命：夜昏且暗，且随月光", 0.8);
+            let name = "哥伦比娅六命：夜昏且暗，且随月光";
+            attribute.set_value_by(AttributeName::CriticalDamageHydro, name, 0.8);
+            attribute.set_value_by(AttributeName::CriticalDamageElectro, name, 0.8);
+            attribute.set_value_by(AttributeName::CriticalDamageDendro, name, 0.8);
+            attribute.set_value_by(AttributeName::CriticalDamageGeo, name, 0.8);
         }
 
         // Elevated damage from constellations
@@ -421,3 +423,5 @@ impl<A: Attribute> ChangeAttribute<A> for ColumbinaEffect {
         }
     }
 }
+
+

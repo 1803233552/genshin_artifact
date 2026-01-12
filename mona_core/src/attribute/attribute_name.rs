@@ -119,12 +119,19 @@ pub enum AttributeName {
     EnhanceMoonfall,
     EnhanceMoonelectro,
     EnhanceMoonelectroBase, // 月感电基础伤害提升
+    EnhanceMoonCrystallize, // 月结晶反应增伤
+    EnhanceMoonCrystallizeBase, // 月结晶基础伤害提升
     EnhanceMoonbloom,       // 月绽放反应增伤
     EnhanceMoonbloomBase,   // 月绽放基础伤害提升
     EnhanceMoonbloomVeil,   // 月绽放伪秘之帷增伤（独立乘区）
     EnhanceMoonReaction, // 通用月曜反应增伤
     ElevateMoonelectro, // 月感电反应擢升（独立乘区，作用于最终伤害）
     ElevateMoonbloom, // 月绽放反应擢升（独立乘区，作用于最终伤害）
+    ElevateMoonCrystallize, // 月结晶反应擢升（独立乘区，作用于最终伤害）
+    ElevateMoonReaction, // 月曜反应伤害擢升（通用）
+    ExtraDmgMoonCrystallizeRatioEM, // 月结晶额外提升：基于元素精通的倍率
+    MoonCrystallizeExtraDmg, // 月结晶基础伤害加成（乘法区之前）
+    MoonCrystallizeExtraFixedDmg, // 月结晶基础伤害加成（乘法区之后）
     ExtraDmgMoonbloomRatioEM, // 月绽放额外提升：基于元素精通的倍率（如 2.2224 表示 222.24% EM）
     ExtraDmgBloomRatioEM, // 绽放额外提升：基于元素精通的倍率（如 0.30 表示 30% EM）
     ExtraDmgHyperbloomRatioEM, // 超绽放额外提升：基于元素精通的倍率
@@ -210,6 +217,7 @@ pub enum AttributeName {
     BurgeonExtraDmg,     // 烈绽放反应固定伤害加成
     MoonbloomExtraDmg,   // 月绽放反应固定伤害加成（基础伤害提升，乘法区之前）
     MoonbloomExtraFixedDmg, // 月绽放额外固定伤害（乘法区之后，如菈乌玛苍色祷歌）
+    MoonelectroExtraFixedDmg, // 月感电额外固定伤害（乘法区之后）
 }
 
 impl AttributeName {

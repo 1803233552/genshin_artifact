@@ -23,6 +23,12 @@ pub struct TransformativeDamage {
     pub burgeon: f64,
     pub burning: f64,
     pub crystallize: f64,
+    pub moonelectro: f64,
+    pub moonbloom: f64,
+    pub mooncrystallize: f64,
+    pub direct_moonelectro: f64,
+    pub direct_moonbloom: f64,
+    pub direct_mooncrystallize: f64,
 }
 
 /// 绽放反应伤害详细构成(用于前端显示)
@@ -118,6 +124,12 @@ pub fn transformative_damage_simple(level: usize, em: f64, enemy: &Enemy) -> Tra
         burgeon: dmg_burgeon,
         burning: dmg_burning,
         crystallize: shield_crystallize,
+        moonelectro: 0.0,
+        moonbloom: 0.0,
+        mooncrystallize: 0.0,
+        direct_moonelectro: 0.0,
+        direct_moonbloom: 0.0,
+        direct_mooncrystallize: 0.0,
     }
 }
 
@@ -208,7 +220,48 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
     let burning_crit_rate = attribute.get_value(AttributeName::CriticalBurning).min(1.0);
     let burning_crit_damage = attribute.get_value(AttributeName::CriticalDamageBurning);
     let dmg_burning = base_burning * res_ratio_pyro * (1.0 + em_bonus + enhance_burning) * (1.0 + burning_crit_rate * burning_crit_damage);
-    let shield_crystallize = CRYSTALLIZE_BASE[level - 1] * (1.0 + 40.0 / 9.0 * em / (em + 1400.0));
+    let shield_crystallize = CRYSTALLIZE_BASE[level - 1] * (1.0 + 4.44 * em / (em + 1400.0));
+
+    // 月曜反应 (Moon Reactions)
+    let enhance_moon_reaction = attribute.get_value(AttributeName::EnhanceMoonReaction);
+    let moon_em_bonus = 6.0 * em / (em + 2000.0);
+    let elevate_moonelectro = attribute.get_value(AttributeName::ElevateMoonelectro);
+    let elevate_moonbloom = attribute.get_value(AttributeName::ElevateMoonbloom);
+    let elevate_mooncrystallize = attribute.get_value(AttributeName::ElevateMoonCrystallize);
+    let elevate_moon_reaction = attribute.get_value(AttributeName::ElevateMoonReaction);
+    
+    // 暴击区 (与剧变反应不同，月曜反应可以暴击)
+    let critical = attribute.get_value(AttributeName::CriticalBase).min(1.0);
+    let critical_damage = attribute.get_value(AttributeName::CriticalDamageBase);
+    let crit_multiplier = 1.0 + critical * critical_damage;
+
+    // 月感电 (Moonelectro)
+    let moonelectro_base_enhance = attribute.get_value(AttributeName::EnhanceMoonelectroBase);
+    let moonelectro_enhance = attribute.get_value(AttributeName::EnhanceMoonelectro);
+    let base_moonelectro = LEVEL_MULTIPLIER[level - 1] * 1.8; // 月感电基础倍率为1.8
+    let dmg_moonelectro = base_moonelectro * (1.0 + moonelectro_base_enhance) * (1.0 + moon_em_bonus + moonelectro_enhance + enhance_moon_reaction) * res_ratio_electro * (1.0 + elevate_moonelectro + elevate_moon_reaction) * crit_multiplier;
+
+    // 月绽放 (Moonbloom)
+    let moonbloom_base_enhance = attribute.get_value(AttributeName::EnhanceMoonbloomBase);
+    let moonbloom_enhance = attribute.get_value(AttributeName::EnhanceMoonbloom);
+    let base_moonbloom = LEVEL_MULTIPLIER[level - 1] * 2.0; // 月绽放基础倍率为2.0
+    
+    // 月绽放具有专属暴击率/暴击伤害
+    let moonbloom_custom_crit_rate = attribute.get_value(AttributeName::CriticalMoonbloom);
+    let moonbloom_custom_crit_damage = attribute.get_value(AttributeName::CriticalDamageMoonbloom);
+    let moonbloom_total_crit_rate = (critical + moonbloom_custom_crit_rate).min(1.0);
+    let moonbloom_total_crit_dmg = critical_damage + moonbloom_custom_crit_damage;
+    let moonbloom_crit_multiplier = 1.0 + moonbloom_total_crit_rate * moonbloom_total_crit_dmg;
+    
+    let dmg_moonbloom = base_moonbloom * (1.0 + moonbloom_base_enhance) * (1.0 + moon_em_bonus + moonbloom_enhance + enhance_moon_reaction) * res_ratio_dendro * (1.0 + elevate_moonbloom + elevate_moon_reaction) * moonbloom_crit_multiplier;
+
+    // 月结晶 (MoonCrystallize)
+    let mooncrystallize_base_enhance = attribute.get_value(AttributeName::EnhanceMoonCrystallizeBase);
+    let mooncrystallize_enhance = attribute.get_value(AttributeName::EnhanceMoonCrystallize);
+    let res_geo = attribute.get_enemy_res_minus(Element::Geo, SkillType::NormalAttack);
+    let res_ratio_geo = enemy.get_resistance_ratio(Element::Geo, res_geo);
+    let base_mooncrystallize = LEVEL_MULTIPLIER[level - 1] * 0.96; // 月结晶基础倍率为0.96
+    let dmg_mooncrystallize = base_mooncrystallize * (1.0 + mooncrystallize_base_enhance) * (1.0 + moon_em_bonus + mooncrystallize_enhance + enhance_moon_reaction) * res_ratio_geo * (1.0 + elevate_mooncrystallize + elevate_moon_reaction) * crit_multiplier;
 
     TransformativeDamage {
         swirl_cryo: dmg_swirl_cryo,
@@ -224,6 +277,12 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
         burgeon: dmg_burgeon,
         burning: dmg_burning,
         crystallize: shield_crystallize,
+        moonelectro: dmg_moonelectro,
+        moonbloom: dmg_moonbloom,
+        mooncrystallize: dmg_mooncrystallize,
+        direct_moonelectro: 0.0, // Transformative 不处理直伤，设置占位符
+        direct_moonbloom: 0.0,
+        direct_mooncrystallize: 0.0,
     }
 }
 

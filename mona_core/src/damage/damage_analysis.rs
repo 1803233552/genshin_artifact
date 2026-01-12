@@ -26,8 +26,16 @@ pub struct DamageAnalysis {
     pub moonfall_compose: HashMap<String, f64>,
     pub moonelectro_compose: HashMap<String, f64>,
     pub moonelectro_base_compose: HashMap<String, f64>, // 月感电基础伤害提升组成
+    pub mooncrystallize_compose: HashMap<String, f64>, // 月结晶增伤组成
+    pub mooncrystallize_base_compose: HashMap<String, f64>, // 月结晶基础伤害提升组成
     pub direct_moonelectro_compose: HashMap<String, f64>, // 直伤月感电增伤组成
     pub direct_moonelectro_ratio: HashMap<String, f64>, // 直伤月感电倍率组成
+    pub direct_mooncrystallize_compose: HashMap<String, f64>, // 直伤月结晶增伤组成
+    pub direct_mooncrystallize_ratio: HashMap<String, f64>, // 直伤月结晶倍率组成
+    pub direct_mooncrystallize_extra_em_ratio: HashMap<String, f64>, // 直伤月结晶额外提升倍率组成
+    pub mooncrystallize_base_damage: HashMap<String, f64>, // 月结晶基础伤害加成（乘法区之前）
+    pub direct_mooncrystallize_extra_fixed: HashMap<String, f64>, // 直伤月结晶额外固定伤害（乘法区之后）
+    pub direct_moonelectro_extra_fixed: HashMap<String, f64>, // 直伤月感电额外固定伤害（乘法区之后）
     pub moonbloom_compose: HashMap<String, f64>, // 月绽放增伤组成
     pub moonbloom_base_compose: HashMap<String, f64>, // 月绽放基础伤害提升组成
     pub moonbloom_veil_compose: HashMap<String, f64>, // 月绽放伪秘之帷增伤组成（独立乘区）
@@ -41,6 +49,8 @@ pub struct DamageAnalysis {
     pub enhance_moon_reaction_compose: HashMap<String, f64>, // 月曜反应通用增伤组成
     pub elevate_moonelectro_compose: HashMap<String, f64>, // 月感电反应擢升组成（独立乘区，作用于最终伤害）
     pub elevate_moonbloom_compose: HashMap<String, f64>, // 月绽放反应擢升组成（独立乘区，作用于最终伤害）
+    pub elevate_mooncrystallize_compose: HashMap<String, f64>, // 月结晶反应擢升组成（独立乘区，作用于最终伤害）
+    pub elevate_moon_reaction_compose: HashMap<String, f64>, // 月曜反应伤害擢升组成（通用）
     pub independent_multiplier: HashMap<String, f64>, // 独立乘区
 
     pub def_minus: HashMap<String, f64>,
@@ -58,7 +68,9 @@ pub struct DamageAnalysis {
     pub aggravate: Option<DamageResult>,
     pub moonfall: Option<DamageResult>,
     pub moonelectro: Option<DamageResult>,
+    pub mooncrystallize: Option<DamageResult>,
     pub direct_moonelectro: Option<DamageResult>, // 直伤月感电
+    pub direct_mooncrystallize: Option<DamageResult>, // 直伤月结晶
     pub moonbloom: Option<DamageResult>, // 月绽放
     pub direct_moonbloom: Option<DamageResult>, // 直伤月绽放
 }

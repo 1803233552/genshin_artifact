@@ -108,8 +108,11 @@ impl MonaEnv {
                     aggravate: damage.aggravate.clone(),
                     direct_moonelectro: damage.direct_moonelectro.clone(),
                     direct_moonbloom: damage.direct_moonbloom.clone(),
+                    direct_mooncrystallize: damage.direct_mooncrystallize.clone(),
                     moonelectro: damage.moonelectro.clone(),
+                    // moonbloom为残留的反应月绽放计算，需要在未来去除，direct_moonbloom目前是直伤月绽放
                     moonbloom: damage.direct_moonbloom.clone(),
+                    mooncrystallize: damage.mooncrystallize.clone(),
                     is_heal: damage.is_heal,
                     is_shield: damage.is_shield
                 };

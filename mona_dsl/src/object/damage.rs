@@ -13,8 +13,10 @@ pub struct MonaObjectDamage {
     pub aggravate: Option<DamageResult>,
     pub direct_moonelectro: Option<DamageResult>,
     pub direct_moonbloom: Option<DamageResult>,
+    pub direct_mooncrystallize: Option<DamageResult>,
     pub moonelectro: Option<DamageResult>,
     pub moonbloom: Option<DamageResult>,
+    pub mooncrystallize: Option<DamageResult>,
     pub is_heal: bool,
     pub is_shield: bool,
 }
@@ -58,18 +60,25 @@ impl MonaObjectTrait for MonaObjectDamage {
                     return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `aggravate` not exist"));
                 }
             },
-            "direct_moonelectro" => {
+            "direct_moonelectro" | "dme" => {
                 if let Some(ref x) = self.direct_moonelectro {
                     MonaObjectDamageNumber::from_damage_result(x)
                 } else {
                     return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `direct_moonelectro` not exist"));
                 }
             },
-            "direct_moonbloom" => {
+            "direct_moonbloom" | "dmb" => {
                 if let Some(ref x) = self.direct_moonbloom {
                     MonaObjectDamageNumber::from_damage_result(x)
                 } else {
                     return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `direct_moonbloom` not exist"));
+                }
+            },
+            "direct_mooncrystallize" | "dmc" => {
+                if let Some(ref x) = self.direct_mooncrystallize {
+                    MonaObjectDamageNumber::from_damage_result(x)
+                } else {
+                    return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `direct_mooncrystallize` not exist"));
                 }
             },
             "moonelectro" | "me" => {
@@ -84,6 +93,13 @@ impl MonaObjectTrait for MonaObjectDamage {
                     MonaObjectDamageNumber::from_damage_result(x)
                 } else {
                     return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `moonbloom` not exist"));
+                }
+            },
+            "mooncrystallize" | "mc" => {
+                if let Some(ref x) = self.mooncrystallize {
+                    MonaObjectDamageNumber::from_damage_result(x)
+                } else {
+                    return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `mooncrystallize` not exist"));
                 }
             }
             x => return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, &format!("damage `{}` not exist", x)))

@@ -101,18 +101,18 @@ result = charged.normal.e * 3  + charged2.normal.e * 3  + burst.normal.e</code><
                                 </tr>
                                 <tr>
                                     <td>月绽放</td>
-                                    <td><code>.moonbloom.e</code></td>
-                                    <td>草 + 水 (直伤)</td>
+                                    <td><code>.moonbloom.e</code> (或 <code>.mb</code>, <code>.dmb</code>)</td>
+                                    <td>草 + 水 (直伤月曜)</td>
                                 </tr>
                                 <tr>
-                                    <td>月感电(反应)</td>
-                                    <td><code>.moonelectro.e</code></td>
-                                    <td>雷 + 草 (直伤反应)</td>
+                                    <td>月感电</td>
+                                    <td><code>.me</code> / <code>.moonelectro</code> (反应)<br><code>.dme</code> / <code>.direct_moonelectro</code> (直伤)</td>
+                                    <td>雷 + 草 (月曜反应)</td>
                                 </tr>
                                 <tr>
-                                    <td>月感电(直伤)</td>
-                                    <td><code>.direct_moonelectro.e</code></td>
-                                    <td>雷 + 草 (直接伤害)</td>
+                                    <td>月结晶</td>
+                                    <td><code>.mc</code> / <code>.mooncrystallize</code> (反应)<br><code>.dmc</code> / <code>.direct_mooncrystallize</code> (直伤)</td>
+                                    <td>岩 + 元素 (月曜反应)</td>
                                 </tr>
                                 <tr>
                                     <td>扩散(火/水/雷/冰)</td>
@@ -168,11 +168,11 @@ result = charged.normal.e * 3  + charged2.normal.e * 3  + burst.normal.e</code><
                         </table>
 
                         <div class="tip-box">
-                            <p>💡 <strong>月感电和月绽放有两种类型:</strong></p>
+                            <p>💡 <strong>月曜反应说明:</strong></p>
                             <ul>
-                                <li><code>.moonelectro.e</code> - 反应月感电(通过元素反应触发)</li>
-                                <li><code>.direct_moonelectro.e</code> - 直伤月感电(直接造成伤害)</li>
-                                <li>两者作用不同,根据角色技能说明选择合适的类型</li>
+                                <li><strong>月感电/月结晶:</strong> 支持反应触发 (<code>.me/.mc</code>) 和直接伤害 (<code>.dme/.dmc</code>) 两种类型，作用不同。</li>
+                                <li><strong>月绽放:</strong> 仅有直伤类型 (<code>.mb</code> 或 <code>.dmb</code>)。</li>
+                                <li><strong>别名支持:</strong> 为了简便，支持 <code>.dme</code>(直伤雷), <code>.dmb</code>(直伤草), <code>.dmc</code>(直伤岩) 以及 <code>.me</code>, <code>.mb</code>, <code>.mc</code> 缩写。</li>
                             </ul>
                         </div>
 
@@ -188,11 +188,17 @@ result = charged_atk.vaporize.e
 
 // 伊涅芙频率超限回路反应月感电
 dmg talent = Ineffa.TalentOverclocking
-result = talent.moonelectro.e  // 反应月感电
+result = talent.me.e  // 反应月感电 (别名支持: .me)
 
 // 伊涅芙频率超限回路直伤月感电
 dmg talent = Ineffa.TalentOverclocking
-result = talent.direct_moonelectro.e  // 直伤月感电</code></pre>
+result = talent.dme.e  // 直伤月感电 (别名支持: .dme)
+
+// 哥伦比娅 - 引力干涉综合计算 (别名示例)
+dmg talent = Columbina.EInterferenceCharged      // 月感电
+dmg talent2 = Columbina.EInterferenceBloom       // 月绽放 (5段伤害)
+dmg talent3 = Columbina.EInterferenceCrystallize // 月结晶
+result = talent.dme.e + talent2.mb.e * 5 + talent3.dmc.e</code></pre>
 
                         <div class="warning-box">
                             <h4>⚠️ 特殊情况说明</h4>
@@ -210,7 +216,7 @@ result = talent.direct_moonelectro.e  // 直伤月感电</code></pre>
                                 <li>❌ 错误：<code>dmg ca = HuTao.Charged</code> (访问 <code>.vaporize</code> 会报错)</li>
                             </ul>
 
-                            <p class="tip">💡 <strong>如何判断？</strong> 如果技能说明中包含“月绽放”、“月感电”等反应关键词，或使用 <code>.e</code> 报错，就需要使用反应后缀或检查技能配置参数！</p>
+                            <p class="tip">💡 <strong>如何判断？</strong> 如果技能说明中包含“月绽放”、“月感电”、“月结晶”等反应关键词，或使用 <code>.e</code> 报错，就需要使用反应后缀或检查技能配置参数！</p>
                         </div>
                     </div>
 
@@ -359,13 +365,12 @@ result = skill_total + illusion_total + burst_total</code></pre>
 
                         <h4>场景1: 月感电反应(伊涅芙)</h4>
                         <pre><code>// 默认目标函数 一次反应月感电+一次直伤月感电+一次薇尔琪塔放电伤害
-// 频率超限回路反应月感电
+// 频率超限回路
 dmg talent = Ineffa.TalentOverclocking
-// 频率超限回路直伤月感电
-dmg talent2 = Ineffa.TalentOverclocking
+
 //薇尔琪塔放电伤害
-dmg talent3 =Ineffa.VilkitaDischarge
-result = talent.moonelectro.e+talent.direct_moonelectro.e +talent3.normal.e</code></pre>
+dmg talent2 =Ineffa.VilkitaDischarge
+result = talent.moonelectro.e+talent.direct_moonelectro.e +talent2.normal.e</code></pre>
 
                         <h4>场景2: 多种反应混合计算</h4>
                         <pre><code>// 同一技能在不同反应下的伤害最优
@@ -394,8 +399,8 @@ result = base_dmg+melt_dmg</code></pre>
                             <h4>Q: 技能参数 { veil_stacks: 3.0 } 怎么填?</h4>
                             <p>A: 不同角色参数不同,可参考角色详情或保持默认值。</p>
 
-                            <h4>Q: 月绽放和月感电有什么区别?</h4>
-                            <p>A: 月绽放=草+水(草系角色用), 月感电=雷+草(雷系角色用)</p>
+                            <h4>Q: 月绽放、月感电和月结晶有什么区别?</h4>
+                            <p>A: 月绽放=草+水(草系用), 月感电=雷+草(雷系用), 月结晶=岩+元素(岩系用)</p>
 
                             <h4>Q: 如何在 DSL 中传入多个参数？</h4>
                             <p>A: 
@@ -403,15 +408,24 @@ result = base_dmg+melt_dmg</code></pre>
                                 <strong>示例:</strong> <code>dmg s = Albedo.Skill({ fatal_count: 4, use_p2: true })</code>
                             </p>
 
-                            <h4>Q: 月感电的 .moonelectro 和 .direct_moonelectro 有什么区别?</h4>
+                            <h4>Q: 月曜反应的直接伤害后缀和反应伤害后缀有什么区别?</h4>
                             <p>A: 
-                                <strong>.moonelectro.e</strong> = 反应月感电(通过元素反应触发的伤害)<br>
-                                <strong>.direct_moonelectro.e</strong> = 直伤月感电(技能直接造成的月感电伤害)<br>
-                                两者作用机制不同,根据技能说明选择。大多数情况下 <code>.moonelectro</code> 是 <code>.direct_moonelectro</code> 的别名。
+                                <strong>反应后缀 (如 .me / .moonelectro)</strong> = 反应触发伤害(通过元素反应触发产生的额外伤害)。<br>
+                                <strong>直伤后缀 (如 .dme / .direct_moonelectro)</strong> = 直伤类型(技能说明中直接造成的该类型伤害)。<br>
+                                💡 <strong>注意:</strong> 月感电和月结晶区分这两种类型；月绽放目前仅有直伤类型，使用 <code>.mb</code> 或 <code>.dmb</code> 即可。
                             </p>
 
                             <h4>Q: 为什么某些技能使用 .e 会报错?</h4>
                             <p>A: 部分技能(如伊涅芙的"频率超限回路"、"惩戒敕谕")只有元素反应伤害,没有普通伤害。</p>
+                            
+                            <h4>Q: 某些技能说明是多段伤害，DSL 中如何计算?</h4>
+                            <p>A: 
+                                默认情况下，DSL 中的技能伤害变量代表<strong>单段</strong>伤害。如果技能是多段触发且你想计算总伤害，需要在脚本中手动乘上段数。<br>
+                                <strong>示例 (哥伦比娅):</strong><br>
+                                <code>dmg clean = Columbina.MoondewCleanse</code> // 月露涤荡 (3段伤害)<br>
+                                <code>result = clean.mb.e * 3</code> // 乘 3 得到总伤害
+                            </p>
+
                             <div class="error-tip">
                                 <p><strong>❌ 错误写法:</strong></p>
                                 <pre><code>dmg skill = Ineffa.TalentOverclocking
@@ -648,13 +662,12 @@ result = moonbloom_dmg</code></pre>
                         <h3>⚡ 雷系角色 - 月感电反应</h3>
                         
                         <h4>伊涅芙-月感电</h4>
-                        <pre><code>// 频率超限回路反应月感电
+                        <pre><code>// 频率超限回路
 dmg talent = Ineffa.TalentOverclocking
-// 频率超限回路直伤月感电
-dmg talent2 = Ineffa.TalentOverclocking
+
 //薇尔琪塔放电伤害
-dmg talent3 =Ineffa.VilkitaDischarge
-result = talent.moonelectro.e+talent.direct_moonelectro.e +talent3.normal.e</code></pre>
+dmg talent2 =Ineffa.VilkitaDischarge
+result = talent.moonelectro.e+talent.direct_moonelectro.e +talent2.normal.e</code></pre>
 
                         <h4>菲林斯-月感电</h4>
                         <pre><code>// 菲林斯技能的月感电反应(大招中段)
@@ -683,6 +696,28 @@ result = moonelectro_dmg</code></pre>
                     </div>
 
                     <div class="tutorial-section">
+                        <h3>🪨 岩系角色 - 月结晶反应</h3>
+                        
+                        <h4>希诺宁-月结晶</h4>
+                        <pre><code>// 希诺宁触发的月结晶反应
+dmg skill = Xilonen.Normal4
+
+// 月结晶伤害
+crystallize_dmg = skill.mooncrystallize.e
+
+result = crystallize_dmg</code></pre>
+
+                        <div class="tip-box">
+                            <p><strong>💡 月结晶说明</strong></p>
+                            <ul>
+                                <li><strong>.mooncrystallize.e</strong>: 反应月结晶(通过岩元素反应触发的伤害)</li>
+                                <li><strong>.direct_mooncrystallize.e</strong>: 直伤月结晶(技能直接造成的月结晶伤害)</li>
+                                <li>适用角色: 希诺宁、娜维娅等岩系角色</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tutorial-section">
                         <h3>📊 月曜反应对比</h3>
                         <table class="reaction-table">
                             <thead>
@@ -706,9 +741,15 @@ result = moonelectro_dmg</code></pre>
                                     <td>雷系角色</td>
                                     <td><code>.moonelectro.e</code></td>
                                 </tr>
+                                <tr>
+                                    <td><strong>月结晶</strong></td>
+                                    <td>岩元素 + 元素</td>
+                                    <td>岩系角色</td>
+                                    <td><code>.mooncrystallize.e</code></td>
+                                </tr>
                             </tbody>
                         </table>
-                        <p>两者都有直伤(<code>direct_*</code>)和反应两种类型</p>
+                        <p>💡 月感电与月结晶分为直伤(<code>direct_*</code>)和反应两种类型；月绽放仅有直伤类型。</p>
                     </div>
                 </div>
             </el-tab-pane>
@@ -824,13 +865,18 @@ print(trans.overload) // 获取超载伤害值</code></pre>
                             </tr>
                             <tr>
                                 <td>月绽放</td>
-                                <td><code>.direct_moonbloom.e</code><br><code>.moonbloom.e</code></td>
-                                <td>草+水 (月曜反应)</td>
+                                <td><code>.moonbloom.e</code></td>
+                                <td>草+水 (月曜直伤)</td>
                             </tr>
                             <tr>
                                 <td>月感电</td>
                                 <td><code>.direct_moonelectro.e</code> (直伤)<br><code>.moonelectro.e</code> (反应)</td>
                                 <td>雷+草 (月曜反应)</td>
+                            </tr>
+                            <tr>
+                                <td>月结晶</td>
+                                <td><code>.direct_mooncrystallize.e</code> (直伤)<br><code>.mooncrystallize.e</code> (反应)</td>
+                                <td>岩+元素 (月曜反应)</td>
                             </tr>
                             <tr>
                                 <td>扩散</td>
@@ -1117,22 +1163,39 @@ result = s.moonbloom.e</code></pre>
                                     <span class="multiplier">加算伤害</span>
                                 </div>
                                 <div class="reaction-item">
-                                    <strong>月感电-反应 (雷+草)</strong>
+                                    <strong>月感电 (雷+草)</strong>
                                     <code>x.moonelectro.e</code>
-                                    <span class="multiplier">直伤月曜(反应)</span>
-                                </div>
-                                <div class="reaction-item">
-                                    <strong>月感电-直伤 (雷+草)</strong>
-                                    <code>x.direct_moonelectro.e</code>
-                                    <span class="multiplier">直伤月曜(直接)</span>
+                                    <span class="multiplier">直伤月曜</span>
                                 </div>
                                 <div class="example-box">
                                     <strong>示例:</strong> 伊涅芙月感电
                                     <pre><code>dmg s = Ineffa.TalentOverclocking
-// 反应月感电
-result = s.moonelectro.e
-// 或直伤月感电
-result = s.direct_moonelectro.e</code></pre>
+result = s.moonelectro.e</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 岩元素反应 -->
+                        <div class="cheat-card element-geo">
+                            <div class="card-header">
+                                <span class="icon">🪨</span>
+                                <h3>岩元素反应</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="reaction-item">
+                                    <strong>月结晶 (岩+元素)</strong>
+                                    <code>x.mooncrystallize.e</code>
+                                    <span class="multiplier">直伤月曜</span>
+                                </div>
+                                <div class="reaction-item">
+                                    <strong>普通结晶</strong>
+                                    <code>x.crystallize</code>
+                                    <span class="note">剧变/护盾</span>
+                                </div>
+                                <div class="example-box">
+                                    <strong>示例:</strong> 希诺宁月结晶
+                                    <pre><code>dmg s = Xilonen.Normal4
+result = s.mooncrystallize.e</code></pre>
                                 </div>
                             </div>
                         </div>
@@ -1283,7 +1346,7 @@ dps = total / 20  // 20秒循环</code></pre>
                                 <div class="error-item">
                                     <span class="success-mark">✅</span>
                                     <code>dmg t = Ineffa.TalentOverclocking<br>result = t.moonelectro.e</code>
-                                    <span class="success-note">特殊技能必须使用反应后缀</span>
+                                    <span class="success-note">特殊技能(月曜反应类)必须使用反应后缀</span>
                                 </div>
                             </div>
                         </div>
@@ -1437,13 +1500,51 @@ result = charged.vaporize.e`
         charChs: '伊涅芙',
         title: '月感电',
         description: '一次反应月感电+一次直伤月感电+一次薇尔琪塔放电伤害',
-        code: `// 频率超限回路反应月感电
+        code: `// 频率超限回路
 dmg talent = Ineffa.TalentOverclocking
-// 频率超限回路直伤月感电
-dmg talent2 = Ineffa.TalentOverclocking
+
 //薇尔琪塔放电伤害
-dmg talent3 =Ineffa.VilkitaDischarge
-result = talent.moonelectro.e+talent.direct_moonelectro.e +talent3.normal.e`
+dmg talent2 =Ineffa.VilkitaDischarge
+result = talent.moonelectro.e+talent.direct_moonelectro.e +talent2.normal.e`
+    },
+    {
+        charName: 'Columbina',
+        charChs: '哥伦比娅',
+        title: '默认循环伤害',
+        description: '模拟哥伦比娅的一轮完整循环伤害：万古潮汐(E) + 她的乡愁(Q) + 引力涟漪 x 12 + 4轮月曜混合反应',
+        code: `// ========== 哥伦比娅 (Columbina) 一轮伤害计算 ==========
+
+// 1. 定义应用比例 (模拟目标函数配置)
+demand = 1.9         // 充能需求
+me_ratio = 1.0       // 月感电比例
+mb_ratio = 0.0       // 月绽放比例
+mc_ratio = 0.0       // 月结晶比例
+
+// 2. 获取各项技能伤害
+dmg e = Columbina.EDmg               // 万古潮汐
+dmg q = Columbina.QDmg               // 她的乡愁
+dmg e_cont = Columbina.EContinuous   // 引力涟漪 (持续伤害)
+
+// 获取引力干涉的三种月曜反应部分
+dmg t_me = Columbina.EInterferenceCharged
+dmg t_mb = Columbina.EInterferenceBloom
+dmg t_mc = Columbina.EInterferenceCrystallize
+
+// 3. 计算引力干涉总伤害 (4轮循环)
+// 使用别名: .dme (直伤雷), .mb (月绽放), .dmc (直伤岩)
+// 注意: 引力干涉·月绽放 (t_mb) 为 5 段伤害，计算总额时需乘以 5
+interference = (t_me.dme.e * me_ratio + t_mb.mb.e * 5 * mb_ratio + t_mc.dmc.e * mc_ratio) * 4
+
+// 4. 计算一轮总期望伤害
+// 总伤害 = E + Q + 持续伤害*12 + 引力干涉伤害
+total_dmg = e.normal.e + q.normal.e + e_cont.normal.e * 12 + interference
+
+// 5. 计算充能效率收益 (模仿目标函数中的 recharge_ratio)
+prop recharge = Columbina.recharge
+recharge_ratio = min(recharge, demand) / demand
+
+// 最终结果输出
+result = total_dmg * recharge_ratio`
     },
     {
         charName: 'Chasca',

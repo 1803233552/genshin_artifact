@@ -81,6 +81,8 @@ pub enum ArtifactSetName {
     ObsidianCodex,
     LongNightsOath,
     FinaleOfTheDeepGalleries,
+    AubadeOfMorningstarAndMoon,
+    ADayCarvedFromRisingWinds,
 }
 
 impl ArtifactSetName {

@@ -213,9 +213,23 @@ pub struct ConfigRealmMirrorNight {
     pub moon_reaction_bonus: u8, // 0-4
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct ConfigAubadeOfMorningstarAndMoon {
+    pub rate: f64,
+    pub is_ascendant_gleam: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct ConfigADayCarvedFromRisingWinds {
+    pub rate: f64,
+    pub is_completed_witch_homework: bool,
+}
+
 #[derive(Default, Debug, Clone)]
 #[derive(Serialize, Deserialize)]
 pub struct ArtifactEffectConfig {
+    pub config_aubade_of_morningstar_and_moon: ConfigAubadeOfMorningstarAndMoon,
+    pub config_a_day_carved_from_rising_winds: ConfigADayCarvedFromRisingWinds,
     pub config_spin_moon_serenade: ConfigSpinMoonSerenade,
     pub config_realm_mirror_night: ConfigRealmMirrorNight,
     pub config_archaic_petra: ConfigArchaicPetra,
@@ -258,6 +272,8 @@ pub struct ArtifactEffectConfig {
 #[derive(Serialize, Deserialize)]
 #[derive(Clone)]
 pub struct ArtifactConfigInterface {
+    pub config_aubade_of_morningstar_and_moon: Option<ConfigAubadeOfMorningstarAndMoon>,
+    pub config_a_day_carved_from_rising_winds: Option<ConfigADayCarvedFromRisingWinds>,
     pub config_spin_moon_serenade: Option<ConfigSpinMoonSerenade>,
     pub config_realm_mirror_night: Option<ConfigRealmMirrorNight>,
     pub config_archaic_petra: Option<ConfigArchaicPetra>,
@@ -300,6 +316,8 @@ pub struct ArtifactConfigInterface {
 impl ArtifactConfigInterface {
     pub fn to_config(self) -> ArtifactEffectConfig {
         ArtifactEffectConfig {
+            config_aubade_of_morningstar_and_moon: self.config_aubade_of_morningstar_and_moon.unwrap_or_default(),
+            config_a_day_carved_from_rising_winds: self.config_a_day_carved_from_rising_winds.unwrap_or_default(),
             config_archaic_petra: self.config_archaic_petra.unwrap_or_default(),
             config_berserker: self.config_berserker.unwrap_or_default(),
             config_blizzard_strayer: self.config_blizzard_strayer.unwrap_or(Default::default()),
@@ -349,6 +367,18 @@ impl ArtifactEffectConfigBuilder {
     pub fn spin_moon_serenade(&mut self, moon_state: u8, moon_reaction_bonus: u8) -> &mut Self {
         self.config.config_spin_moon_serenade.moon_state = moon_state;
         self.config.config_spin_moon_serenade.moon_reaction_bonus = moon_reaction_bonus;
+        self
+    }
+
+    pub fn aubade_of_morningstar_and_moon(&mut self, rate: f64, is_ascendant_gleam: bool) -> &mut Self {
+        self.config.config_aubade_of_morningstar_and_moon.rate = rate;
+        self.config.config_aubade_of_morningstar_and_moon.is_ascendant_gleam = is_ascendant_gleam;
+        self
+    }
+
+    pub fn a_day_carved_from_rising_winds(&mut self, rate: f64, is_completed_witch_homework: bool) -> &mut Self {
+        self.config.config_a_day_carved_from_rising_winds.rate = rate;
+        self.config.config_a_day_carved_from_rising_winds.is_completed_witch_homework = is_completed_witch_homework;
         self
     }
 

@@ -219,6 +219,18 @@ lazy_static! {
             ("UI_RelicIcon_20002_5", "68c0b17a/6ffcf691f4b751883552a4e0e0365345"),
             ("UI_RelicIcon_20002_1", "68c0b17a/4f70f8e8ae0d9e0241a7da8d1bdb31cd"),
             ("UI_RelicIcon_20002_3", "68c0b17a/76aa40871837d55897ea3b302014a1f8"),
+            // 晨星与月的晓歌
+            ("UI_RelicIcon_20003_1", "6966dc8c/21e57db986ee92926afef6d4591b8833"),
+            ("UI_RelicIcon_20003_2", "6966dc8c/c522123a311f108c122c5284969b6db7"),
+            ("UI_RelicIcon_20003_3", "6966dc8c/afd5be096cd490826a302d331bba6fda"),
+            ("UI_RelicIcon_20003_4", "6966dc8c/a5d75709801239640f2ed17f51eca51f"),
+            ("UI_RelicIcon_20003_5", "6966dc8c/dc47d1217e7c2a17c489cd51e3f82806"),
+            // 风起之日
+            ("UI_RelicIcon_20004_1", "6966dc8c/3da6dc15b7bb6ed03a7cb23f0d4c98e6"),
+            ("UI_RelicIcon_20004_2", "6966dc8c/054eea89a265ff4b74d5b12d6d5e0fce"),
+            ("UI_RelicIcon_20004_3", "6966dc8c/f73208d0551624c45222e1234e0e0946"),
+            ("UI_RelicIcon_20004_4", "6966dc8c/f3ce928d25fa416c879c4db18ee546ef"),
+            ("UI_RelicIcon_20004_5", "6966dc8c/16c9b0158c4f6090b4eb4db66d6773d7"),
         ];
 
         data.into_iter().collect()

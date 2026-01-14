@@ -121,6 +121,11 @@ pub mod scroll_of_the_hero_of_cinder_city;
 pub mod obsidian_codex;
 mod long_nights_oath;
 mod finale_of_the_deep_galleries;
+pub mod aubade_of_morningstar_and_moon;
+pub mod a_day_carved_from_rising_winds;
+
+pub use aubade_of_morningstar_and_moon::AubadeOfMorningstarAndMoon;
+pub use a_day_carved_from_rising_winds::ADayCarvedFromRisingWinds;
 
 pub fn get_effect<T: Attribute>(name: ArtifactSetName, config: &ArtifactEffectConfig, character: &Character<T>) -> Box<dyn ArtifactEffect<T>> {
     name.create_effect(config, &character.common_data)

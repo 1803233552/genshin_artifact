@@ -69,6 +69,6 @@ pub enum TargetFunctionConfig {
     NeferDefault { full_moon: bool },
     AinoDefault { recharge_demand: f64 },
     DurinDefault,
-    ColumbinaDefault { recharge_demand: f64 },
+    ColumbinaDefault {recharge_demand: f64,moonelectro_ratio: f64,moonbloom_ratio: f64,mooncrystallize_ratio: f64,},
     NoConfig,
 }

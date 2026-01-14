@@ -202,9 +202,9 @@ impl CharacterTrait for Columbina {
             ColumbinaDamageEnum::Charged => builder.add_atk_ratio("技能倍率", COLUMBINA_SKILL.charged_dmg[s1]),
             ColumbinaDamageEnum::MoondewCleanse => {
                 let r = COLUMBINA_SKILL.moondew_cleanse_dmg[s1];
-                builder.add_hp_ratio("技能倍率", r * 3.0);
+                builder.add_hp_ratio("技能倍率", r);
                 // 视为月绽放反应伤害，且是直伤
-                builder.add_direct_moonbloom_ratio("技能倍率", r * 3.0);
+                builder.add_direct_moonbloom_ratio("技能倍率", r);
             },
             ColumbinaDamageEnum::Plunging => builder.add_atk_ratio("技能倍率", COLUMBINA_SKILL.plunging_dmg[s1]),
             ColumbinaDamageEnum::PlungingLow => builder.add_atk_ratio("技能倍率", COLUMBINA_SKILL.plunging_low[s1]),
@@ -218,8 +218,8 @@ impl CharacterTrait for Columbina {
             },
             ColumbinaDamageEnum::EInterferenceBloom => {
                 let r = COLUMBINA_SKILL.e_interference_bloom[s2];
-                builder.add_hp_ratio("技能倍率", r * 5.0);
-                builder.add_direct_moonbloom_ratio("技能倍率", r * 5.0);
+                builder.add_hp_ratio("技能倍率", r);
+                builder.add_direct_moonbloom_ratio("技能倍率", r);
             },
             ColumbinaDamageEnum::EInterferenceCrystallize => {
                 let r = COLUMBINA_SKILL.e_interference_crystallize[s2];
@@ -273,6 +273,9 @@ impl CharacterTrait for Columbina {
     fn get_target_function_by_role(role_index: usize, team: &TeamQuantization, c: &CharacterCommonData, w: &WeaponCommonData) -> Box<dyn TargetFunction> {
         let t = crate::target_functions::target_functions::hydro::ColumbinaDefaultTargetFunction {
             recharge_demand: 1.2,
+            moonelectro_ratio: 1.0,
+            moonbloom_ratio: 0.0,
+            mooncrystallize_ratio: 0.0,
         };
         Box::new(t)
     }

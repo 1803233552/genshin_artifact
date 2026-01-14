@@ -156,7 +156,7 @@ lazy_static! {
             ("Ineffa", "6889608b/f1723762f28902659f73902bbbda1fd6"),
             ("Flins", "68c0b17a/6aae9f16cbe14ac60dd6eb2956e4acf2"),
             ("Nefer", "68f81e8b/3599d082a372edcd04d8ba377b430180"),
-            ("Columbina", "../static/player/UI_AvatarIcon_PlayerGirl"),
+            ("Columbina", "6966dc8c/3e648c232fb84bea351096c3f2129489"),
             ("Durin", "692f7d8b/5c560e25f4233835ed39a98ac6a04c5d"),
             ("Lauma", "68c0b17a/4138ef0c4ecfba8f4e69b5ea1631e32d"),
             ("Jahoda", "692f7d8b/8ce70ee6c41e48a78bdb1a17be8b554e"),

@@ -204,6 +204,8 @@ const setKeyToSetName: Record<string, ArtifactSetName> = {
     "ViridescentVenerer": "viridescentVenerer",
     "VourukashasGlow": "VourukashasGlow",
     "WanderersTroupe": "wandererTroupe",
+    "AubadeOfMorningstarAndMoon": "AubadeOfMorningstarAndMoon",
+    "ADayCarvedFromRisingWinds": "ADayCarvedFromRisingWinds",
     // GOOD 格式和 Mona 格式命名不一致的套装
     "NightOfTheSkysUnveiling": "RealmMirrorNight",  // 穹境示现之夜
 }

@@ -44,7 +44,7 @@ pub const COLUMBINA_SKILL: ColumbinaSkillType = ColumbinaSkillType {
     e_dmg: [0.1672, 0.1797, 0.1923, 0.209, 0.2215, 0.2341, 0.2508, 0.2675, 0.2842, 0.301, 0.3177, 0.3344, 0.3553, 0.3762, 0.3971],
     e_continuous_dmg: [0.0936, 0.1006, 0.1076, 0.117, 0.124, 0.131, 0.1404, 0.1498, 0.1591, 0.1685, 0.1778, 0.1872, 0.1989, 0.2106, 0.2223],
     e_interference_charged: [0.047, 0.0506, 0.0541, 0.0588, 0.0623, 0.0659, 0.0706, 0.0753, 0.08, 0.0847, 0.0894, 0.0941, 0.1, 0.1058, 0.1117],
-    e_interference_bloom: [0.0141, 0.0151, 0.0162, 0.0176, 0.0187, 0.0197, 0.0211, 0.0225, 0.0239, 0.0253, 0.0268, 0.0282, 0.0299, 0.317, 0.0334],
+    e_interference_bloom: [0.0141, 0.0151, 0.0162, 0.0176, 0.0187, 0.0197, 0.0211, 0.0225, 0.0239, 0.0253, 0.0268, 0.0282, 0.0299, 0.0317, 0.0334],
     e_interference_crystallize: [0.0882, 0.0949, 0.1015, 0.1103, 0.1169, 0.1235, 0.1324, 0.1412, 0.15, 0.1588, 0.1677, 0.1765, 0.1875, 0.1985, 0.2096],
     q_dmg: [0.3224, 0.3466, 0.3708, 0.403, 0.4272, 0.4514, 0.4836, 0.5158, 0.5481, 0.5803, 0.6126, 0.6448, 0.6851, 0.7254, 0.7657],
     q_reaction_bonus: [0.13, 0.16, 0.19, 0.22, 0.25, 0.28, 0.31, 0.34, 0.37, 0.4, 0.43, 0.46, 0.49, 0.52, 0.55],
@@ -120,7 +120,10 @@ impl CharacterTrait for Columbina {
             Normal2 locale!(zh_cn: "二段伤害", en: "2-Hit DMG")
             Normal3 locale!(zh_cn: "三段伤害", en: "3-Hit DMG")
             Charged locale!(zh_cn: "重击伤害", en: "Charged Attack DMG")
-            MoondewCleanse locale!(zh_cn: "月露涤荡伤害", en: "Moondew Cleanse DMG")
+            MoondewCleanse locale!(zh_cn: "月露涤荡伤害 (1/3)", en: "Moondew Cleanse DMG (1/3)")
+            Plunging locale!(zh_cn: "下坠期间伤害", en: "Plunging DMG")
+            PlungingLow locale!(zh_cn: "低空坠地冲击伤害", en: "Low Plunge DMG")
+            PlungingHigh locale!(zh_cn: "高空坠地冲击伤害", en: "High Plunge DMG")
         ),
         skill2: skill_map!(ColumbinaDamageEnum
             EDmg locale!(zh_cn: "技能伤害", en: "Skill DMG")

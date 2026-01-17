@@ -19,7 +19,7 @@ use crate::weapon::weapon_common_data::WeaponCommonData;
 
 pub struct MaxVaporizeTargetFunction {
     pub t: usize,
-    pub skill: SkillType,
+    pub skill: usize,
 }
 
 impl TargetFunctionMetaTrait for MaxVaporizeTargetFunction {
@@ -58,14 +58,17 @@ impl TargetFunctionMetaTrait for MaxVaporizeTargetFunction {
                 zh_cn: "技能",
                 en: "Skill"
             ),
-            config: ItemConfigType::Skill4 { default: SkillType::NormalAttack }
+            config: ItemConfigType::Option {
+                options: "普通攻击,重击,下落攻击,元素战技,元素爆发",
+                default: 0
+            }
         }
     ]);
 
     fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
         let (t, skill) = match *config {
             TargetFunctionConfig::MaxVaporize { t, skill } => (t, skill),
-            _ => (0, SkillType::NormalAttack)
+            _ => (0, 0)
         };
 
         Box::new(MaxVaporizeTargetFunction {
@@ -77,53 +80,6 @@ impl TargetFunctionMetaTrait for MaxVaporizeTargetFunction {
 
 impl TargetFunction for MaxVaporizeTargetFunction {
     fn get_target_function_opt_config(&self) -> TargetFunctionOptConfig {
-        // let mut goblets = Vec::new();
-        // goblets.push(StatName::ATKPercentage);
-        // goblets.push(StatName::ElementalMastery);
-        // if self.t == 0 {
-        //     goblets.push(StatName::PyroBonus);
-        // } else {
-        //     goblets.push(StatName::HydroBonus);
-        // }
-        //
-        // TargetFunctionOptConfig {
-        //     atk_fixed: 1.0,
-        //     atk_percentage: 0.0,
-        //     hp_fixed: 0.5,
-        //     hp_percentage: 1.0,
-        //     def_fixed: 0.0,
-        //     def_percentage: 0.0,
-        //     recharge: 0.0,
-        //     elemental_mastery: 1.0,
-        //     critical: 0.0,
-        //     critical_damage: 1.0,
-        //     healing_bonus: 0.0,
-        //     bonus_electro: 0.0,
-        //     bonus_pyro: if self.t == 0 { 2.0 } else { 0.0 },
-        //     bonus_hydro: if self.t == 0 { 0.0 } else { 2.0 },
-        //     bonus_anemo: 0.0,
-        //     bonus_cryo: 0.0,
-        //     bonus_geo: 0.0,
-        //     bonus_dendro: 0.0,
-        //     bonus_physical: 0.0,
-        //     sand_main_stats: vec![
-        //         StatName::ATKPercentage,
-        //         StatName::ElementalMastery,
-        //     ],
-        //     goblet_main_stats: goblets,
-        //     head_main_stats: vec![
-        //         StatName::ATKPercentage,
-        //         StatName::CriticalDamage,
-        //         StatName::ElementalMastery,
-        //     ],
-        //     set_names: Some(vec![
-        //         ArtifactSetName::CrimsonWitchOfFlames,
-        //     ]),
-        //     very_critical_set_names: None,
-        //     normal_threshold: TargetFunctionOptConfig::DEFAULT_NORMAL_THRESHOLD,
-        //     critical_threshold: TargetFunctionOptConfig::DEFAULT_CRITICAL_THRESHOLD,
-        //     very_critical_threshold: TargetFunctionOptConfig::DEFAULT_VERY_CRITICAL_THRESHOLD
-        // }
         unimplemented!()
     }
 
@@ -138,8 +94,17 @@ impl TargetFunction for MaxVaporizeTargetFunction {
             Element::Hydro
         };
 
+        let skill_type = match self.skill {
+            0 => SkillType::NormalAttack,
+            1 => SkillType::ChargedAttack,
+            2 => SkillType::PlungingAttackInAction,
+            3 => SkillType::ElementalSkill,
+            4 => SkillType::ElementalBurst,
+            _ => SkillType::NormalAttack
+        };
+
         let mut builder = SimpleDamageBuilder::new(3.0, 0.0, 0.0);
-        let result = builder.damage(&attribute, &enemy, element, self.skill, 90, None);
+        let result = builder.damage(&attribute, &enemy, element, skill_type, 90, None);
 
         result.vaporize.unwrap().critical
     }

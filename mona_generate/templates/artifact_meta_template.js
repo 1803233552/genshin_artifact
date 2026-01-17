@@ -1,9 +1,9 @@
 const template = "https://upload-bbs.mihoyo.com/game_record/genshin/equip/#.png"
 const newTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon_u9b0pg/#.png"
 const newerTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/#.png"
-const getIcon = name => template.replace("#", name)
-const getHash = hash => newTemplate.replace("#", hash)
-const getPath = path => newerTemplate.replace("#", path)
+const getIcon = name => name.startsWith("http") ? name : template.replace("#", name)
+const getHash = hash => hash.startsWith("http") ? hash : newTemplate.replace("#", hash)
+const getPath = path => path.startsWith("http") ? path : newerTemplate.replace("#", path)
 
 export default {
     {% for a in artifacts %}

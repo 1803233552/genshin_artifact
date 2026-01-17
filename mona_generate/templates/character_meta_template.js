@@ -14,8 +14,8 @@ const template = "https://upload-bbs.mihoyo.com/game_record/genshin/character_ic
 const newTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon_u9b0pg/#.png?x-oss-process=image/crop,w_200,h_200,y_5,g_north"
 const newerTemplate = "https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/#.png?x-oss-process=image/crop,w_200,h_200,y_5,g_north"
 const getName = name => template.replace("#", name)
-const getHash = hash => newTemplate.replace("#", hash)
-const getPath = path => newerTemplate.replace("#", path)
+const getHash = hash => hash.startsWith("http") ? hash : newTemplate.replace("#", hash)
+const getPath = path => path.startsWith("http") ? path : newerTemplate.replace("#", path)
 
 export default {
     {% for c in characters %}

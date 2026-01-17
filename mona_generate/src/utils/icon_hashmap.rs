@@ -194,6 +194,7 @@ lazy_static! {
             ("SnareHook", "68c0b17a/8820ca86f5d001904454f08b286da125"),
             ("DaybreakChronicles", "692f7d8b/1112f5bf9c69ad6a989b8cb259497f6c"),
             ("AthameArtis", "692f7d8b/9708b5d495021c4c5472f1615be537e0"),
+            ("AinoWeapon", "6966dc8c/045d1721aca8d78c25b640867cdb4171"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),

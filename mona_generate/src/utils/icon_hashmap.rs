@@ -18,6 +18,13 @@ lazy_static! {
             ("Wriothesley", "a7c3b6949ef42a1cf37cd3be87c34112"),
             ("Lyney", "16a33017e331f2768f486a5667cd0318"),
             ("Columbina", "68c0b17ad9e5b1c5805948358c656e702e5eecae2"),
+            ("ManekinaAnemo", "https://fastcdn.mihoyo.com/static-resource-v2/2025/10/16/7328f006a498626b32a1e187c0dba1ea_3540908881493819725.png?x-oss-process=image/format,webp/quality,Q_60"),
+            ("ManekinaCryo", "https://fastcdn.mihoyo.com/static-resource-v2/2025/10/16/7328f006a498626b32a1e187c0dba1ea_3540908881493819725.png?x-oss-process=image/format,webp/quality,Q_60"),
+            ("ManekinaDendro", "https://fastcdn.mihoyo.com/static-resource-v2/2025/10/16/7328f006a498626b32a1e187c0dba1ea_3540908881493819725.png?x-oss-process=image/format,webp/quality,Q_60"),
+            ("ManekinaElectro", "https://fastcdn.mihoyo.com/static-resource-v2/2025/10/16/7328f006a498626b32a1e187c0dba1ea_3540908881493819725.png?x-oss-process=image/format,webp/quality,Q_60"),
+            ("ManekinaGeo", "https://fastcdn.mihoyo.com/static-resource-v2/2025/10/16/7328f006a498626b32a1e187c0dba1ea_3540908881493819725.png?x-oss-process=image/format,webp/quality,Q_60"),
+            ("ManekinaHydro", "https://fastcdn.mihoyo.com/static-resource-v2/2025/10/16/7328f006a498626b32a1e187c0dba1ea_3540908881493819725.png?x-oss-process=image/format,webp/quality,Q_60"),
+            ("ManekinaPyro", "https://fastcdn.mihoyo.com/static-resource-v2/2025/10/16/7328f006a498626b32a1e187c0dba1ea_3540908881493819725.png?x-oss-process=image/format,webp/quality,Q_60"),
             // 4 Star Characters
             ("Kachina", "65bda5c712894dedc44a5b7f0e2560ff"),
             ("Sethos", "73f63b00c1bbe4c061e89a22765c9f93"),
@@ -194,7 +201,7 @@ lazy_static! {
             ("SnareHook", "68c0b17a/8820ca86f5d001904454f08b286da125"),
             ("DaybreakChronicles", "692f7d8b/1112f5bf9c69ad6a989b8cb259497f6c"),
             ("AthameArtis", "692f7d8b/9708b5d495021c4c5472f1615be537e0"),
-            ("AinoWeapon", "6966dc8c/045d1721aca8d78c25b640867cdb4171"),
+            ("NocturnesCurtainCall", "6966dc8c/045d1721aca8d78c25b640867cdb4171"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),

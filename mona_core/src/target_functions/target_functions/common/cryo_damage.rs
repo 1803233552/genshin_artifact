@@ -3,9 +3,11 @@ use crate::artifacts::effect_config::ArtifactEffectConfig;
 use crate::attribute::{SimpleAttributeGraph2, AttributeCommon, AttributeName, Attribute};
 use crate::character::Character;
 use crate::character::character_common_data::CharacterCommonData;
+use crate::common::{Element, SkillType, StatName};
 use crate::common::i18n::locale;
 use crate::common::item_config_type::{ItemConfig, ItemConfigType};
-use crate::common::StatName;
+use crate::damage::damage_builder::DamageBuilder;
+use crate::damage::SimpleDamageBuilder;
 use crate::enemies::Enemy;
 use crate::target_functions::target_function::TargetFunctionMetaTrait;
 use crate::target_functions::target_function_meta::{TargetFunctionFor, TargetFunctionMeta, TargetFunctionMetaImage};
@@ -17,6 +19,8 @@ use crate::weapon::weapon_common_data::WeaponCommonData;
 
 pub struct CryoDamageTargetFunction {
     pub t: usize,
+    pub skill: usize,
+    pub method: usize,
 }
 
 impl TargetFunctionMetaTrait for CryoDamageTargetFunction {
@@ -28,7 +32,7 @@ impl TargetFunctionMetaTrait for CryoDamageTargetFunction {
             en: "Cryo DMG"
         ),
         description: crate::common::i18n::locale!(
-            zh_cn: "冰元素伤害最大化或最大化期望",
+            zh_cn: "冰元素伤害最大化 or 期望最大化",
             en: "Maximize Crit or Avg Cryo Damage"
         ),
         tags: "输出",
@@ -48,65 +52,47 @@ impl TargetFunctionMetaTrait for CryoDamageTargetFunction {
                 options: "期望,最大值",
                 default: 0
             }
+        },
+        ItemConfig {
+            name: "skill",
+            title: locale!(
+                zh_cn: "技能",
+                en: "Skill"
+            ),
+            config: ItemConfigType::Option {
+                options: "普通攻击,重击,下落攻击,元素战技,元素爆发",
+                default: 0
+            }
+        },
+        ItemConfig {
+            name: "method",
+            title: locale!(
+                zh_cn: "基础属性",
+                en: "Base Attribute"
+            ),
+            config: ItemConfigType::Option {
+                options: "攻击力,防御力,生命值",
+                default: 0
+            }
         }
     ]);
 
     fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
-        let t = match *config {
-            TargetFunctionConfig::CryoDamage { t } => t,
-            _ => 0
+        let (t, skill, method) = match *config {
+            TargetFunctionConfig::CryoDamage { t, skill, method } => (t, skill, method),
+            _ => (0, 0, 0)
         };
 
         Box::new(CryoDamageTargetFunction {
-            t
+            t,
+            skill,
+            method
         })
     }
 }
 
 impl TargetFunction for CryoDamageTargetFunction {
     fn get_target_function_opt_config(&self) -> TargetFunctionOptConfig {
-        // TargetFunctionOptConfig {
-        //     atk_fixed: 0.1,
-        //     atk_percentage: 1.0,
-        //     hp_fixed: 0.0,
-        //     hp_percentage: 0.0,
-        //     def_fixed: 0.0,
-        //     def_percentage: 0.0,
-        //     recharge: 0.0,
-        //     elemental_mastery: 0.0,
-        //     critical: 1.0,
-        //     critical_damage: 1.0,
-        //     healing_bonus: 0.0,
-        //     bonus_electro: 0.0,
-        //     bonus_pyro: 0.0,
-        //     bonus_hydro: 0.0,
-        //     bonus_anemo: 0.0,
-        //     bonus_cryo: 1.0,
-        //     bonus_geo: 0.0,
-        //     bonus_dendro: 0.0,
-        //     bonus_physical: 0.0,
-        //     sand_main_stats: vec![
-        //         StatName::ATKPercentage,
-        //     ],
-        //     goblet_main_stats: vec![
-        //         StatName::CryoBonus,
-        //         StatName::ATKPercentage,
-        //     ],
-        //     head_main_stats: vec![
-        //         StatName::CriticalRate,
-        //         StatName::CriticalDamage,
-        //         StatName::ATKPercentage,
-        //     ],
-        //     set_names: Some(vec![
-        //         ArtifactSetName::BlizzardStrayer,
-        //         ArtifactSetName::ShimenawasReminiscence,
-        //         ArtifactSetName::GladiatorsFinale,
-        //     ]),
-        //     very_critical_set_names: None,
-        //     normal_threshold: TargetFunctionOptConfig::DEFAULT_NORMAL_THRESHOLD,
-        //     critical_threshold: TargetFunctionOptConfig::DEFAULT_CRITICAL_THRESHOLD,
-        //     very_critical_threshold: TargetFunctionOptConfig::DEFAULT_VERY_CRITICAL_THRESHOLD
-        // }
         unimplemented!()
     }
 
@@ -114,20 +100,29 @@ impl TargetFunction for CryoDamageTargetFunction {
         Default::default()
     }
 
-    fn target(&self, attribute: &SimpleAttributeGraph2, _character: &Character<SimpleAttributeGraph2>, _weapon: &Weapon<SimpleAttributeGraph2>, _artifacts: &[&Artifact], _enemy: &Enemy) -> f64 {
-        let atk = attribute.get_atk();
-        let crit = attribute.get_value(AttributeName::CriticalBase) + attribute.get_value(AttributeName::CriticalCryo)
-            + attribute.get_value(AttributeName::CriticalAttacking);
-        let crit = crit.clamp(0.0, 1.0);
+    fn target(&self, attribute: &SimpleAttributeGraph2, _character: &Character<SimpleAttributeGraph2>, _weapon: &Weapon<SimpleAttributeGraph2>, _artifacts: &[&Artifact], enemy: &Enemy) -> f64 {
+        let skill_type = match self.skill {
+            0 => SkillType::NormalAttack,
+            1 => SkillType::ChargedAttack,
+            2 => SkillType::PlungingAttackInAction,
+            3 => SkillType::ElementalSkill,
+            4 => SkillType::ElementalBurst,
+            _ => SkillType::NormalAttack
+        };
 
-        let critical_damage = attribute.get_value(AttributeName::CriticalDamageBase) + attribute.get_value(AttributeName::CriticalDamageCryo);
+        let builder = match self.method {
+            0 => SimpleDamageBuilder::new(3.0, 0.0, 0.0), // ATK
+            1 => SimpleDamageBuilder::new(0.0, 3.0, 0.0), // DEF
+            2 => SimpleDamageBuilder::new(0.0, 0.0, 3.0), // HP
+            _ => SimpleDamageBuilder::new(3.0, 0.0, 0.0),
+        };
 
-        let bonus = attribute.get_value(AttributeName::BonusBase) + attribute.get_value(AttributeName::BonusCryo);
+        let result = builder.damage(&attribute, &enemy, Element::Cryo, skill_type, 90, None);
 
         if self.t == 0 {
-            atk * (1.0 + crit * critical_damage) * (1.0 + bonus)
+            result.normal.expectation
         } else {
-            atk * (1.0 + critical_damage) * (1.0 + bonus)
+            result.normal.critical
         }
     }
 }

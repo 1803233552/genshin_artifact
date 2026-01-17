@@ -21,6 +21,7 @@ pub enum TargetFunctionName {
     GeoDamage,
     PhysicalDamage,
     MaxVaporize,
+    MaxVaporizeHP,
     MaxMelt,
     ExpectVaporize,
     ExpectMelt,

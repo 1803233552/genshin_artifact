@@ -129,7 +129,7 @@ impl CharacterTrait for Columbina {
             EDmg locale!(zh_cn: "技能伤害", en: "Skill DMG")
             EContinuous locale!(zh_cn: "引力涟漪·持续伤害", en: "Gravity Ripple: Continuous DMG")
             EInterferenceCharged locale!(zh_cn: "引力干涉·月感电伤害", en: "Gravity Interference: Lunar-Charged DMG")
-            EInterferenceBloom locale!(zh_cn: "引力干涉·月绽放伤害", en: "Gravity Interference: Lunar-Bloom DMG")
+            EInterferenceBloom locale!(zh_cn: "引力干涉·月绽放伤害 (1/5)", en: "Gravity Interference: Lunar-Bloom DMG (1/5)")
             EInterferenceCrystallize locale!(zh_cn: "引力干涉·月结晶伤害", en: "Gravity Interference: Lunar-Crystallize DMG")
         ),
         skill3: skill_map!(ColumbinaDamageEnum

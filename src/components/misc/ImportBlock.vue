@@ -151,7 +151,8 @@ function getReadPromise(): Promise<string> {
                 }
             }
             fileReader.onerror = error => {
-                reject(error)
+                console.error(error)
+                reject("文件读取失败")
             }
 
             fileReader.readAsText(file.value as File)

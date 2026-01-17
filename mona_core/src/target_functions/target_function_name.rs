@@ -122,4 +122,11 @@ pub enum TargetFunctionName {
     AinoDefault,
     DurinDefault,
     ColumbinaDefault,
+    ManekinaAnemoDefault,
+    ManekinaCryoDefault,
+    ManekinaDendroDefault,
+    ManekinaElectroDefault,
+    ManekinaGeoDefault,
+    ManekinaHydroDefault,
+    ManekinaPyroDefault,
 }

@@ -27,3 +27,4 @@ pub use sigewinne_default::SigewinneDefaultTargetFunction;
 pub use mualani_default::MualaniDefaultTargetFunction;
 pub use aino_default::AinoDefaultTargetFunction;
 pub use columbina_default::ColumbinaDefaultTargetFunction;
+pub use super::pyro::manekina_default::ManekinaHydroDefaultTargetFunction;

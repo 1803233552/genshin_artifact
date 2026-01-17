@@ -67,5 +67,12 @@ pub enum CharacterSkillConfig {
     AetherGeo,
     AetherElectro,
     AetherDendro,
+    ManekinaAnemo { e_infusion: bool },
+    ManekinaCryo { e_infusion: bool },
+    ManekinaDendro { e_infusion: bool },
+    ManekinaElectro { e_infusion: bool },
+    ManekinaGeo { e_infusion: bool },
+    ManekinaHydro { e_infusion: bool },
+    ManekinaPyro { e_infusion: bool },
     NoConfig,
 }

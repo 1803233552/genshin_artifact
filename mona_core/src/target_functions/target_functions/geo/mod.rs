@@ -19,3 +19,4 @@ pub use zhongli_default::ZhongliDefaultTargetFunction;
 pub use navia_default::NaviaDefaultTargetFunction;
 pub use chiori_default::ChioriDefaultTargetFunction;
 pub use xilonen_default::XilonenDefaultTargetFunction;
+pub use super::pyro::manekina_default::ManekinaGeoDefaultTargetFunction;

@@ -10,6 +10,9 @@ pub mod chiori;
 pub mod kachina;
 pub mod xilonen;
 
+pub mod manekina_geo;
+pub use manekina_geo::ManekinaGeo;
+
 pub use albedo::Albedo;
 pub use arataki_itto::AratakiItto;
 pub use gorou::Gorou;

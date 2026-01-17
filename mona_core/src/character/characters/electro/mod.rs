@@ -16,6 +16,7 @@ mod iansan;
 mod varesa;
 pub mod ineffa;
 pub mod flins;
+pub mod manekina_electro;
 
 pub use beidou::Beidou;
 pub use keqing::Keqing;
@@ -35,3 +36,4 @@ pub use iansan::Iansan;
 pub use varesa::Varesa;
 pub use ineffa::Ineffa;
 pub use flins::Flins;
+pub use manekina_electro::ManekinaElectro;

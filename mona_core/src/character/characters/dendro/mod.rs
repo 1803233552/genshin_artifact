@@ -10,6 +10,9 @@ mod emilie;
 mod kinich;
 mod nefer;
 mod lauma;
+pub mod manekina_dendro;
+
+pub use manekina_dendro::ManekinaDendro;
 
 pub use collei::Collei;
 pub use tighnari::Tighnari;

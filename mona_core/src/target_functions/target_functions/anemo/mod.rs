@@ -29,3 +29,4 @@ pub use chasca_default::ChascaDefaultTargetFunction;
 pub use chasca_reaction::ChascaReactionTargetFunction;
 pub use lanyan_default::LanyanDefaultTargetFunction;
 pub use yumemizuki_mizuki_default::YumemizukiMizukiDefaultTargetFunction;
+pub use super::pyro::manekina_default::ManekinaAnemoDefaultTargetFunction;

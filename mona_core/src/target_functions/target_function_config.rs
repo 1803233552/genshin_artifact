@@ -71,5 +71,12 @@ pub enum TargetFunctionConfig {
     AinoDefault { recharge_demand: f64 },
     DurinDefault,
     ColumbinaDefault {recharge_demand: f64,moonelectro_ratio: f64,moonbloom_ratio: f64,mooncrystallize_ratio: f64,},
+    ManekinaAnemoDefault,
+    ManekinaCryoDefault,
+    ManekinaDendroDefault,
+    ManekinaElectroDefault,
+    ManekinaGeoDefault,
+    ManekinaHydroDefault,
+    ManekinaPyroDefault,
     NoConfig,
 }

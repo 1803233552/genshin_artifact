@@ -14,6 +14,7 @@ pub mod mualani;
 pub mod aino;
 pub mod dahlia;
 pub mod columbina;
+pub mod manekina_hydro;
 
 pub use barbara::Barbara;
 pub use mona::Mona;
@@ -31,3 +32,4 @@ pub use mualani::Mualani;
 pub use aino::Aino;
 pub use dahlia::Dahlia;
 pub use columbina::Columbina;
+pub use manekina_hydro::ManekinaHydro;

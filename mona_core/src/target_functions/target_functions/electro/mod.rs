@@ -31,3 +31,4 @@ pub use sethos_default::SethosDefaultTargetFunction;
 pub use varesa_default::VaresaDefaultTargetFunction;
 pub use ineffa_default::IneffaDefaultTargetFunction;
 pub use flins_default::FlinsDefaultTargetFunction;
+pub use super::pyro::manekina_default::ManekinaElectroDefaultTargetFunction;

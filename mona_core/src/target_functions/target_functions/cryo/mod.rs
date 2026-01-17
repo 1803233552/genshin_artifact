@@ -33,3 +33,4 @@ pub use mika_default::MikaDefaultTargetFunction;
 pub use freminet_default::FreminetDefaultTargetFunction;
 pub use wriothesley_default::WriothesleyDefaultTargetFunction;
 pub use citlali_default::CitlaliDefaultTargetFunction;
+pub use super::pyro::manekina_default::ManekinaCryoDefaultTargetFunction;

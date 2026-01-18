@@ -45,6 +45,7 @@ pub enum BuffName {
     DionaC6G50,
     EscoffierTalent3,
     EscoffierC1,
+    EscoffierC2,
     EulaE,
     GanyuTalent2,
     GanyuC1,

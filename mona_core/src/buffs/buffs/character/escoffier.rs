@@ -84,7 +84,7 @@ impl BuffMeta for BuffEscoffierC1 {
     const META_DATA: BuffMetaData = BuffMetaData {
         name: BuffName::EscoffierC1,
         name_locale: crate::common::i18n::locale!(
-            zh_cn: "爱可菲-「味蕾绽放的餐前旋舞」",
+            zh_cn: "爱可菲-C1-「味蕾绽放的餐前旋舞」",
             en: "Escoffier - Dance of Blossoming Flavors",
         ),
         image: BuffImage::Avatar(CharacterName::Escoffier),
@@ -98,5 +98,61 @@ impl BuffMeta for BuffEscoffierC1 {
 
     fn create<A: Attribute>(_b: &BuffConfig) -> Box<dyn Buff<A>> {
         Box::new(BuffEscoffierC1)
+    }
+}
+
+pub struct BuffEscoffierC2 {
+    pub atk: f64,
+    pub rate: f64,
+}
+
+impl<A: Attribute> Buff<A> for BuffEscoffierC2 {
+    fn change_attribute(&self, attribute: &mut A) {
+        attribute.set_value_by(AttributeName::ExtraDmgCryo, "鲜香味腴的炖煮艺术", self.atk * 2.4 * self.rate);
+    }
+}
+
+impl BuffMeta for BuffEscoffierC2 {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::EscoffierC2,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "爱可菲-C2-「鲜香味腴的炖煮艺术」",
+            en: "Escoffier - Art of Fresh and Savory Stewing",
+        ),
+        image: BuffImage::Avatar(CharacterName::Escoffier),
+        genre: BuffGenre::Character,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "通过「冷煮」提升冰元素基础伤害，提升值相当于爱可菲攻击力的240%。",
+            en: "Increases Cryo Base DMG via 'Cold Cooking', with an increase equal to 240% of Escoffier's ATK.",
+        )),
+        from: BuffFrom::Character(CharacterName::Escoffier),
+    };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "atk",
+            title: crate::common::i18n::locale!(
+                zh_cn: "爱可菲的攻击力",
+                en: "Escoffier ATK",
+            ),
+            config: ItemConfigType::FloatInput { default: 3000.0 }
+        },
+        ItemConfig {
+            name: "rate",
+            title: crate::common::i18n::locale!(
+                zh_cn: "效果应用比例",
+                en: "Application Ratio",
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
+        }
+    ]);
+
+    fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
+        match *b {
+            BuffConfig::EscoffierC2 { atk, rate } => Box::new(BuffEscoffierC2 { atk, rate }),
+            _ => Box::new(BuffEscoffierC2 { atk: 0.0, rate: 0.0 })
+        }
     }
 }

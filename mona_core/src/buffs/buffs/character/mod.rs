@@ -10,7 +10,7 @@ pub use durin::{BuffDurinTalent2, BuffDurinC1, BuffDurinC2, BuffDurinC6};
 pub use chongyun::BuffChongyunTalent2;
 pub use diona::BuffDionaC6G50;
 pub use emilie::BuffEmilieC2;
-pub use escoffier::{BuffEscoffierTalent3, BuffEscoffierC1};
+pub use escoffier::{BuffEscoffierTalent3, BuffEscoffierC1, BuffEscoffierC2};
 pub use eula::BuffEulaE;
 pub use ganyu::{BuffGanyuC1, BuffGanyuTalent2};
 pub use gorou::{BuffGorouC6, BuffGorouE1, BuffGorouE3, BuffGorouTalent1};

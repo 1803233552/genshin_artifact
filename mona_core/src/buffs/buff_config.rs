@@ -32,6 +32,7 @@ pub enum BuffConfig {
     BennettQ { base_atk: f64, c1: bool, skill3: usize },
     EscoffierTalent3 { hydro_cryo_count: usize },
     EscoffierC1,
+    EscoffierC2 { atk: f64, rate: f64 },
     EulaE { skill2: usize },
     GorouE1 { skill2: usize },
     GorouC6 { level: usize },

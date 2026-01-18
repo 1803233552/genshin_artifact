@@ -98,6 +98,7 @@ pub enum BuffConfig {
     YumemizukiMizukiC2 { em: f64 },
     IansanTalent2 { nightsoul: f64, atk: f64, skill_level: usize, off_field_buff: bool, training_buff: bool },
     ChevreuseTalent1,
+    TravelerElements { anemo: bool, geo: bool, electro: bool, dendro: bool, hydro: bool, pyro: bool, cryo: bool },
     ChevreuseTalent2 { hp: f64 },
     ChevreuseC6 { stack: usize },
     DurinTalent2 { hexerei_secret_rite: bool },

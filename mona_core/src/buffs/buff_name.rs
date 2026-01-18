@@ -98,6 +98,7 @@ pub enum BuffName {
     VentiC6,
     XianglingTalent2,
     XianglingC1,
+    TravelerElements,
     XianglingC6,
     XingqiuC2,
     XinyanC4,

@@ -402,6 +402,14 @@ fn main() {
     }
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .setup(|app| {
+            // 获取窗口并显示，此时插件已经应用了保存的状态，可以避免闪烁
+            if let Some(window) = app.get_window("main") {
+                let _ = window.show();
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             run_yas_artifact,
             run_irminsul

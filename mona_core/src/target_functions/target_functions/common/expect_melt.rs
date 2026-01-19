@@ -20,6 +20,7 @@ use crate::weapon::weapon_common_data::WeaponCommonData;
 pub struct ExpectMeltTargetFunction {
     pub t: usize,
     pub skill: usize,
+    pub method: usize,
 }
 
 impl TargetFunctionMetaTrait for ExpectMeltTargetFunction {
@@ -62,18 +63,30 @@ impl TargetFunctionMetaTrait for ExpectMeltTargetFunction {
                 options: "普通攻击,重击,下落攻击,元素战技,元素爆发",
                 default: 0
             }
+        },
+        ItemConfig {
+            name: "method",
+            title: locale!(
+                zh_cn: "基础属性",
+                en: "Base Attribute"
+            ),
+            config: ItemConfigType::Option {
+                options: "攻击力,防御力,生命值",
+                default: 0
+            }
         }
     ]);
 
     fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
-        let (t, skill) = match *config {
-            TargetFunctionConfig::ExpectMelt { t, skill } => (t, skill),
-            _ => (0, 0)
+        let (t, skill, method) = match *config {
+            TargetFunctionConfig::ExpectMelt { t, skill, method } => (t, skill, method),
+            _ => (0, 0, 0)
         };
 
         Box::new(ExpectMeltTargetFunction {
             t,
-            skill
+            skill,
+            method
         })
     }
 }
@@ -103,7 +116,12 @@ impl TargetFunction for ExpectMeltTargetFunction {
             _ => SkillType::NormalAttack
         };
 
-        let builder = SimpleDamageBuilder::new(3.0, 0.0, 0.0);
+        let builder = match self.method {
+            0 => SimpleDamageBuilder::new(3.0, 0.0, 0.0),
+            1 => SimpleDamageBuilder::new(0.0, 3.0, 0.0),
+            2 => SimpleDamageBuilder::new(0.0, 0.0, 3.0),
+            _ => SimpleDamageBuilder::new(3.0, 0.0, 0.0),
+        };
         let result = builder.damage(&attribute, &enemy, element, skill_type, 90, None);
 
         result.melt.unwrap().expectation

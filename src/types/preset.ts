@@ -33,6 +33,9 @@ export type ArtifactEffectMode = "custom" | "auto"
 export type PresetAlgorithm = "AStar" | "Heuristic" | "Naive"
 
 export interface IConstraint {
+    minAtk?: number,
+    minDef?: number,
+    minHp?: number,
     minCritical: number,
     minCriticalDamage: number,
     minElementalMastery: number,

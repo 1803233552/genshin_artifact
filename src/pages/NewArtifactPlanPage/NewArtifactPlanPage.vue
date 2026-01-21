@@ -162,6 +162,42 @@
                         ></el-slider>
                     </div>
                 </div>
+                <div class="constraint-min-item">
+                    <span class="constraint-min-title">{{ t("stat.attackStatic") }}</span>
+                    <div class="slider-div">
+                        <el-slider
+                            :min="0"
+                            :max="10000"
+                            :step="10"
+                            v-model="constraintMinAtk"
+                            :show-input="deviceIsPC"
+                        ></el-slider>
+                    </div>
+                </div>
+                <div class="constraint-min-item">
+                    <span class="constraint-min-title">{{ t("stat.defendStatic") }}</span>
+                    <div class="slider-div">
+                        <el-slider
+                            :min="0"
+                            :max="10000"
+                            :step="10"
+                            v-model="constraintMinDef"
+                            :show-input="deviceIsPC"
+                        ></el-slider>
+                    </div>
+                </div>
+                <div class="constraint-min-item">
+                    <span class="constraint-min-title">{{ t("stat.lifeStatic") }}</span>
+                    <div class="slider-div">
+                        <el-slider
+                            :min="0"
+                            :max="100000"
+                            :step="100"
+                            v-model="constraintMinHp"
+                            :show-input="deviceIsPC"
+                        ></el-slider>
+                    </div>
+                </div>
             </div>
 
             <p class="common-title2">{{ t("calcPage.filKumi") }}</p>
@@ -905,6 +941,9 @@ const {
     constraintMinElementalMastery,
     constraintMinCritical,
     constraintMinCriticalDamage,
+    constraintMinAtk,
+    constraintMinDef,
+    constraintMinHp,
 
     constraintSetMode,
     constraintInterface,
@@ -1003,7 +1042,10 @@ function getPresetItem() {
             minRecharge: constraintMinRecharge.value,
             minCritical: constraintMinCritical.value,
             minCriticalDamage: constraintMinCriticalDamage.value,
-            minElementalMastery: constraintMinElementalMastery.value
+            minElementalMastery: constraintMinElementalMastery.value,
+            minAtk: constraintMinAtk.value,
+            minDef: constraintMinDef.value,
+            minHp: constraintMinHp.value
         },
         filter: {
             sandMainStats: deepCopy(constraintSandMainStats.value),
@@ -1092,6 +1134,9 @@ function usePreset(name: string) {
         constraintMinCritical.value = constraint.minCritical ?? 0
         constraintMinElementalMastery.value = constraint.minElementalMastery ?? 0
         constraintMinRecharge.value = constraint.minRecharge ?? 1.0
+        constraintMinAtk.value = constraint.minAtk ?? 0
+        constraintMinDef.value = constraint.minDef ?? 0
+        constraintMinHp.value = constraint.minHp ?? 0
     }
 
     // use filter

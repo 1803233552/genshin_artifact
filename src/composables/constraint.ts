@@ -11,6 +11,9 @@ export function useComputeConstraint() {
     const constraintMinElementalMastery = ref(0)
     const constraintMinCritical = ref(0)
     const constraintMinCriticalDamage = ref(0)
+    const constraintMinAtk = ref(0)
+    const constraintMinDef = ref(0)
+    const constraintMinHp = ref(0)
 
     const constraintSetMode = computed(() => {
         const convertedName = constraintArtifactSet.value.map(x => convertArtifactName(x))
@@ -31,9 +34,9 @@ export function useComputeConstraint() {
     const constraintInterface = computed(() => {
         let t = {
             "set_mode": constraintSetMode.value,
-            "hp_min": null,
-            "atk_min": null,
-            "def_min": null,
+            "hp_min": constraintMinHp.value || null,
+            "atk_min": constraintMinAtk.value || null,
+            "def_min": constraintMinDef.value || null,
             "recharge_min": constraintMinRecharge.value,
             "em_min": constraintMinElementalMastery.value,
             "crit_min": constraintMinCritical.value,
@@ -56,6 +59,9 @@ export function useComputeConstraint() {
         constraintMinElementalMastery,
         constraintMinCritical,
         constraintMinCriticalDamage,
+        constraintMinAtk,
+        constraintMinDef,
+        constraintMinHp,
 
         constraintSetMode,
         constraintInterface

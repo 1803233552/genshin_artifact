@@ -46,7 +46,7 @@ impl BuffMeta for BuffColumbinaP1 {
                 zh_cn: "哥伦比娅生命值",
                 en: "Columbina Max HP",
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 30000.0, default: 30000.0 },
+            config: ItemConfigType::Float { min: 0.0, max: 35000.0, default: 35000.0 },
         }
     ]);
 

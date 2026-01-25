@@ -57,6 +57,7 @@ pub enum BuffName {
     AinoC1,
     AinoC6,
     IneffaMoonelectroRelay,
+    IneffaTalent3,
     JeanC4,
     KaedeharaKazuhaTalent2,
     KaedeharaKazuhaC2,

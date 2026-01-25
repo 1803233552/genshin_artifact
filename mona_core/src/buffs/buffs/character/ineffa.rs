@@ -60,3 +60,55 @@ impl BuffMeta for BuffIneffaMoonelectroRelay {
         })
     }
 }
+
+pub struct BuffIneffaTalent3 {
+    pub atk: f64,
+}
+
+impl<A: Attribute> Buff<A> for BuffIneffaTalent3 {
+    fn change_attribute(&self, attribute: &mut A) {
+        let em_bonus = self.atk * 0.06;
+        attribute.set_value_by(AttributeName::ElementalMasteryExtra, "全相重构协议", em_bonus);
+    }
+}
+
+impl BuffMeta for BuffIneffaTalent3 {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::IneffaTalent3,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "伊涅芙-「全相重构协议」",
+            en: "Ineffa-\"Omni-Reconstruction Protocol\"",
+        ),
+        image: BuffImage::Avatar(CharacterName::Ineffa),
+        genre: BuffGenre::Character,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "伊涅芙天赋：基于伊涅芙自身攻击力的6%，提升队伍中角色的元素精通。",
+            en: "Ineffa Talent: Increases the Elemental Mastery of party members based on 6% of Ineffa's ATK.",
+        )),
+        from: BuffFrom::Character(CharacterName::Ineffa),
+    };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "atk",
+            title: crate::common::i18n::locale!(
+                zh_cn: "伊涅芙攻击力",
+                en: "Ineffa's ATK",
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 10000.0, default: 2000.0 },
+        }
+    ]);
+
+    fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
+        let atk = match *b {
+            BuffConfig::IneffaTalent3 { atk } => atk,
+            _ => 2000.0
+        };
+
+        Box::new(BuffIneffaTalent3 {
+            atk
+        })
+    }
+}

@@ -43,6 +43,7 @@ pub enum BuffConfig {
     AinoC1,
     AinoC6 { full_moon: bool },
     IneffaMoonelectroRelay { atk: f64 },
+    IneffaTalent3 { atk: f64 },
     LaumaTalent1 { em: f64 },
     // LaumaTalent2.mode: 0 = disabled/none, 1 = 初辉 (first radiance), 2 = 满辉 (full radiance)
     LaumaTalent2 { mode: usize },

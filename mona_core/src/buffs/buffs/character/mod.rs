@@ -15,7 +15,7 @@ pub use eula::BuffEulaE;
 pub use ganyu::{BuffGanyuC1, BuffGanyuTalent2};
 pub use gorou::{BuffGorouC6, BuffGorouE1, BuffGorouE3, BuffGorouTalent1};
 pub use hu_tao::BuffHuTaoTalent1;
-pub use ineffa::BuffIneffaMoonelectroRelay;
+pub use ineffa::{BuffIneffaMoonelectroRelay, BuffIneffaTalent3};
 pub use jean::BuffJeanC4;
 pub use kaedehara_kazuha::{BuffKaedeharaKazuhaC2, BuffKaedeharaKazuhaTalent2};
 pub use kamisato_ayaka::BuffKamisatoAyakaC4;

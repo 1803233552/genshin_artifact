@@ -161,7 +161,7 @@ impl CharacterTrait for Chiori {
             ChioriDamageEnum
             E1 locale!(zh_cn: "袖伤害", en: "Tamoto DMG")
             E2 locale!(zh_cn: "上挑攻击伤害", en: "Upward Sweep Attack DMG")
-            E3 locale!(zh_cn: "「绢」上海", en: "\"Kinu\" DMG")
+            E3 locale!(zh_cn: "「绢」伤害", en: "\"Kinu\" DMG")
         ),
         skill3: skill_map!(
             ChioriDamageEnum

@@ -147,6 +147,7 @@ damage_enum!(
     SkillCharged
     BurstSlash
     BurstFinalSlash
+    CrystalBlade
 );
 
 impl SkirkDamageEnum {
@@ -164,7 +165,7 @@ impl SkirkDamageEnum {
             Normal1 | Normal2 | Normal3 | Normal4 | Normal5 => SkillType::NormalAttack,
             // 七相一闪模式下的攻击被视为普通攻击，类似于达达利亚的近战模式
             Skill1 | Skill2 | Skill3 | Skill4 | Skill5 => SkillType::NormalAttack,
-            Charged | SkillCharged => SkillType::ChargedAttack,
+            Charged | SkillCharged | CrystalBlade => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             BurstSlash | BurstFinalSlash => SkillType::ElementalBurst,
@@ -194,6 +195,7 @@ impl CharacterTrait for Skirk {
             Plunging1 locale!(zh_cn: "下坠期间伤害", en: "Plunging DMG")
             Plunging2 locale!(zh_cn: "低空坠地冲击伤害", en: "Low Plunging DMG")
             Plunging3 locale!(zh_cn: "高空坠地冲击伤害", en: "High Plunging DMG")
+            CrystalBlade locale!(zh_cn: "重击：晶刃伤害", en: "Charged: Crystal Blade DMG")
         ),
         skill2: skill_map!(
             SkirkDamageEnum
@@ -297,6 +299,7 @@ impl CharacterTrait for Skirk {
             SkillCharged => SKIRK_SKILL.elemental_skill_charged_dmg[s2],
             BurstSlash => SKIRK_SKILL.elemental_burst_slash_dmg[s3],
             BurstFinalSlash => SKIRK_SKILL.elemental_burst_final_slash_dmg[s3],
+            CrystalBlade => 5.0,
         };
 
         let mut builder = D::new();

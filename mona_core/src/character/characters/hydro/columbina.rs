@@ -72,7 +72,8 @@ impl ColumbinaDamageEnum {
         match self {
             ColumbinaDamageEnum::Normal1 | ColumbinaDamageEnum::Normal2 | ColumbinaDamageEnum::Normal3 => SkillType::NormalAttack,
             ColumbinaDamageEnum::Charged | ColumbinaDamageEnum::MoondewCleanse => SkillType::ChargedAttack,
-            ColumbinaDamageEnum::Plunging | ColumbinaDamageEnum::PlungingLow | ColumbinaDamageEnum::PlungingHigh => SkillType::PlungingAttackInAction,
+            ColumbinaDamageEnum::Plunging => SkillType::PlungingAttackInAction,
+            ColumbinaDamageEnum::PlungingLow | ColumbinaDamageEnum::PlungingHigh => SkillType::PlungingAttackOnGround,
             ColumbinaDamageEnum::EDmg | ColumbinaDamageEnum::EContinuous | ColumbinaDamageEnum::EInterferenceCharged | ColumbinaDamageEnum::EInterferenceBloom | ColumbinaDamageEnum::EInterferenceCrystallize => SkillType::ElementalSkill,
             ColumbinaDamageEnum::QDmg => SkillType::ElementalBurst,
         }

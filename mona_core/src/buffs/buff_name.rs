@@ -29,6 +29,7 @@ pub enum BuffName {
     ElevateMoonbloom,
     CriticalMoonReaction,
     CriticalDamageMoonReaction,
+    CustomElementalBonus,
 
     // character
     AlbedoTalent2,

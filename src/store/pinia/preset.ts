@@ -53,6 +53,22 @@ function f() {
         delete presets.value[name]
     }
 
+    function renamePreset(oldName: string, newName: string) {
+        console.log("Store renamePreset:", oldName, "->", newName);
+        if (presets.value[oldName] && oldName !== newName) {
+            const entry = presets.value[oldName]
+            const item = entry.item
+            item.name = newName // 同时也更新内部 item 的名字
+            
+            const newPresets = { ...presets.value }
+            const newEntry = { ...entry, name: newName, item }
+            delete newPresets[oldName]
+            newPresets[newName] = newEntry
+            presets.value = newPresets
+            console.log("Store presets updated, size:", Object.keys(presets.value).length);
+        }
+    }
+
     const allFlat = computed(() => {
         return Object.values(presets.value)
     })
@@ -68,6 +84,7 @@ function f() {
         addOrOverwrite,
         deletePreset,
         getPreset,
+        renamePreset,
 
         allFlat,
         count

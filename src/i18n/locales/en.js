@@ -79,6 +79,8 @@ export default {
         del: "Delete",
         edit: "Edit",
         rename: "Rename",
+        success: "Success",
+        noChange: "Name not changed",
         search: "Search",
         calculator: "Calculator",
         preset: "Preset",
@@ -211,10 +213,12 @@ export default {
         renameFolder: "Rename Folder",
         enterKumi: "Please enter new group name",
         renameKumi: "Rename Artifact Group",
+            moveTo: "Move to",
         confirmClear: "Sure to clear?",
         confirmDelete: "Sure to delete?"
     },
     presetPage: {
+        renamePrompt: "Please enter new preset name",
         exportAll: "Export All",
         go: "Please go to",
         toCalc: "page to add new presets",

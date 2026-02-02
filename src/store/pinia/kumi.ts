@@ -165,6 +165,38 @@ function store() {
         }
     }
 
+    function moveKumi(kumiId: number, targetDirId: number) {
+        if (kumiId === targetDirId) return
+
+        // find current parent
+        let parentId: number | null = null
+        for (const item of kumi.value) {
+            if (item.dir && item.children) {
+                if (item.children.indexOf(kumiId) !== -1) {
+                    parentId = item.id
+                    break
+                }
+            }
+        }
+
+        if (parentId === null) return
+
+        if (parentId === targetDirId) return
+
+        // remove from old parent
+        const oldParent = kumiById.value.get(parentId)
+        if (oldParent && oldParent.children) {
+            const idx = oldParent.children.indexOf(kumiId)
+            if (idx !== -1) oldParent.children.splice(idx, 1)
+        }
+
+        // add to new parent
+        const newParent = kumiById.value.get(targetDirId)
+        if (newParent && newParent.children) {
+            newParent.children.push(kumiId)
+        }
+    }
+
 
     const kumisByDirId = computed((): Record<number, KumiItem[]> => {
         let result: Record<number, KumiItem[]> = {}
@@ -300,6 +332,8 @@ function store() {
         createKumi,
         deleteKumi,
         addKumi,
+        
+        moveKumi,
 
         addArtifact,
         deleteArtifact,

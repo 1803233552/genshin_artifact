@@ -2,6 +2,7 @@ import {artifactEff, artifactTags} from "@/constants/artifact"
 // @ts-ignore
 import objectHash from "object-hash"
 import {artifactsData} from "@/assets/artifacts"
+import { characterData } from "@/assets/character"
 import { toSnakeCase, deepCopy } from "@/utils/common"
 import { wasmGetArtifactsRankByCharacter } from "@/wasm"
 import {convertArtifact, convertArtifactStatNameBack} from "@/utils/converter"
@@ -102,6 +103,8 @@ interface ImportJsonResult {
 }
 
 export function importMonaJson(rawObj: any, removeNonExisting: boolean, backupImportDir: boolean): ImportJsonResult {
+    const { ta } = useI18n()
+
     // 检测并转换 GOOD 格式
     let processedObj = rawObj
     if (isGOODFormat(rawObj)) {
@@ -159,6 +162,10 @@ export function importMonaJson(rawObj: any, removeNonExisting: boolean, backupIm
 
         if (artifact.equip && artifact.equip !== "") {
             // artifact has equip data
+            const char = (characterData as any)[artifact.equip]
+            if (char) {
+                artifact.equip = ta(char.nameLocale)
+            }
             const equipCharacter = artifact.equip
             let arr = equips.get(equipCharacter)
             if (arr === undefined) {

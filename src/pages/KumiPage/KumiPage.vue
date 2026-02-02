@@ -125,6 +125,28 @@
             </div>
         </div>
         
+        <!-- Rename / Move Kumi Dialog -->
+        <el-dialog v-model="showEditKumiDialog" :title="t('kumiPage.renameKumi')" :width="deviceIsPC ? '400px' : '90%'">
+            <div>
+                <el-form label-position="top">
+                    <el-form-item :label="t('kumiPage.enterKumi')">
+                        <el-input v-model="editKumiName" placeholder=""></el-input>
+                    </el-form-item>
+                    <el-form-item :label="t('kumiPage.moveTo')">
+                        <el-select v-model="editKumiTargetDir" placeholder="">
+                            <el-option v-for="d in dirItems" :key="d.index" :label="d.title" :value="d.index"></el-option>
+                        </el-select>
+                    </el-form-item>
+                </el-form>
+            </div>
+            <template #footer>
+                <span class="dialog-footer">
+                    <el-button @click="showEditKumiDialog = false">{{ t('misc.cancel') }}</el-button>
+                    <el-button type="primary" @click="confirmEditKumi">{{ t('misc.confirm') }}</el-button>
+                </span>
+            </template>
+        </el-dialog>
+        
     </div>
 </template>
 
@@ -184,6 +206,44 @@ const currentDirTitle = computed(() => {
 
     return "title"
 })
+
+// edit dialog for kumi (rename + move)
+const showEditKumiDialog = ref(false)
+const editKumiId = ref<number | null>(null)
+const editKumiName = ref("")
+const editKumiTargetDir = ref<number>(0)
+
+function openEditKumiDialog(id: number) {
+    const item = kumiStore.itemById(id)
+    if (!item) return
+    editKumiId.value = id
+    editKumiName.value = item.title
+    // find parent dir id
+    let parentId = 0
+    for (const d of kumiStore.dirs.value) {
+        if (d.children && d.children.indexOf(id) !== -1) {
+            parentId = d.id
+            break
+        }
+    }
+    editKumiTargetDir.value = parentId
+    showEditKumiDialog.value = true
+}
+
+function confirmEditKumi() {
+    if (editKumiId.value === null) return
+    const id = editKumiId.value
+    const newName = (editKumiName.value || "").trim()
+    const target = editKumiTargetDir.value
+    if (newName) {
+        kumiStore.rename(id, newName)
+    }
+    // move if needed
+    if (target !== undefined) {
+        kumiStore.moveKumi(id, target)
+    }
+    showEditKumiDialog.value = false
+}
 
 function handleNewDir() {
     ElMessageBox.prompt(t("kumiPage.enterFolder"), t("kumiPage.newFolder"), {
@@ -250,14 +310,7 @@ function handleDeleteKumi(id: number) {
 }
 
 function handleEditKumi(id: number) {
-    ElMessageBox.prompt(t("kumiPage.enterKumi"), t("kumiPage.renameKumi"), {
-        confirmButtonText: t("misc.confirm"),
-        cancelButtonText: t("misc.cancel")
-    }).then(({ value }) => {
-        if (value) {
-            kumiStore.rename(id, value)
-        }
-    }).catch(() => {})
+    openEditKumiDialog(id)
 }
 
 

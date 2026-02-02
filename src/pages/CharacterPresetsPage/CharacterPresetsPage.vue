@@ -51,11 +51,13 @@
         <div class="body" v-if="presetsLength > 0">
             <preset-item
                 v-for="entry in allPresetsFlat"
+                :key="entry.name"
                 :item="entry.item"
                 :name="entry.name"
                 :calculate-icon="false"
                 @delete="handleDeletePreset(entry.name)"
                 @download="handleDownload(entry.name)"
+                @rename="handleRenamePreset(entry.name)"
                 class="item"
                 @click="handleClickPreset(entry.name)"
             ></preset-item>
@@ -81,7 +83,7 @@ import {deviceIsPC} from "@/utils/device"
 
 import PresetItem from "@/components/display/PresetItem.vue"
 import ImportBlock from "@/components/misc/ImportBlock"
-// import {ElMessage} from "element-plus"
+import { ElMessage, ElMessageBox } from "element-plus"
 import {usePresetStore} from "@/store/pinia/preset"
 
 import IconFa6SolidUpload from "~icons/fa6-solid/upload"
@@ -169,6 +171,28 @@ const presetsLength = computed(() => {
 
 function handleDeletePreset(name: string) {
     presetStore.deletePreset(name)
+}
+
+function handleRenamePreset(name: string) {
+    console.log("Renaming preset:", name);
+    ElMessageBox.prompt(t("presetPage.renamePrompt") || "请输入新预设名", t("misc.rename"), {
+        confirmButtonText: t("misc.confirm"),
+        cancelButtonText: t("misc.cancel"),
+        inputValue: name,
+    }).then(({ value }) => {
+        console.log("Prompt confirmed with value:", value);
+        const newName = (value || "").trim()
+        if (newName && newName !== name) {
+            console.log("Renaming to:", newName);
+            presetStore.renamePreset(name, newName)
+            ElMessage.success(t("misc.success") || "成功")
+        } else if (newName === name) {
+            console.log("Name not changed");
+            ElMessage.info(t("misc.noChange") || "名称未改变")
+        }
+    }).catch((err) => {
+        console.log("Prompt cancelled or error:", err);
+    })
 }
 
 

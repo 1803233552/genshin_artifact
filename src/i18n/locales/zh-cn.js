@@ -79,6 +79,8 @@ export default {
         del: "删除",
         edit: "编辑",
         rename: "重命名",
+        success: "成功",
+        noChange: "名称未改变",
         search: "搜索",
         calculator: "计算器",
         preset: "预设",
@@ -213,10 +215,12 @@ export default {
         renameFolder: "重命名收藏夹",
         enterKumi: "请输入新圣遗物组名",
         renameKumi: "重命名圣遗物组",
+        moveTo: "移动到",
         confirmClear: "确定清空吗？",
         confirmDelete: "确定删除吗？"
     },
     presetPage: {
+        renamePrompt: "请输入新预设名",
         exportAll: "导出全部",
         go: "请前往",
         toCalc: "页面添加预设",

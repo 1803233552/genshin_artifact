@@ -29,7 +29,7 @@ impl TargetFunctionMetaTrait for ZibaiDefaultTargetFunction {
             en: "Zibai-Time of Purging"
         ),
         description: locale!(
-            zh_cn: "兹白默认目标函数，最大化月结晶与技能伤害",
+            zh_cn: "兹白默认目标函数，月转时隙一到四段伤害+月转时隙第四段额外伤害+灵驹飞踏第一段伤害+灵驹飞踏第二段伤害",
             en: "Zibai default target function, maximizes Moon Crystallize and skill DMG"
         ),
         tags: "输出",

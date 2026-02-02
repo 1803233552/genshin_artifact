@@ -178,14 +178,14 @@ impl CharacterTrait for Zibai {
             config: ItemConfigType::Int { min: 0, max: 4, default: 0 }
         },
         ItemConfig {
-            name: "c6_light_excess",
-            title: locale!(zh_cn: "六命：额外消耗时隙浮光", en: "C6: Extra Stacks"),
-            config: ItemConfigType::Float { min: 0.0, max: 30.0, default: 0.0 }
-        },
-        ItemConfig {
             name: "kick2_rate",
             title: locale!(zh_cn: "「太阴降」效果应用比例", en: "Lunar Descent Rate"),
             config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
+        },
+                ItemConfig {
+            name: "c1_rate",
+            title: locale!(zh_cn: "一命：初次灵驹飞踏应用比例", en: "C1: First Kick Rate"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
         },
         ItemConfig {
             name: "c2_talent2_rate",
@@ -193,14 +193,14 @@ impl CharacterTrait for Zibai {
             config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
         },
         ItemConfig {
-            name: "c1_rate",
-            title: locale!(zh_cn: "一命：初次灵驹飞踏应用比例", en: "C1: First Kick Rate"),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
-        },
-        ItemConfig {
             name: "c4_rate",
             title: locale!(zh_cn: "四命：月涣华效果应用比例", en: "C4: Moon Dispersion Rate"),
             config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+                ItemConfig {
+            name: "c6_light_excess",
+            title: locale!(zh_cn: "六命：额外消耗时隙浮光", en: "C6: Extra Stacks"),
+            config: ItemConfigType::Float { min: 0.0, max: 30.0, default: 0.0 }
         },
     ]);
 

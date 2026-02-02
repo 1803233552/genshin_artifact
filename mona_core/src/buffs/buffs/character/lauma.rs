@@ -205,7 +205,7 @@ impl BuffMeta for BuffLaumaBurst {
                 zh_cn: "菈乌玛元素精通",
                 en: "Lauma's Elemental Mastery",
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 2000.0, default: 800.0 },
+            config: ItemConfigType::Float { min: 0.0, max: 20000.0, default: 800.0 },
         },
         ItemConfig {
             name: "skill_level",
@@ -278,7 +278,7 @@ impl BuffMeta for BuffLaumaTalent1 {
                 zh_cn: "菈乌玛元素精通",
                 en: "Lauma's Elemental Mastery",
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 2000.0, default: 800.0 },
+            config: ItemConfigType::Float { min: 0.0, max: 800.0, default: 800.0 },
         }
     ]);
 

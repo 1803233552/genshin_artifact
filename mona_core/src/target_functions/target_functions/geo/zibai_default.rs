@@ -100,7 +100,7 @@ impl TargetFunction for ZibaiDefaultTargetFunction {
         let e1 = Zibai::damage::<SimpleDamageBuilder>(&context, ZibaiDamageEnum::Kick1, &config, None);
         let e2 = Zibai::damage::<SimpleDamageBuilder>(&context, ZibaiDamageEnum::Kick2, &config, None);
 
-        d1.normal.expectation + d2.normal.expectation + d3.normal.expectation + d4.normal.expectation
+        d1.normal.expectation + d2.normal.expectation + d3.normal.expectation * 2.0 + d4.normal.expectation
             + d5.direct_mooncrystallize.as_ref().map(|x| x.expectation).unwrap_or(0.0)
             + e1.normal.expectation
             + e2.direct_mooncrystallize.as_ref().map(|x| x.expectation).unwrap_or(0.0)

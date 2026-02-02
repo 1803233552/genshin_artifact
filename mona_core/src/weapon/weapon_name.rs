@@ -64,6 +64,7 @@ pub enum WeaponName {
     Azurelight,
     MoonweaverDawn,
     SerenitysCall,
+    LightbearingMoonshard,
 
     // claymore
     WolfsGravestone,

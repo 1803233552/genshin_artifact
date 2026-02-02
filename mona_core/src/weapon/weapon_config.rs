@@ -40,6 +40,7 @@ pub enum WeaponConfig {
     Azurelight { after_skill: bool, zero_energy: bool },
     MoonweaverDawn { max_energy: f64 },
     SerenitysCall { rate: f64, full_moon: bool },
+    LightbearingMoonshard { extra_active: bool },
 
     // claymore
     WolfsGravestone { rate: f64 },

@@ -9,6 +9,7 @@ pub mod navia;
 pub mod chiori;
 pub mod kachina;
 pub mod xilonen;
+pub mod zibai;
 
 pub mod manekina_geo;
 pub use manekina_geo::ManekinaGeo;
@@ -24,3 +25,4 @@ pub use navia::Navia;
 pub use chiori::Chiori;
 pub use kachina::Kachina;
 pub use xilonen::Xilonen;
+pub use zibai::Zibai;

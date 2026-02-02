@@ -74,5 +74,6 @@ pub enum CharacterSkillConfig {
     ManekinaGeo { e_infusion: bool },
     ManekinaHydro { e_infusion: bool },
     ManekinaPyro { e_infusion: bool },
+    Zibai,
     NoConfig,
 }

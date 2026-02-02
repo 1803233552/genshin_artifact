@@ -148,4 +148,5 @@ pub enum CharacterName {
     Lauma,
     Dahlia,
     Columbina,
+    Zibai,
 }

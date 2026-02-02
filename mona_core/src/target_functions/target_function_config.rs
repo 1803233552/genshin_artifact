@@ -77,5 +77,6 @@ pub enum TargetFunctionConfig {
     ManekinaGeoDefault,
     ManekinaHydroDefault,
     ManekinaPyroDefault,
+    ZibaiDefault,
     NoConfig,
 }

@@ -128,4 +128,5 @@ pub enum TargetFunctionName {
     ManekinaGeoDefault,
     ManekinaHydroDefault,
     ManekinaPyroDefault,
+    ZibaiDefault,
 }

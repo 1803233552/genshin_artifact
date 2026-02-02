@@ -151,6 +151,9 @@ pub enum BuffName {
     DurinC2,
     DurinC6,
 
+    ZibaiTalent1,
+    ZibaiC2,
+
     IfaTalent2,
 
     JahodaTalent2,

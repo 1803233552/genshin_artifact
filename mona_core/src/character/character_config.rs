@@ -94,4 +94,15 @@ pub enum CharacterConfig {
         #[serde(default)] gravity_type: usize, // 0: None, 1: Moonelectro, 2: Moonbloom, 3: Mooncrystallize
         #[serde(default)] has_verdant_dew: bool,
     },
+    Zibai {
+        interval_mode: bool,
+        talent1_enabled: bool,
+        #[serde(default)] other_geo: usize,
+        #[serde(default)] hydro: usize,
+        #[serde(default)] c6_light_excess: f64,
+        #[serde(default)] kick2_rate: f64,
+        #[serde(default)] c2_talent2_rate: f64,
+        #[serde(default)] c1_rate: f64,
+        #[serde(default)] c4_rate: f64,
+    },
 }

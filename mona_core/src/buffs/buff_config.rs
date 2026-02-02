@@ -108,6 +108,8 @@ pub enum BuffConfig {
     DurinC1 { atk: f64, ratio: f64 },
     DurinC2,
     DurinC6,
+    ZibaiTalent1 { def: f64 },
+    ZibaiC2,
 
     IfaTalent2 { rescue_essentials: f64 },
 

@@ -167,6 +167,8 @@ lazy_static! {
             ("Durin", "692f7d8b/5c560e25f4233835ed39a98ac6a04c5d"),
             ("Lauma", "68c0b17a/4138ef0c4ecfba8f4e69b5ea1631e32d"),
             ("Jahoda", "692f7d8b/8ce70ee6c41e48a78bdb1a17be8b554e"),
+            ("Zibai", "6966dc8c/b7ea76f3f77eec4997dad6576c183939"),
+            ("Illuga", "6966dc8c/64666707baedabc3e6a7d80738d24730"),
             // 武器
             ("AThousandBlazingSuns", "67c7f6c8/6e57c13f34e89eae3339461e4f1afe3f"),
             ("FangOfTheMountainKing", "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8"),
@@ -202,6 +204,7 @@ lazy_static! {
             ("DaybreakChronicles", "692f7d8b/1112f5bf9c69ad6a989b8cb259497f6c"),
             ("AthameArtis", "692f7d8b/9708b5d495021c4c5472f1615be537e0"),
             ("NocturnesCurtainCall", "6966dc8c/045d1721aca8d78c25b640867cdb4171"),
+            ("LightbearingMoonshard", "6966dc8c/fa2ac4d5a0238fb674c44670652fc284"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),

@@ -115,6 +115,9 @@ pub enum BuffConfig {
 
     JahodaTalent2,
     JahodaC6,
+    IllugaP2 { is_c6: bool, full_moon: bool },
+    IllugaQ { em: f64, skill_level: usize, team_hydro_geo_count: usize },
+    IllugaC4,
 
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },

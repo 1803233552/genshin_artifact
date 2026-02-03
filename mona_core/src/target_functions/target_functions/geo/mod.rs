@@ -9,6 +9,7 @@ pub mod navia_default;
 pub mod chiori_default;
 mod xilonen_default;
 pub mod zibai_default;
+pub mod illuga_default;
 
 pub use albedo_default::AlbedoDefaultTargetFunction;
 pub use arataki_itto_default::AratakiIttoDefaultTargetFunction;
@@ -21,4 +22,5 @@ pub use navia_default::NaviaDefaultTargetFunction;
 pub use chiori_default::ChioriDefaultTargetFunction;
 pub use xilonen_default::XilonenDefaultTargetFunction;
 pub use zibai_default::ZibaiDefaultTargetFunction;
+pub use illuga_default::IllugaDefaultTargetFunction;
 pub use super::pyro::manekina_default::ManekinaGeoDefaultTargetFunction;

@@ -74,6 +74,9 @@ pub enum CharacterConfig {
         c6_active: bool,
     },
     NoConfig,
+    Diona {
+        hold: usize,
+    },
     Dahlia,
     Ifa { p3_active: bool, c4_active: bool, rescue_essentials: f64 },
     Jahoda {
@@ -104,5 +107,19 @@ pub enum CharacterConfig {
         #[serde(default)] c2_talent2_rate: f64,
         #[serde(default)] c1_rate: f64,
         #[serde(default)] c4_rate: f64,
+    },
+    Illuga {
+        #[serde(default)]
+        team_hydro_geo_count: usize,
+        #[serde(default)]
+        q_buff_active: bool,
+        #[serde(default)]
+        p2_buff_active: bool,
+        #[serde(default)]
+        full_moon: bool,
+    },
+    Zhongli {
+        #[serde(default)]
+        talent1_stack: f64,
     },
 }

@@ -49,6 +49,7 @@ pub use calamity_of_eshu::CalamityOfEshu;
 pub use azurelight::Azurelight;
 pub use moonweaver_dawn::MoonweaverDawn;
 pub use serenitys_call::SerenitysCall;
+pub use lightbearing_moonshard::LightbearingMoonshard;
 
 pub mod mistsplitter_reforged;
 pub mod aquila_favonia;
@@ -101,3 +102,4 @@ mod calamity_of_eshu;
 mod azurelight;
 mod moonweaver_dawn;
 mod serenitys_call;
+pub mod lightbearing_moonshard;

@@ -31,6 +31,7 @@ pub enum CharacterSkillConfig {
     Yanfei { after_q: bool },
     Yoimiya { after_e: bool },
     Amber { #[serde(default)] manual_detonation: bool },
+    Diona { hold: usize },
     Dori { c6: bool },
     Candace { crown: bool },
     Cyno { under_judication: bool },
@@ -75,5 +76,6 @@ pub enum CharacterSkillConfig {
     ManekinaHydro { e_infusion: bool },
     ManekinaPyro { e_infusion: bool },
     Zibai,
+    Illuga,
     NoConfig,
 }

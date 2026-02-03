@@ -158,6 +158,9 @@ pub enum BuffName {
 
     JahodaTalent2,
     JahodaC6,
+    IllugaP2,
+    IllugaQ,
+    IllugaC4,
 
     // weapon
     FreedomSworn,

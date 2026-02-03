@@ -492,10 +492,10 @@ result = skill.moonelectro.e  // ✅ 使用月感电反应</code></pre>
                                             <el-button 
                                                 class="copy-btn" 
                                                 link 
-                                                type="primary" 
+                                                :type="lastCopiedId === `${char.name}.${skill.key}` ? 'success' : 'primary'" 
                                                 size="small" 
-                                                @click="copyToClipboard(`${char.name}.${skill.key}`)"
-                                            >复制</el-button>
+                                                @click="copyToClipboard(`${char.name}.${skill.key}`, `${char.name}.${skill.key}`)"
+                                            >{{ lastCopiedId === `${char.name}.${skill.key}` ? '已复制' : '复制' }}</el-button>
                                         </div>
                                     </li>
                                 </ul>
@@ -514,10 +514,10 @@ result = skill.moonelectro.e  // ✅ 使用月感电反应</code></pre>
                                             <el-button 
                                                 class="copy-btn" 
                                                 link 
-                                                type="primary" 
+                                                :type="lastCopiedId === `${char.name}.config.${config.name}` ? 'success' : 'primary'" 
                                                 size="small" 
-                                                @click="copyToClipboard(`${config.name}: ${config.default}`)"
-                                            >复制</el-button>
+                                                @click="copyToClipboard(`${config.name}: ${config.default}`, `${char.name}.config.${config.name}`)"
+                                            >{{ lastCopiedId === `${char.name}.config.${config.name}` ? '已复制' : '复制' }}</el-button>
                                         </div>
                                     </li>
                                 </ul>
@@ -536,17 +536,26 @@ result = skill.moonelectro.e  // ✅ 使用月感电反应</code></pre>
                                             <el-button 
                                                 class="copy-btn" 
                                                 link 
-                                                type="primary" 
+                                                :type="lastCopiedId === `${char.name}.skillConfig.${config.name}` ? 'success' : 'primary'" 
                                                 size="small" 
-                                                @click="copyToClipboard(`${config.name}: ${config.default}`)"
-                                            >复制</el-button>
+                                                @click="copyToClipboard(`${config.name}: ${config.default}`, `${char.name}.skillConfig.${config.name}`)"
+                                            >{{ lastCopiedId === `${char.name}.skillConfig.${config.name}` ? '已复制' : '复制' }}</el-button>
                                         </div>
                                     </li>
                                 </ul>
                             </div>
                             <div class="example">
                                 <p class="example-title">示例:</p>
-                                <pre><code>dmg skill = {{ char.name }}.{{ char.skills[0]?.key || 'Skill' }}</code></pre>
+                                <div class="code-container">
+                                    <pre><code>dmg skill = {{ char.name }}.{{ char.skills[0]?.key || 'Skill' }}</code></pre>
+                                    <el-button 
+                                        class="copy-code-btn" 
+                                        :type="lastCopiedId === `${char.name}.example` ? 'success' : 'primary'" 
+                                        size="small" 
+                                        plain
+                                        @click="copyToClipboard(`dmg skill = ${char.name}.${char.skills[0]?.key || 'Skill'}`, `${char.name}.example`)"
+                                    >{{ lastCopiedId === `${char.name}.example` ? '已复制' : '复制代码' }}</el-button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -580,7 +589,16 @@ result = skill.moonelectro.e  // ✅ 使用月感电反应</code></pre>
                                 <p>{{ tf.description }}</p>
                             </div>
                             <div class="example">
-                                <pre><code>{{ tf.code }}</code></pre>
+                                <div class="code-container">
+                                    <pre><code>{{ tf.code }}</code></pre>
+                                    <el-button 
+                                        class="copy-code-btn" 
+                                        :type="lastCopiedId === tf.charName + tf.title ? 'success' : 'primary'" 
+                                        size="small" 
+                                        plain
+                                        @click="copyToClipboard(tf.code, tf.charName + tf.title)"
+                                    >{{ lastCopiedId === tf.charName + tf.title ? '已复制' : '复制代码' }}</el-button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1407,6 +1425,9 @@ const activeTab = ref('quickstart')
 const searchQuery = ref('')
 const { ta } = useI18n()
 
+// 用于记录最近复制的项目，以便在按钮上显示反馈
+const lastCopiedId = ref('')
+
 // 目标函数 DSL 信息接口
 interface TargetFunctionDSLInfo {
     charName: string
@@ -1417,6 +1438,23 @@ interface TargetFunctionDSLInfo {
 }
 
 const targetFunctionDSLs = ref<TargetFunctionDSLInfo[]>([
+    {
+        charName: 'Zibai',
+        charChs: '兹白',
+        title: '默认目标函数',
+        description: '月转时隙一到四段伤害+月转时隙第四段额外伤害+灵驹飞踏第一段伤害+灵驹飞踏第二段伤害',
+        code: `dmg a1 = Zibai.IntervalNormal1
+dmg a2 = Zibai.IntervalNormal2
+dmg a3 = Zibai.IntervalNormal3
+dmg a4 = Zibai.IntervalNormal4
+dmg a5 = Zibai.IntervalExtra
+
+dmg e1 = Zibai.Kick1
+dmg e2 = Zibai.Kick2
+
+
+result = a1.normal.e+a2.normal.e+a3.normal.e * 2.0 +a4.normal.e+a5.direct_mooncrystallize.e+e1.normal.e+e2.direct_mooncrystallize.e`
+    },
     {
         charName: 'Durin',
         charChs: '杜林',
@@ -1682,9 +1720,19 @@ interface CharacterInfo {
     configSkill: CharacterConfig[]
 }
 
-async function copyToClipboard(text: string) {
+async function copyToClipboard(text: string, id?: string) {
     try {
         await navigator.clipboard.writeText(text);
+        
+        if (id) {
+            lastCopiedId.value = id;
+            setTimeout(() => {
+                if (lastCopiedId.value === id) {
+                    lastCopiedId.value = '';
+                }
+            }, 2000);
+        }
+
         ElMessage({
             message: '已复制到剪贴板',
             type: 'success',
@@ -2137,11 +2185,32 @@ function getElementColor(element: string): 'success' | 'info' | 'warning' | 'dan
                 font-weight: 600;
             }
 
+            .code-container {
+                position: relative;
+                
+                &:hover {
+                    .copy-code-btn {
+                        opacity: 1;
+                    }
+                }
+
+                .copy-code-btn {
+                    position: absolute;
+                    top: 8px;
+                    right: 8px;
+                    opacity: 0;
+                    transition: opacity 0.2s ease;
+                    z-index: 10;
+                }
+            }
+
             pre {
                 margin: 0;
-                padding: 8px;
+                padding: 12px;
                 background: #282c34;
                 border: none;
+                border-radius: 4px;
+                overflow-x: auto;
 
                 code {
                     color: #61dafb;

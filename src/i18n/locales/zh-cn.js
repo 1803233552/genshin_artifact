@@ -301,6 +301,7 @@ export default {
         melt: "融化",
         vaporize: "蒸发",
         heal: "治疗",
+        shield: "护盾吸收量",
         spread: "蔓激化",
         aggravate: "超激化",
         moonfall: "月绽放",

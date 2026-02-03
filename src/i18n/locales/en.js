@@ -299,6 +299,7 @@ export default {
         melt: "Melt",
         vaporize: "Vaporize",
         heal: "Regeneration",
+        shield: "Shield Absorption",
         spread: "Spread",
         aggravate: "Aggravate",
         moonfall: "Moonfall",

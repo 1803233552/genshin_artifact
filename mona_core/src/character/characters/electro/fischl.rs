@@ -1,8 +1,9 @@
 use num_derive::FromPrimitive;
-use crate::attribute::Attribute;
+use crate::attribute::{Attribute, AttributeName, AttributeCommon};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::character::character_sub_stat::CharacterSubStatFamily;
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
 use crate::common::{ChangeAttribute, Element, SkillType, WeaponType};
@@ -78,6 +79,27 @@ pub const FISCHL_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     )
 };
 
+pub struct FischlEffect {
+    pub magus: bool,
+    pub overload_rate: f64,
+    pub electro_charged_rate: f64,
+    pub coordinated_attack_rate: f64,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for FischlEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        if self.magus {
+            let multiplier = 1.0 + self.coordinated_attack_rate;
+            if self.overload_rate > 0.0 {
+                attribute.add_atk_percentage("菲谢尔-「魔女的前夜礼·宵世幻奏」-超载", 0.225 * self.overload_rate * multiplier);
+            }
+            if self.electro_charged_rate > 0.0 {
+                attribute.set_value_by(AttributeName::ElementalMastery, "菲谢尔-「魔女的前夜礼·宵世幻奏」-感电", 90.0 * self.electro_charged_rate * multiplier);
+            }
+        }
+    }
+}
+
 pub struct Fischl;
 
 #[derive(Copy, Clone, FromPrimitive)]
@@ -139,6 +161,30 @@ impl CharacterTrait for Fischl {
     type RoleEnum = FischlRoleEnum;
 
     #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "magus",
+            title: locale!(zh_cn: "魔导·秘仪", en: "Magus (Magical Mystery)"),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "overload_rate",
+            title: locale!(zh_cn: "超载触发覆盖率", en: "Overload Trigger Ratio"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "electro_charged_rate",
+            title: locale!(zh_cn: "感电/月感电触发覆盖率", en: "Electro-Charged Ratio"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "coordinated_attack_rate",
+            title: locale!(zh_cn: "奥兹协同攻击覆盖率", en: "Coordinated Attack Ratio"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+    ]);
+
+    #[cfg(not(target_family = "wasm"))]
     const SKILL_MAP: CharacterSkillMap = CharacterSkillMap {
         skill1: Some(&[
             CharacterSkillMapItem { index: FischlDamageEnum::Normal1 as usize, text: hit_n_dmg!(1) },
@@ -164,6 +210,11 @@ impl CharacterTrait for Fischl {
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: FischlDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
+
+        let magus = match config {
+            CharacterSkillConfig::Fischl { magus, .. } => *magus,
+            _ => false
+        };
 
         use FischlDamageEnum::*;
         let ratio = match s {
@@ -194,8 +245,18 @@ impl CharacterTrait for Fischl {
         )
     }
 
-    fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+    fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+        match config {
+            CharacterConfig::Fischl { magus, overload_rate, electro_charged_rate, coordinated_attack_rate } => {
+                Some(Box::new(FischlEffect {
+                    magus: *magus,
+                    overload_rate: *overload_rate,
+                    electro_charged_rate: *electro_charged_rate,
+                    coordinated_attack_rate: *coordinated_attack_rate,
+                }))
+            }
+            _ => None
+        }
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {

@@ -38,6 +38,12 @@ pub enum CharacterSkillConfig {
     Nahida { q_bonus: bool, q_bonus_count: usize },
     Wanderer { e_enabled: bool, e_hydro: bool, sdpoints: f64 },
     Faruzan { talent2_ratio: f64 },
+    Fischl { 
+        #[serde(default)] magus: bool,
+        #[serde(default)] overload_rate: f64,
+        #[serde(default)] electro_charged_rate: f64,
+        #[serde(default)] coordinated_attack_rate: f64 
+    },
     Alhaitham { under_e: bool },
     Dehya { c2_rate: f64, c6_stack: f64 },
     Kaveh { after_q: bool },

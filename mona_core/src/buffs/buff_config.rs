@@ -136,6 +136,7 @@ pub enum BuffConfig {
 
     AlbedoWitchEve { isotoma_team_rate: f64, fumo_team_rate: f64, def: f64 },
     AlbedoC4 { rate_plunging: f64, rate_impact: f64 },
+    FischlWitchEve { is_magical_secret_rite_active: bool, overload_rate: f64, electro_charged_rate: f64, coordinated_attack_rate: f64 },
 
     ResonanceCryo2 { rate: f64 },
     ResonanceGeo2 { rate1: f64, rate2: f64 },

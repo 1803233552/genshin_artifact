@@ -49,6 +49,12 @@ pub enum CharacterConfig {
     Chasca { element_count: usize, c6_rate: f64 },
     Mavuika { talent1_rate: f64, talent2_rate: f64, fighting_spirit: f64, c1_rate: f64, c2_rate: f64 },
     Citlali { talent1_rate: f64, c6_stack: f64 },
+    Fischl { 
+        #[serde(default)] magus: bool,
+        #[serde(default)] overload_rate: f64,
+        #[serde(default)] electro_charged_rate: f64,
+        #[serde(default)] coordinated_attack_rate: f64 
+    },
     YumemizukiMizuki { talent2_rate: f64 },
     Iansan { talent1_rate: f64 },
     Varesa { talent1_rate: f64, talent2_stack: f64, passion: bool },

@@ -42,6 +42,7 @@ pub enum BuffName {
     BeidouC6,
     BennettQ,
     BennettC6,
+    FischlWitchEve,
     ChongyunTalent2,
     DionaC6G50,
     EscoffierTalent3,

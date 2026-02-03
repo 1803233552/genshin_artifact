@@ -1,11 +1,12 @@
 use num_derive::FromPrimitive;
-use crate::attribute::Attribute;
+use crate::attribute::{Attribute, AttributeName};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::character::character_sub_stat::CharacterSubStatFamily;
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
 use crate::common::{ChangeAttribute, Element, SkillType, StatName, WeaponType};
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::damage::damage_builder::DamageBuilder;
 use crate::damage::DamageContext;
 use crate::target_functions::target_functions::DionaDefaultTargetFunction;
@@ -102,6 +103,7 @@ pub enum DionaDamageEnum {
     Plunging2,
     Plunging3,
     E1,
+    EShield,
     Q1,
     Q2,
     QHeal
@@ -112,10 +114,14 @@ impl DionaDamageEnum {
         *self == DionaDamageEnum::QHeal
     }
 
+    pub fn is_shield(&self) -> bool {
+        *self == DionaDamageEnum::EShield
+    }
+
     pub fn get_element(&self) -> Element {
         use DionaDamageEnum::*;
         match *self {
-            Charged2 | E1 | Q1 | Q2 => Element::Cryo,
+            Charged2 | E1 | EShield | Q1 | Q2 => Element::Cryo,
             _ => Element::Physical
         }
     }
@@ -127,7 +133,7 @@ impl DionaDamageEnum {
             Charged1 | Charged2 => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
-            E1 => SkillType::ElementalSkill,
+            E1 | EShield => SkillType::ElementalSkill,
             Q1 | Q2 | QHeal => SkillType::ElementalBurst
         }
     }
@@ -142,6 +148,18 @@ impl Into<usize> for DionaDamageEnum {
 #[derive(Copy, Clone, FromPrimitive)]
 pub enum DionaRoleEnum {
     Aux
+}
+
+pub struct DionaEffect {
+    pub constellation: i32,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for DionaEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        if self.constellation >= 2 {
+            attribute.set_value_by(AttributeName::BonusElementalSkill, "迪奥娜二命：猫爪冰摇", 0.15);
+        }
+    }
 }
 
 impl CharacterTrait for Diona {
@@ -167,6 +185,7 @@ impl CharacterTrait for Diona {
         ]),
         skill2: Some(&[
             CharacterSkillMapItem { index: DionaDamageEnum::E1 as usize, text: locale!(zh_cn: "猫爪伤害", en: "Icy Paw DMG") },
+            CharacterSkillMapItem { index: DionaDamageEnum::EShield as usize, text: locale!(zh_cn: "护盾吸收量", en: "Shield DMG Absorption") },
         ]),
         skill3: Some(&[
             CharacterSkillMapItem { index: DionaDamageEnum::Q1 as usize, text: locale!(zh_cn: "技能伤害", en: "Skill DMG") },
@@ -175,9 +194,35 @@ impl CharacterTrait for Diona {
         ])
     };
 
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "hold",
+            title: locale!(zh_cn: "加成效果类型", en: "Buff Type"),
+            config: ItemConfigType::Option {
+                options: "点按,长按",
+                default: 1
+            }
+        }
+    ]);
+
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: DionaDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
+
+        let hold = if let CharacterSkillConfig::Diona { hold } = config {
+            *hold == 1
+        } else {
+            true
+        };
+
+        let mut shield_multiplier = 1.0;
+        if hold {
+            shield_multiplier *= 1.75;
+        }
+        if context.character_common_data.constellation >= 2 {
+            shield_multiplier *= 1.15;
+        }
 
         use DionaDamageEnum::*;
         if s.is_heal() {
@@ -193,6 +238,18 @@ impl CharacterTrait for Diona {
             builder.add_hp_ratio("技能倍率", ratio);
             builder.add_extra_damage("技能倍率", fixed);
             builder.heal(&context.attribute)
+        } else if s == EShield {
+            let ratio = DIONA_SKILL.elemental_skill_shield1[s2];
+            let fixed = DIONA_SKILL.elemental_skill_shield1_fixed[s2];
+            let mut builder = D::new();
+            builder.add_hp_ratio("技能倍率", ratio);
+            builder.add_extra_damage("技能倍率", fixed);
+
+            if shield_multiplier > 1.0 {
+                builder.add_extra_independent_multiplier("加成", shield_multiplier - 1.0);
+            }
+
+            builder.shield(&context.attribute, Element::Cryo)
         } else {
             let ratio = match s {
                 Normal1 => DIONA_SKILL.normal_dmg1[s1],
@@ -213,6 +270,10 @@ impl CharacterTrait for Diona {
             let mut builder = D::new();
             builder.add_atk_ratio("技能倍率", ratio);
 
+            if s == E1 && context.character_common_data.constellation >= 2 {
+                builder.add_extra_independent_multiplier("迪奥娜二命", 0.15);
+            }
+
             builder.damage(
                 &context.attribute,
                 &context.enemy,
@@ -224,8 +285,8 @@ impl CharacterTrait for Diona {
         }
     }
 
-    fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+        Some(Box::new(DionaEffect { constellation: common_data.constellation }))
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {

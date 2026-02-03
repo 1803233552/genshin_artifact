@@ -14,6 +14,7 @@ use crate::target_functions::TargetFunction;
 use crate::team::TeamQuantization;
 use crate::weapon::weapon_common_data::WeaponCommonData;
 use crate::common::i18n::{charged_dmg, hit_n_dmg, locale, plunging_dmg};
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 
 pub struct ZhongliSkillType {
     pub normal_dmg1: [f64; 15],
@@ -84,19 +85,30 @@ pub const ZHONGLI_STATIC_DATA: CharacterStaticData = CharacterStaticData {
 };
 
 pub struct ZhongliEffect {
+    pub has_talent1: bool,
     pub has_talent2: bool,
+    pub talent1_stack: f64,
 }
 
 impl ZhongliEffect {
-    pub fn new(common_data: &CharacterCommonData) -> ZhongliEffect {
+    pub fn new(common_data: &CharacterCommonData, config: &CharacterConfig) -> ZhongliEffect {
+        let talent1_stack = match *config {
+            CharacterConfig::Zhongli { talent1_stack } => talent1_stack,
+            _ => 0.0,
+        };
         ZhongliEffect {
-            has_talent2: common_data.has_talent2
+            has_talent1: common_data.has_talent1,
+            has_talent2: common_data.has_talent2,
+            talent1_stack,
         }
     }
 }
 
 impl<T: Attribute> ChangeAttribute<T> for ZhongliEffect {
     fn change_attribute(&self, attribute: &mut T) {
+        if self.has_talent1 {
+            attribute.set_value_by(AttributeName::ShieldStrength, "钟离天赋：悬岩宸断", self.talent1_stack * 0.05);
+        }
         if self.has_talent2 {
             attribute.set_value_by(AttributeName::HPRatioNormalAttack, "钟离天赋：炊金馔玉", 0.0139);
             attribute.set_value_by(AttributeName::HPRatioChargedAttack, "钟离天赋：炊金馔玉", 0.0139);
@@ -187,6 +199,15 @@ impl CharacterTrait for Zhongli {
         ])
     };
 
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "talent1_stack",
+            title: locale!(zh_cn: "「悬岩宸断」叠层", en: "Resonant Waves Stacks"),
+            config: ItemConfigType::Float { default: 0.0, min: 0.0, max: 5.0 }
+        }
+    ]);
+
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: ZhongliDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
@@ -234,8 +255,8 @@ impl CharacterTrait for Zhongli {
         }
     }
 
-    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        Some(Box::new(ZhongliEffect::new(common_data)))
+    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+        Some(Box::new(ZhongliEffect::new(common_data, config)))
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {

@@ -191,8 +191,8 @@ impl BuffMeta for BuffLaumaBurst {
         image: BuffImage::Avatar(CharacterName::Lauma),
         genre: BuffGenre::Character,
         description: Some(crate::common::i18n::locale!(
-            zh_cn: "菈乌玛元素爆发：苍色祷歌<br>队伍中附近的角色造成绽放、超绽放、烈绽放、月绽放反应伤害时，提升造成的伤害，提升值基于菈乌玛的元素精通。<br><br>提升效果（10级）：<br>· 绽放/超绽放/烈绽放：EM × 277.76%<br>· 月绽放：EM × 222.24%<br><br>二命额外提升：<br>· 绽放/超绽放/烈绽放：额外 EM × 500%<br>· 月绽放：额外 EM × 400%，满辉月绽放伤害 +40%",
-            en: "Lauma Elemental Burst: Pale Hymn<br>When nearby party members deal Bloom, Hyperbloom, Burgeon, or Moonbloom reaction DMG, increases the DMG dealt based on Lauma's Elemental Mastery.<br><br>Bonus (Lv.10):<br>· Bloom/Hyperbloom/Burgeon: EM × 277.76%<br>· Moonbloom: EM × 222.24%<br><br>C2 Extra Bonus:<br>· Bloom/Hyperbloom/Burgeon: Extra EM × 500%<br>· Moonbloom: Extra EM × 400%, Full Radiance Moonbloom DMG +40%",
+            zh_cn: "菈乌玛元素爆发：苍色祷歌<br>队伍中附近的角色造成绽放、超绽放、烈绽放、月绽放反应伤害时，提升造成的伤害，提升值基于菈乌玛的元素精通。<br><br>提升效果（10级）：<br>· 绽放/超绽放/烈绽放：EM × 499.97%<br>· 月绽放：EM × 400.03%<br><br>二命额外提升：<br>· 绽放/超绽放/烈绽放：额外 EM × 500%<br>· 月绽放：额外 EM × 400%，满辉月绽放伤害 +40%",
+            en: "Lauma Elemental Burst: Pale Hymn<br>When nearby party members deal Bloom, Hyperbloom, Burgeon, or Moonbloom reaction DMG, increases the DMG dealt based on Lauma's Elemental Mastery.<br><br>Bonus (Lv.10):<br>· Bloom/Hyperbloom/Burgeon: EM × 499.97%<br>· Moonbloom: EM × 400.03%<br><br>C2 Extra Bonus:<br>· Bloom/Hyperbloom/Burgeon: Extra EM × 500%<br>· Moonbloom: Extra EM × 400%, Full Radiance Moonbloom DMG +40%",
         )),
         from: BuffFrom::Character(CharacterName::Lauma),
     };

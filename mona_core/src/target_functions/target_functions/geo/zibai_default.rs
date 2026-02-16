@@ -89,7 +89,7 @@ impl TargetFunction for ZibaiDefaultTargetFunction {
             enemy,
         };
 
-        let config = CharacterSkillConfig::Zibai;
+        let config = CharacterSkillConfig::Zibai { c1_rate: 0.0 };
 
         use crate::character::characters::geo::zibai::ZibaiDamageEnum;
         let d1 = Zibai::damage::<SimpleDamageBuilder>(&context, ZibaiDamageEnum::IntervalNormal1, &config, None);

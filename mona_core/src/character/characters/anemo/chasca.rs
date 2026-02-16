@@ -188,6 +188,20 @@ impl CharacterTrait for Chasca {
     };
 
     #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "element_count",
+            title: locale!(zh_cn: "符合转化元素数量", en: "Element Count"),
+            config: ItemConfigType::Int { min: 0, max: 3, default: 0 },
+        },
+        ItemConfig {
+            name: "c6_rate",
+            title: locale!(zh_cn: "C6效果比例", en: "C6 Ratio"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        }
+    ]);
+
+    #[cfg(not(target_family = "wasm"))]
     const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
         ItemConfig {
             name: "element_count",
@@ -230,8 +244,15 @@ impl CharacterTrait for Chasca {
         };
         builder.add_atk_ratio("技能倍率", ratio);
 
-        let element_count = context.attribute.get_value(AttributeName::USER1) as usize;
-        let c6_rate = context.attribute.get_value(AttributeName::USER2);
+        let (element_count_skill, c6_rate_skill) = match *config {
+            CharacterSkillConfig::Chasca { element_count, c6_rate } => (element_count, c6_rate),
+            _ => (0, 0.0)
+        };
+        let element_count_config = context.attribute.get_value(AttributeName::USER1) as usize;
+        let c6_rate_config = context.attribute.get_value(AttributeName::USER2);
+
+        let element_count = element_count_skill.max(element_count_config);
+        let c6_rate = c6_rate_skill.max(c6_rate_config);
 
         let is_e4 = s == E4Pyro || s == E4Hydro || s == E4Cryo || s == E4Electro;
         if context.character_common_data.has_talent1 && is_e4 {

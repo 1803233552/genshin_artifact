@@ -205,7 +205,13 @@ impl CharacterTrait for Zibai {
     ]);
 
     #[cfg(not(target_family = "wasm"))]
-    const CONFIG_SKILL: Option<&'static [ItemConfig]> = None;
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "c1_rate",
+            title: locale!(zh_cn: "一命：初次灵驹飞踏应用比例", en: "C1: First Kick Rate"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+    ]);
 
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: ZibaiDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
@@ -218,7 +224,14 @@ impl CharacterTrait for Zibai {
         let attribute = &context.attribute;
         let kick2_rate = attribute.get_value(AttributeName::ZibaiLunarDescentRate);
         let c2_talent2_rate = attribute.get_value(AttributeName::ZibaiC2Talent2Rate);
-        let c1_rate = attribute.get_value(AttributeName::ZibaiC1Rate);
+        let c1_rate_skill = match *config {
+            CharacterSkillConfig::Zibai { c1_rate } => Some(c1_rate),
+            _ => None,
+        };
+        let c1_rate = match c1_rate_skill {
+            Some(v) if v > 0.0 => v,
+            _ => attribute.get_value(AttributeName::ZibaiC1Rate),
+        };
         let c4_rate = attribute.get_value(AttributeName::ZibaiC4Rate);
 
         match s {
@@ -243,7 +256,7 @@ impl CharacterTrait for Zibai {
                 let ratio = ZIBAI_SKILL.interval_extra[s2];
                 let mut total_ratio = ratio;
                 // 四命：月涣华，造成额外 150% 倍率的月结晶反应伤害 (合计为 2.5 * ratio)
-                if c4_rate > 0.0 && context.character_common_data.constellation >= 4 {
+                if c4_rate > 0.0 {
                     total_ratio += ratio * 1.5 * c4_rate;
                 }
                 // 必须在 add_def_ratio 中包含总倍率，以确保 SimpleDamageBuilder 获取正确的直伤月结晶基础属性
@@ -267,12 +280,12 @@ impl CharacterTrait for Zibai {
                 }
                 
                 // 二命：月下素娥降仙强化，额外550%防御力，同样作为额外提升处理
-                if c2_talent2_rate > 0.0 && context.character_common_data.constellation >= 2 && context.character_common_data.has_talent2 {
+                if c2_talent2_rate > 0.0 && (context.character_common_data.constellation >= 2 || c2_talent2_rate > 0.0) && context.character_common_data.has_talent2 {
                     builder.add_direct_mooncrystallize_extra_def_ratio("月下素娥降仙强化", 5.5 * c2_talent2_rate);
                 }
                 
                 // 一命：初次灵驹飞踏，月结晶反应伤害提升220%
-                if c1_rate > 0.0 && context.character_common_data.constellation >= 1 {
+                if c1_rate > 0.0 {
                     // 属于直伤月结晶特有的专属增伤乘区
                     builder.add_extra_enhance_direct_mooncrystallize("一命：初次灵驹飞踏", 2.2 * c1_rate);
                 }

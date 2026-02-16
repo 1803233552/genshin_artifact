@@ -150,7 +150,7 @@ impl TargetFunction for ChascaReactionTargetFunction {
         };
 
         type S = <Chasca as CharacterTrait>::DamageEnumType;
-        let skill_config = CharacterSkillConfig::Chasca;
+        let skill_config = CharacterSkillConfig::Chasca { element_count: 0, c6_rate: 0.0 };
 
         let dmg_e3 = Chasca::damage::<SimpleDamageBuilder>(&context, S::E3, &skill_config, None);
         let dmg_e4_pyro = Chasca::damage::<SimpleDamageBuilder>(&context, S::E4Pyro, &skill_config, None);

@@ -60,7 +60,7 @@ pub enum CharacterSkillConfig {
     Emilie { enemy_burn: bool, #[serde(default)] c2_res_minus: bool, use_c6: bool },
     Kinich { hunters_exp: f64 },
     Xilonen { nightsoul: bool },
-    Chasca,
+    Chasca { element_count: usize, c6_rate: f64 },
     Mavuika { after_q: bool },
     Jahoda,
     Skirk { cunning_stacks: i32, seven_phase_mode: bool, void_rift_count: i32 },
@@ -81,7 +81,7 @@ pub enum CharacterSkillConfig {
     ManekinaGeo { e_infusion: bool },
     ManekinaHydro { e_infusion: bool },
     ManekinaPyro { e_infusion: bool },
-    Zibai,
+    Zibai { #[serde(default)] c1_rate: f64 },
     Illuga,
     NoConfig,
 }

@@ -36,7 +36,7 @@ impl TargetFunction for ChascaDefaultTargetFunction {
 
         type S = <Chasca as CharacterTrait>::DamageEnumType;
         let dmg = Chasca::damage::<SimpleDamageBuilder>(
-            &context, S::E3, &CharacterSkillConfig::Chasca, None
+            &context, S::E3, &CharacterSkillConfig::Chasca { element_count: 0, c6_rate: 0.0 }, None
         );
 
         dmg.normal.expectation

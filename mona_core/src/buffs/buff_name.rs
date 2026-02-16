@@ -185,6 +185,7 @@ pub enum BuffName {
     ResonanceGeo2,
     ResonanceHydro2,
     ResonanceDendro2,
+    ResonanceMoonOmen,
 
     // artifact
     Instructor4,

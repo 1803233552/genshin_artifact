@@ -3,6 +3,7 @@ use crate::buffs::{Buff, BuffConfig};
 use crate::buffs::buff::BuffMeta;
 use crate::buffs::buff_meta::{BuffFrom, BuffGenre, BuffImage, BuffMetaData};
 use crate::buffs::buff_name::BuffName;
+use crate::common::Element;
 use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::enemies::Enemy;
 
@@ -239,6 +240,75 @@ impl BuffMeta for BuffResonanceDendro2 {
 
         Box::new(BuffResonanceDendro2 {
             rate1, rate2
+        })
+    }
+}
+
+
+pub struct BuffResonanceMoonOmen {
+    pub element: crate::common::Element,
+    pub value: f64,
+}
+
+impl<A: Attribute> Buff<A> for BuffResonanceMoonOmen {
+    fn change_attribute(&self, attribute: &mut A) {
+        let bonus = match self.element {
+            crate::common::Element::Pyro | crate::common::Element::Electro | crate::common::Element::Cryo => self.value / 100.0 * 0.009,
+            crate::common::Element::Hydro => self.value / 1000.0 * 0.006,
+            crate::common::Element::Geo => self.value / 100.0 * 0.01,
+            crate::common::Element::Anemo | crate::common::Element::Dendro => self.value / 100.0 * 0.0225,
+            _ => 0.0,
+        };
+        let final_bonus = bonus.min(0.36);
+        attribute.set_value_by(AttributeName::EnhanceMoonReaction, "元素共鸣-月兆", final_bonus);
+    }
+}
+
+impl BuffMeta for BuffResonanceMoonOmen {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::ResonanceMoonOmen,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "元素共鸣-月兆",
+            en: "Resonance-Moon Omen",
+        ),
+        image: BuffImage::Misc("sword"),
+        genre: BuffGenre::Resonance,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "基于角色自己的元素类型，使附近所有角色造成的月曜反应伤害提升至多36%，该效果无法叠加。若角色的元素类型为：·火元素、雷元素、冰元素：每100点攻击力使上述伤害提升0.9%；·水元素：每1000点生命值上限使上述伤害提升0.6%；·岩元素：每100点防御力使上述伤害提升1%；·风元素、草元素：每100点元素精通使上述伤害提升2.25%。",
+            en: "Based on the character's own element type, increases the Moon Reaction DMG of all nearby characters by up to 36%. This effect cannot stack. If the character's element type is: ·Pyro, Electro, Cryo: Every 100 ATK increases the above DMG by 0.9%; ·Hydro: Every 1,000 Max HP increases the above DMG by 0.6%; ·Geo: Every 100 DEF increases the above DMG by 1%; ·Anemo, Dendro: Every 100 Elemental Mastery increases the above DMG by 2.25%.",
+        )),
+        from: BuffFrom::Resonance
+    };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "element",
+            title: crate::common::i18n::locale!(
+                zh_cn: "角色元素类型",
+                en: "Character Element",
+            ),
+            config: ItemConfigType::Element8 { default: crate::common::Element::Pyro },
+        },
+        ItemConfig {
+            name: "value",
+            title: crate::common::i18n::locale!(
+                zh_cn: "对应属性值",
+                en: "Stat Value",
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 60000.0, default: 0.0 }
+        }
+    ]);
+
+    fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
+        let (element, value) = match *b {
+            BuffConfig::ResonanceMoonOmen { element, value } => (element, value),
+            _ => (crate::common::Element::Pyro, 0.0)
+        };
+
+        Box::new(BuffResonanceMoonOmen {
+            element, value
         })
     }
 }

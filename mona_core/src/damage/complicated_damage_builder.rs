@@ -22,6 +22,7 @@ pub struct ComplicatedDamageBuilder {
 
     pub extra_enhance_melt: EntryType,
     pub extra_enhance_vaporize: EntryType,
+    pub extra_enhance_direct_mooncrystallize: EntryType,
     pub extra_em: EntryType,
 
     pub extra_def_minus: EntryType,
@@ -44,6 +45,8 @@ pub struct ComplicatedDamageBuilder {
     pub direct_mooncrystallize_ratio: EntryType,
     // 直伤月结晶额外提升：基于EM的百分比
     pub direct_mooncrystallize_extra_em_ratio: EntryType,
+    // 直伤月结晶额外提升：基于DEF的百分比
+    pub direct_mooncrystallize_extra_def_ratio: EntryType,
     // 草露数（默认1）
     pub grass_count: f64,
 }
@@ -146,8 +149,16 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         *self.direct_mooncrystallize_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
     }
 
+    fn add_extra_enhance_direct_mooncrystallize(&mut self, key: &str, value: f64) {
+        *self.extra_enhance_direct_mooncrystallize.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
     fn add_direct_mooncrystallize_extra_em_ratio(&mut self, key: &str, value: f64) {
         *self.direct_mooncrystallize_extra_em_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_direct_mooncrystallize_extra_def_ratio(&mut self, key: &str, value: f64) {
+        *self.direct_mooncrystallize_extra_def_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
     }
 
     fn set_grass_count(&mut self, count: f64) {
@@ -331,7 +342,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             let enhance_moon_reaction = enhance_moon_reaction_comp.sum();
 
             // moonfall_enhance 已经包含了精通加成
-            let moonfall_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonfall_enhance + enhance_moon_reaction);
+            let moonfall_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonbloom_base_enhance) * (1.0 + moonfall_enhance + enhance_moon_reaction);
 
             // 月绽放具有专属暴击率/暴击伤害，同时受益于通用月曜反应暴击
             let moonbloom_custom_crit_rate = attribute.get_value(AttributeName::CriticalMoonbloom);
@@ -560,6 +571,9 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let mooncrystallize_base_damage_bonus_comp = self.get_mooncrystallize_base_damage_composition(attribute);
                 let mooncrystallize_base_damage_bonus = mooncrystallize_base_damage_bonus_comp.sum();
 
+                let mooncrystallize_enhance_comp = self.get_enhance_direct_mooncrystallize_composition(attribute);
+                let mooncrystallize_enhance = mooncrystallize_enhance_comp.sum();
+
                 // 基础数值计算：如果有显式指定的攻击力/生命值等倍率，则优先使用
                 let atk_value = atk_comp.sum();
                 let def_value = def_comp.sum();
@@ -576,14 +590,19 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 // 额外提升：基于元素精通的百分比（如 EM × 倍率）
                 let extra_em_ratio_comp = self.get_mooncrystallize_extra_em_ratio_composition(attribute);
                 let extra_em_ratio = extra_em_ratio_comp.sum();
-                let extra_em_damage = em * extra_em_ratio;
+                let extra_em_damage = em_value * extra_em_ratio;
+
+                // 额外提升：基于防御力的百分比（如 DEF × 倍率）
+                let extra_def_ratio_comp = self.get_mooncrystallize_extra_def_ratio_composition(attribute);
+                let extra_def_ratio = extra_def_ratio_comp.sum();
+                let extra_def_damage = def_value * extra_def_ratio;
 
                 // 额外固定伤害
                 let extra_fixed_damage_comp = self.get_mooncrystallize_extra_fixed_composition(attribute);
                 let extra_fixed_damage = extra_fixed_damage_comp.sum();
 
-                // 最终直伤 = 直伤基础 + EM倍率额外伤害 + 固定额外伤害
-                let final_damage = direct_mooncrystallize_base + extra_em_damage + extra_fixed_damage;
+                // 最终直伤 = 直伤基础 + EM倍率额外伤害 + DEF倍率额外伤害 + 固定额外伤害
+                let final_damage = direct_mooncrystallize_base + extra_em_damage + extra_def_damage + extra_fixed_damage;
 
                 // 通用月曜反应暴击
                 let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
@@ -647,9 +666,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             elevate_moon_reaction_compose: elevate_moon_reaction_comp.0,
             mooncrystallize_compose: mooncrystallize_enhance_comp.0.clone(),
             mooncrystallize_base_compose: mooncrystallize_base_enhance_comp.0,
-            direct_mooncrystallize_compose: mooncrystallize_enhance_comp.0,
+            direct_mooncrystallize_compose: self.get_enhance_direct_mooncrystallize_composition(attribute).0,
             direct_mooncrystallize_ratio: self.direct_mooncrystallize_ratio.0.clone(),
             direct_mooncrystallize_extra_em_ratio: self.get_mooncrystallize_extra_em_ratio_composition(attribute).0,
+            direct_mooncrystallize_extra_def_ratio: self.get_mooncrystallize_extra_def_ratio_composition(attribute).0,
             mooncrystallize_base_damage: self.get_mooncrystallize_base_damage_composition(attribute).0,
             direct_mooncrystallize_extra_fixed: self.get_mooncrystallize_extra_fixed_composition(attribute).0,
             independent_multiplier: independent_multiplier_comp.0,
@@ -746,6 +766,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize_compose: HashMap::new(),
             direct_mooncrystallize_ratio: HashMap::new(),
             direct_mooncrystallize_extra_em_ratio: HashMap::new(),
+            direct_mooncrystallize_extra_def_ratio: HashMap::new(),
             mooncrystallize_base_damage: HashMap::new(),
             direct_mooncrystallize_extra_fixed: HashMap::new(),
             independent_multiplier: HashMap::new(),
@@ -796,8 +817,12 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let shield_strength = shield_strength_comp.sum();
 
         let base = atk * self.ratio_atk.sum() + hp * self.ratio_hp.sum() + def * self.ratio_def.sum() + em * self.ratio_em.sum() + self.extra_damage.sum();
+        let independent_multiplier_comp = self.extra_independent_multiplier.clone();
+        let independent_multiplier = 1.0 + independent_multiplier_comp.sum();
 
-        let shield_value = base * (1.0 + shield_strength);
+        let absorption_effect = if element == Element::Geo { 1.5 } else { 1.0 };
+
+        let shield_value = base * (1.0 + shield_strength) * independent_multiplier * absorption_effect;
         let damage_normal = DamageResult {
             expectation: shield_value,
             critical: 0.0,
@@ -846,9 +871,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize_compose: HashMap::new(),
             direct_mooncrystallize_ratio: HashMap::new(),
             direct_mooncrystallize_extra_em_ratio: HashMap::new(),
+            direct_mooncrystallize_extra_def_ratio: HashMap::new(),
             mooncrystallize_base_damage: HashMap::new(),
             direct_mooncrystallize_extra_fixed: HashMap::new(),
-            independent_multiplier: HashMap::new(),
+            independent_multiplier: independent_multiplier_comp.0,
 
             bonus: HashMap::new(),
             critical: HashMap::new(),
@@ -1061,6 +1087,12 @@ impl ComplicatedDamageBuilder {
         comp
     }
 
+    fn get_enhance_direct_mooncrystallize_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        let mut comp = self.get_enhance_mooncrystallize_composition(attribute);
+        comp.merge(&self.extra_enhance_direct_mooncrystallize);
+        comp
+    }
+
     fn get_enhance_mooncrystallize_base_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         attribute.get_attribute_composition(AttributeName::EnhanceMoonCrystallizeBase)
     }
@@ -1090,6 +1122,12 @@ impl ComplicatedDamageBuilder {
     fn get_mooncrystallize_extra_em_ratio_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         let mut comp = attribute.get_attribute_composition(AttributeName::ExtraDmgMoonCrystallizeRatioEM);
         comp.merge(&self.direct_mooncrystallize_extra_em_ratio);
+        comp
+    }
+
+    fn get_mooncrystallize_extra_def_ratio_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        let mut comp = attribute.get_attribute_composition(AttributeName::ExtraDmgMoonCrystallizeRatioDEF);
+        comp.merge(&self.direct_mooncrystallize_extra_def_ratio);
         comp
     }
 

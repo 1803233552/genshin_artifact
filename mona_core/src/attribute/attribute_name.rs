@@ -130,6 +130,7 @@ pub enum AttributeName {
     ElevateMoonCrystallize, // 月结晶反应擢升（独立乘区，作用于最终伤害）
     ElevateMoonReaction, // 月曜反应伤害擢升（通用）
     ExtraDmgMoonCrystallizeRatioEM, // 月结晶额外提升：基于元素精通的倍率
+    ExtraDmgMoonCrystallizeRatioDEF, // 月结晶额外提升：基于防御力的倍率
     MoonCrystallizeExtraDmg, // 月结晶基础伤害加成（乘法区之前）
     MoonCrystallizeExtraFixedDmg, // 月结晶基础伤害加成（乘法区之后）
     ExtraDmgMoonbloomRatioEM, // 月绽放额外提升：基于元素精通的倍率（如 2.2224 表示 222.24% EM）
@@ -140,6 +141,10 @@ pub enum AttributeName {
     DurinTransmutation, // 杜林精质转变状态
     DurinC1Ratio, // 杜林一命比例
     DurinC6Active, // 杜林六命是否激活
+    ZibaiLunarDescentRate, // 兹白太阴降比例
+    ZibaiC1Rate, // 兹白一命比例
+    ZibaiC2Talent2Rate, // 兹白二命强化比例
+    ZibaiC4Rate, // 兹白四命比例
     CriticalMoonbloom,      // 月绽放专属暴击率
     CriticalDamageMoonbloom, // 月绽放专属暴击伤害
     CriticalMoonReaction,   // 月曜反应通用暴击率

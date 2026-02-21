@@ -517,8 +517,8 @@
                 <el-divider></el-divider>
 
                 <div class="config-buff">
-                    <p class="common-title">BUFF</p>
-                    <div class="buff-tool" style="margin-bottom: 12px">
+                    <div class="buff-header">
+                        <p class="common-title" style="margin-bottom: 0">BUFF</p>
                         <el-button
                             :icon="IconEpPlus"
                             @click="handleClickAddBuff"
@@ -527,6 +527,49 @@
                             text
                         ></el-button>
                     </div>
+                    
+                    <!-- BUFF配置组切换 -->
+                    <div class="buff-config-tabs">
+                        <div class="config-group-list">
+                            <div 
+                                v-for="(group, index) in buffConfigGroups"
+                                :key="index"
+                                class="config-group-item"
+                                :class="{ active: activeBuffConfigGroupIndex === index }"
+                                @click="handleSwitchBuffConfigGroup(index)"
+                                @dblclick="handleStartRenameGroup(index)"
+                            >
+                                <template v-if="editingGroupIndex === index">
+                                    <el-input
+                                        v-model="editingGroupName"
+                                        size="small"
+                                        @blur="handleFinishRenameGroup"
+                                        @keyup.enter="handleFinishRenameGroup"
+                                        @keyup.escape="handleCancelRenameGroup"
+                                        ref="groupNameInputRef"
+                                        class="group-name-input"
+                                    />
+                                </template>
+                                <template v-else>
+                                    <span class="group-name">{{ group.name }}</span>
+                                    <el-icon 
+                                        v-if="buffConfigGroups.length > 1" 
+                                        class="close-icon"
+                                        @click.stop="handleRemoveBuffConfigGroup(index)"
+                                    >
+                                        <Close />
+                                    </el-icon>
+                                </template>
+                            </div>
+                            <el-button
+                                :icon="IconEpPlus"
+                                class="add-config-btn"
+                                @click="addBuffConfigGroup"
+                                title="添加配置组"
+                            />
+                        </div>
+                    </div>
+                    
                     <div class="buffs" v-if="buffs.length > 0">
                         <buff-item
                             v-for="buff in buffs"
@@ -731,6 +774,7 @@ import IconEpStarFilled from "~icons/ep/star-filled"
 import IconEpFolder from "~icons/ep/folder"
 import IconEpLock from "~icons/ep/lock"
 import IconEpUnlock from "~icons/ep/unlock"
+import {Close} from "@element-plus/icons-vue"
 import {useComputeConstraint} from "@/composables/constraint"
 import {BuffEntry, useBuff} from "@/composables/buff"
 import {type PresetEntry, usePresetStore} from "@/store/pinia/preset"
@@ -1024,16 +1068,20 @@ function getPresetItem() {
     type BuffType = Omit<BuffEntry, "id">
     let buffsToBeSaved: BuffType[] = []
     for (let buff of buffs.value) {
-        buffsToBeSaved.push({
+        const buffToSave: BuffType = {
             name: buff.name,
             config: deepCopy(buff.config),
             lock: buff.lock
-        })
+        }
+        buffsToBeSaved.push(buffToSave)
     }
 
     const item = {
         // buffs: deepCopy(config.buffs),
         buffs: buffsToBeSaved,
+        // 保存BUFF配置组
+        buffConfigGroups: deepCopy(buffConfigGroups.value),
+        activeBuffConfigGroupIndex: activeBuffConfigGroupIndex.value,
         character: deepCopy(characterInterface.value),
         weapon: deepCopy(weaponInterface.value),
         targetFunction: deepCopy(targetFunctionInterface.value),
@@ -1074,7 +1122,7 @@ function usePreset(name: string) {
 
     // use buffs
     if (item.buffs) {
-        const newBuffs: BuffItem[] = []
+        const newBuffs: BuffEntry[] = []
         for (let buff of item.buffs) {
             const newBuff: BuffEntry = {
                 id: idGenerator.generateId(),
@@ -1085,6 +1133,23 @@ function usePreset(name: string) {
             newBuffs.push(newBuff)
         }
         buffs.value = newBuffs
+    }
+
+    // 恢复BUFF配置组（如果有）
+    if (item.buffConfigGroups && item.buffConfigGroups.length > 0) {
+        buffConfigGroups.value = deepCopy(item.buffConfigGroups)
+        activeBuffConfigGroupIndex.value = item.activeBuffConfigGroupIndex ?? 0
+    } else {
+        // 旧预设没有配置组，创建默认配置组
+        buffConfigGroups.value = [{
+            name: "默认",
+            buffs: buffs.value.map(buff => ({
+                name: buff.name,
+                config: deepCopy(buff.config),
+                lock: buff.lock
+            }))
+        }]
+        activeBuffConfigGroupIndex.value = 0
     }
 
     // use character
@@ -1172,10 +1237,16 @@ function usePreset(name: string) {
 // buffs
 const {
     buffs,
+    buffConfigGroups,
+    activeBuffConfigGroupIndex,
     buffsInterface,
     addBuff,
     deleteBuff,
-    toggleBuff
+    toggleBuff,
+    addBuffConfigGroup,
+    deleteBuffConfigGroup,
+    switchBuffConfigGroup,
+    renameBuffConfigGroup,
 } = useBuff()
 
 const showSelectBuffDialog = ref(false)
@@ -1195,6 +1266,46 @@ function handleClickToggleBuff(id: number) {
 function handleSelectBuff(name: string) {
     showSelectBuffDialog.value = false
     addBuff(name)
+}
+
+// 配置组事件处理
+const editingGroupIndex = ref<number | null>(null)
+const editingGroupName = ref("")
+const groupNameInputRef = ref<HTMLInputElement | null>(null)
+
+function handleSwitchBuffConfigGroup(index: number) {
+    if (editingGroupIndex.value !== null) return  // 正在编辑时不切换
+    switchBuffConfigGroup(index)
+}
+
+function handleRemoveBuffConfigGroup(index: number) {
+    deleteBuffConfigGroup(index)
+}
+
+function handleStartRenameGroup(index: number) {
+    editingGroupIndex.value = index
+    editingGroupName.value = buffConfigGroups.value[index].name
+    nextTick(() => {
+        // 自动聚焦输入框
+        const input = document.querySelector('.group-name-input input') as HTMLInputElement
+        if (input) {
+            input.focus()
+            input.select()
+        }
+    })
+}
+
+function handleFinishRenameGroup() {
+    if (editingGroupIndex.value !== null && editingGroupName.value.trim()) {
+        renameBuffConfigGroup(editingGroupIndex.value, editingGroupName.value.trim())
+    }
+    editingGroupIndex.value = null
+    editingGroupName.value = ""
+}
+
+function handleCancelRenameGroup() {
+    editingGroupIndex.value = null
+    editingGroupName.value = ""
 }
 
 
@@ -1817,6 +1928,104 @@ watch(() => accountStore.currentAccountId.value, () => {
 
     .slider-div {
         width: 100%;
+    }
+}
+
+.config-buff {
+    .buff-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .buff-config-tabs {
+        margin-bottom: 12px;
+        
+        .config-group-list {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .config-group-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #606266;
+            background-color: #f5f7fa;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            
+            &:hover {
+                background-color: #ecf5ff;
+                border-color: #c6e2ff;
+                color: #409eff;
+            }
+            
+            &.active {
+                background-color: #409eff;
+                border-color: #409eff;
+                color: white;
+                
+                .close-icon {
+                    color: rgba(255, 255, 255, 0.8);
+                    
+                    &:hover {
+                        color: white;
+                    }
+                }
+            }
+            
+            .group-name {
+                max-width: 100px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            
+            .close-icon {
+                font-size: 12px;
+                color: #909399;
+                margin-left: 2px;
+                
+                &:hover {
+                    color: #f56c6c;
+                }
+            }
+            
+            .group-name-input {
+                width: 80px;
+                
+                :deep(.el-input__wrapper) {
+                    padding: 0 4px;
+                }
+                
+                :deep(.el-input__inner) {
+                    height: 20px;
+                    font-size: 0.85rem;
+                }
+            }
+        }
+        
+        .add-config-btn {
+            padding: 6px;
+            height: auto;
+            border: 1px dashed #dcdfe6;
+            background-color: transparent;
+            
+            &:hover {
+                border-color: #409eff;
+                color: #409eff;
+            }
+        }
     }
 }
 </style>

@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Window};
+use tauri_plugin_window_state::{AppHandleExt, Builder as WindowStateBuilder, StateFlags};
 use tokio::fs::{self, OpenOptions};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::Command;
@@ -380,6 +381,13 @@ async fn emit_final_log(app: &AppHandle, log_path: &Path) {
     }
 }
 
+#[tauri::command]
+fn save_window_state(window: Window) -> Result<(), String> {
+    window.app_handle()
+        .save_window_state(StateFlags::all())
+        .map_err(|e| e.to_string())
+}
+
 fn main() {
     #[cfg(target_os = "windows")]
     {
@@ -402,17 +410,16 @@ fn main() {
     }
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(WindowStateBuilder::default().build())
         .setup(|app| {
-            // 获取窗口并显示，此时插件已经应用了保存的状态，可以避免闪烁
-            if let Some(window) = app.get_window("main") {
-                let _ = window.show();
-            }
+            // 在无边框模式下，插件有时会在窗口显示前恢复状态
+            // 确保窗口在 setup 完成后是正常的
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             run_yas_artifact,
-            run_irminsul
+            run_irminsul,
+            save_window_state
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -451,3 +458,4 @@ async fn run_irminsul(app: AppHandle) -> Result<(), String> {
 
     Ok(())
 }
+

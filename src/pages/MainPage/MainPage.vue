@@ -1,6 +1,9 @@
 <template>
 <!--    <div class="root-div">-->
-    <aside class="nav-bar mona-scroll-hidden theme-card" v-if="geSmall">
+    <!-- Custom Title Bar for Tauri Desktop -->
+    <title-bar v-if="geSmall && tauriStore.isTauri" class="desktop-title-bar" />
+
+    <aside class="nav-bar mona-scroll-hidden theme-card" v-if="geSmall" :class="{ 'with-title-bar': tauriStore.isTauri }">
         <side-bar></side-bar>
     </aside>
 
@@ -31,7 +34,11 @@
         </div>
     </div>
 
-    <div class="main mona-scroll" :class="{ mobile: !geSmall, notMobile: geSmall }">
+    <div 
+        class="main mona-scroll mona-scroll-auto-hide" 
+        :class="{ mobile: !geSmall, notMobile: geSmall, 'with-title-bar': geSmall && tauriStore.isTauri, scrolling: isScrolling }"
+        @scroll="handleScroll"
+    >
         <div class="main-view">
             <router-view v-slot="{ Component }">
                 <template v-if="Component">
@@ -71,14 +78,27 @@
 <script setup lang="ts">
 import SideBar from "./SideBar.vue"
 import { default as MonaFooter } from "./Footer.vue"
+import TitleBar from "@/components/misc/TitleBar.vue"
 import IconEpMenu from "~icons/ep/menu"
 import {useRouter} from "vue-router"
 import {useI18n} from "@/i18n/i18n"
 import {useScreen} from "@/composables/screen"
+import {useTauriStore} from "@/store/pinia/tauri"
 
 const { geSmall } = useScreen()
+const tauriStore = useTauriStore()
 
 const drawerVisible = ref(false)
+const isScrolling = ref(false)
+let scrollTimer: number | null = null
+
+function handleScroll() {
+    isScrolling.value = true
+    if (scrollTimer) clearTimeout(scrollTimer)
+    scrollTimer = window.setTimeout(() => {
+        isScrolling.value = false
+    }, 1500)
+}
 
 const router = useRouter()
 
@@ -94,6 +114,15 @@ const { t } = useI18n()
 $contentPadding: 24px;
 $side-bar-width: 15%;
 $header-height: 48px;
+$title-bar-height: 32px;
+
+.desktop-title-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10001;
+}
 
 .nav-bar {
     width: $side-bar-width;
@@ -102,6 +131,11 @@ $header-height: 48px;
     top: 0;
     bottom: 0;
     left: 0;
+
+    &.with-title-bar {
+        top: $title-bar-height;
+        height: calc(100vh - #{$title-bar-height});
+    }
 }
 
 .header {
@@ -125,6 +159,7 @@ $header-height: 48px;
     color: var(--theme-text-color, #606266) !important;
     min-height: 100vh;
     transition: background-color 0.3s ease, color 0.3s ease;
+    box-sizing: border-box;
 
     &.mobile {
         margin-top: 48px;
@@ -133,11 +168,35 @@ $header-height: 48px;
     &.notMobile {
         margin-left: $side-bar-width;
 
+        &.with-title-bar {
+            margin-top: $title-bar-height;
+            height: calc(100vh - #{$title-bar-height});
+            min-height: calc(100vh - #{$title-bar-height});
+            overflow: auto;
+            position: relative;
+        }
+
         .main-view {
-            min-height: calc(100vh - 2 * #{$contentPadding});
             background-color: transparent !important;
             color: var(--theme-text-color, #606266) !important;
         }
+    }
+}
+
+.nav-bar {
+    width: $side-bar-width;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-right: 1px solid var(--theme-border-color, #EBEEF5);
+    background-color: var(--theme-card-background, #fff);
+    z-index: 101;
+
+    &.with-title-bar {
+        top: $title-bar-height;
+        height: calc(100vh - #{$title-bar-height});
     }
 }
 

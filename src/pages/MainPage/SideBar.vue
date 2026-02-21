@@ -91,21 +91,24 @@
                 <template #title>
                     {{ t("nav.about") }}
                 </template>
-                <el-sub-menu index="help">
-                    <template #title>
-                        <el-icon><i-ep-question-filled /></el-icon>
-                        <i class="el-icon-question"></i>
-                        {{ t("nav.help") }}
-                    </template>
-                    <el-menu-item index="/help/export-tools">
-                        <el-icon><i-ep-aim /></el-icon>
-                        {{ t("nav.exportTool") }}
-                    </el-menu-item>
-                </el-sub-menu>
+                <el-menu-item index="/help">
+                    <el-icon><i-ep-question-filled /></el-icon>
+                    {{ t("nav.help") }}
+                </el-menu-item>
 
                 <el-menu-item index="/tomodachi">
                     <el-icon><i-ep-link /></el-icon>
                     {{ t("nav.link") }}
+                </el-menu-item>
+
+                <el-menu-item index="/help/character-sponsor">
+                    <el-icon><i-ep-medal /></el-icon>
+                    {{ t("helpPage.characterSponsorTitle") }}
+                </el-menu-item>
+
+                <el-menu-item index="/help/about">
+                    <el-icon><i-ep-info-filled /></el-icon>
+                    {{ t("helpPage.aboutTitle") }}
                 </el-menu-item>
             </el-menu-item-group>
         </el-menu>
@@ -113,9 +116,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue"
+import { defineComponent, computed, onMounted } from "vue"
 import {useI18n} from "@/i18n/i18n"
 import { useAccountStore } from "@/store/pinia/account"
+import { useTauriStore } from "@/store/pinia/tauri"
 
 export default defineComponent({
     name: "SideBar",
@@ -150,11 +154,15 @@ export default defineComponent({
     setup() {
         const { t } = useI18n()
         const accountStore = useAccountStore()
+        const tauriStore = useTauriStore()
 
         return {
             t,
             syncStatus: accountStore.syncStatus,
             currentAccountName: accountStore.currentAccountName,
+            isTauri: tauriStore.isTauri,
+            alwaysOnTop: computed(() => tauriStore.alwaysOnTop),
+            toggleAlwaysOnTop: tauriStore.toggleAlwaysOnTop,
         }
     }
 })

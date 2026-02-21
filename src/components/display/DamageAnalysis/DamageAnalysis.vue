@@ -17,7 +17,17 @@
             <el-radio-button v-if="showDirectMoonCrystallizeOption" label="direct_mooncrystallize">直伤月结晶</el-radio-button>
         </el-radio-group>
 
-        <span class="damage-display" v-if="damageType === 'normal'">{{ Math.round(damageNormal) }}</span>
+        <span class="damage-display" v-if="damageType === 'normal'">
+            <template v-if="isShield">
+                <span style="font-size: 14px; color: #606266; margin-right: 8px">吸收量(同元素 / 其他):</span>
+                <span title="对同元素/物理吸收">{{ Math.round(damageShieldMatch) }}</span>
+                <span style="font-size: 14px; margin: 0 4px; color: #909399">/</span>
+                <span title="对其他元素/物理吸收" style="color: #909399; font-size: 18px">{{ Math.round(damageShieldOther) }}</span>
+            </template>
+            <template v-else>
+                {{ Math.round(damageNormal) }}
+            </template>
+        </span>
         <span class="damage-display" v-if="damageType === 'melt'">{{ Math.round(damageMelt) }}</span>
         <span class="damage-display" v-if="damageType === 'vaporize'">{{ Math.round(damageVaporize) }}</span>
         <span class="damage-display" v-if="damageType === 'spread'">{{ Math.round(damageSpread) }}</span>
@@ -183,27 +193,17 @@
                     title="月感电伤害提升"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'moonelectro'"
-                    :arr="enhanceMoonReactionState"
-                    title="月曜反应增伤"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'moonelectro'"
-                    :arr="moonElectroBaseState"
-                    title="月感电基础伤害提升"
-                ></damage-analysis-util>
-                <damage-analysis-util
                     v-if="damageType === 'direct_moonelectro'"
                     :arr="directMoonElectroState"
                     title="直伤月感电增伤"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_moonelectro'"
+                    v-if="damageType === 'moonelectro' || damageType === 'direct_moonelectro'"
                     :arr="enhanceMoonReactionState"
                     title="月曜反应增伤"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_moonelectro'"
+                    v-if="damageType === 'moonelectro' || damageType === 'direct_moonelectro'"
                     :arr="moonElectroBaseState"
                     title="月感电基础伤害提升"
                 ></damage-analysis-util>
@@ -222,16 +222,6 @@
                     v-if="damageType === 'moonbloom'"
                     :arr="moonbloomState"
                     title="月绽放伤害提升"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'moonbloom'"
-                    :arr="enhanceMoonReactionState"
-                    title="月曜反应增伤"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'moonbloom'"
-                    :arr="moonbloomBaseState"
-                    title="月绽放基础伤害提升"
                 ></damage-analysis-util> -->
                 <damage-analysis-util
                     v-if="damageType === 'direct_moonbloom'"
@@ -239,12 +229,12 @@
                     title="直伤月绽放增伤"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_moonbloom'"
+                    v-if="damageType === 'moonbloom' || damageType === 'direct_moonbloom'"
                     :arr="enhanceMoonReactionState"
                     title="月曜反应增伤"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_moonbloom'"
+                    v-if="damageType === 'moonbloom' || damageType === 'direct_moonbloom'"
                     :arr="moonbloomBaseState"
                     title="月绽放基础伤害提升%"
                 ></damage-analysis-util>
@@ -274,22 +264,17 @@
                     title="月结晶伤害提升"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'mooncrystallize'"
-                    :arr="enhanceMoonReactionState"
-                    title="月曜反应增伤"
-                ></damage-analysis-util>
-                <damage-analysis-util
                     v-if="damageType === 'direct_mooncrystallize'"
                     :arr="directMoonCrystallizeState"
                     title="直伤月结晶增伤"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_mooncrystallize'"
+                    v-if="damageType === 'mooncrystallize' || damageType === 'direct_mooncrystallize'"
                     :arr="enhanceMoonReactionState"
                     title="月曜反应增伤"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_mooncrystallize'"
+                    v-if="damageType === 'mooncrystallize' || damageType === 'direct_mooncrystallize'"
                     :arr="mooncrystallizeBaseState"
                     title="月结晶基础提升%"
                 ></damage-analysis-util>
@@ -297,6 +282,11 @@
                     v-if="damageType === 'direct_mooncrystallize'"
                     :arr="directMoonCrystallizeExtraEmRatioState"
                     title="月结晶额外提升倍率"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="damageType === 'direct_mooncrystallize'"
+                    :arr="directMoonCrystallizeExtraDefRatioState"
+                    title="月结晶额外提升倍率(DEF)"
                 ></damage-analysis-util>
                 <damage-analysis-util
                     v-if="damageType === 'direct_mooncrystallize'"
@@ -378,6 +368,21 @@
         </div>
     </div>
 
+    <div v-if="isShield || (isDamage && independentMultiplierState.length > 0)" class="header-row" style="overflow: auto; margin-bottom: 16px;">
+        <damage-analysis-util v-if="isShield" :arr="absorptionMatchState" title="同元素吸收倍率" />
+        <damage-analysis-util v-if="isShield" :arr="absorptionOtherState" title="其他元素/物理倍率" />
+
+        <div v-if="independentMultiplierState.length > 0">
+            <div class="big-title independent-multiplier">独立乘区</div>
+            <div class="header-row">
+                <damage-analysis-util
+                    :arr="independentMultiplierState"
+                    title="独立增伤"
+                ></damage-analysis-util>
+            </div>
+        </div>
+    </div>
+
     <div v-if="isDamage" class="header-row" style="overflow: auto">
         <div>
             <div class="big-title def-minus">防御乘区</div>
@@ -399,16 +404,6 @@
                 <damage-analysis-util
                     :arr="resMinusState"
                     title="减抗"
-                ></damage-analysis-util>
-            </div>
-        </div>
-
-        <div v-if="independentMultiplierState.length > 0">
-            <div class="big-title independent-multiplier">独立乘区</div>
-            <div class="header-row">
-                <damage-analysis-util
-                    :arr="independentMultiplierState"
-                    title="独立增伤"
                 ></damage-analysis-util>
             </div>
         </div>
@@ -525,6 +520,7 @@ export default {
             directMoonCrystallizeState: [], // 直伤月结晶增伤状态
             directMoonCrystallizeRatioState: [], // 直伤月结晶倍率状态
             directMoonCrystallizeExtraEmRatioState: [], // 直伤月结晶额外提升倍率状态
+            directMoonCrystallizeExtraDefRatioState: [], // 直伤月结晶额外提升倍率状态(DEF)
             moonCrystallizeBaseDamageState: [], // 月结晶基础伤害加成状态
             directMoonCrystallizeExtraFixedState: [], // 直伤月结晶固定伤害加成状态
             elevateMoonCrystallizeState: [], // 月结晶擢升状态（独立乘区）
@@ -536,7 +532,10 @@ export default {
             defPenetrationState: [],
             resMinusState: [],
             bonusState: [],
-            healingBonusState: []
+            healingBonusState: [],
+            shieldStrengthState: [],
+            absorptionMatchState: [],
+            absorptionOtherState: []
         }
     },
     methods: {
@@ -561,6 +560,7 @@ export default {
                 "defPenetrationState": "def_penetration",
                 "resMinusState": "res_minus",
                 "healingBonusState": "healing_bonus",
+                "shieldStrengthState": "shield_strength",
                 "aggravateState": "aggravate_compose",
                 "spreadState": "spread_compose",
                 "moonfallState": "moonfall_compose",
@@ -591,6 +591,7 @@ export default {
                 "directMoonCrystallizeState": "direct_mooncrystallize_compose", // 直伤月结晶增伤映射
                 "directMoonCrystallizeRatioState": "direct_mooncrystallize_ratio", // 直伤月结晶倍率映射
                 "directMoonCrystallizeExtraEmRatioState": "direct_mooncrystallize_extra_em_ratio", // 直伤月结晶额外提升倍率映射
+                "directMoonCrystallizeExtraDefRatioState": "direct_mooncrystallize_extra_def_ratio", // 直伤月结晶额外提升倍率(DEF)映射
                 "moonCrystallizeBaseDamageState": "mooncrystallize_base_damage", // 月结晶基础伤害加成映射
                 "directMoonCrystallizeExtraFixedState": "direct_mooncrystallize_extra_fixed", // 直伤月结晶额外固定伤害映射
                 "elevateMoonCrystallizeState": "elevate_mooncrystallize_compose", // 月结晶擢升映射（独立乘区）
@@ -613,6 +614,15 @@ export default {
                     })
                 }
                 this[key] = temp
+            }
+
+            if (this.isShield) {
+                this.absorptionMatchState = [
+                    { name: "技能匹配倍率", value: analysis.element === "Geo" ? 1.5 : 2.5, checked: true }
+                ]
+                this.absorptionOtherState = [
+                    { name: "基础吸收倍率", value: analysis.element === "Geo" ? 1.5 : 1.0, checked: true }
+                ]
             }
         }
     },
@@ -686,6 +696,8 @@ export default {
         baseRegionName() {
             if (this.isHeal) {
                 return "基础治疗"
+            } else if (this.isShield) {
+                return "基础护盾"
             } else {
                 return "基础伤害"
             }
@@ -694,6 +706,8 @@ export default {
         bonusRegionState() {
             if (this.isHeal) {
                 return this.healingBonusState
+            } else if (this.isShield) {
+                return this.shieldStrengthState
             } else {
                 return this.bonusState
             }
@@ -702,6 +716,8 @@ export default {
         bonusRegionName() {
             if (this.isHeal) {
                 return "治疗加成"
+            } else if (this.isShield) {
+                return "护盾强效"
             } else {
                 return "伤害加成"
             }
@@ -760,6 +776,10 @@ export default {
 
         healingBonus() {
             return sum(this.healingBonusState)
+        },
+
+        shieldStrength() {
+            return sum(this.shieldStrengthState)
         },
 
         critical() {
@@ -830,6 +850,20 @@ export default {
             return this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio + this.extraDamage;
         },
 
+        absorptionMatch() {
+            if (this.isShield) {
+                return this.element === "Geo" ? 1.5 : 2.5
+            }
+            return 1.0
+        },
+
+        absorptionOther() {
+            if (this.isShield) {
+                return this.element === "Geo" ? 1.5 : 1.0
+            }
+            return 1.0
+        },
+
         spreadEnhance() {
             return sum(this.spreadState)
         },
@@ -897,7 +931,9 @@ export default {
             const enhancedRatio = totalRatio * (1.0 + this.moonElectroBaseEnhance)
 
             // 基础数值：优先使用显式指定的倍率（如生命值缩放），否则退回到默认的攻击力缩放
-            const statBase = this.baseDamage > 0 ? this.baseDamage : this.atk * totalRatio;
+            // 注意：月曜反应不应包含extraDamage（如ExtraDmgElectro等元素伤害加成）
+            const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
+            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio;
             const baseDamage = multiplier3x * statBase * (1.0 + directMoonElectroEnhance + this.enhanceMoonReaction)
             
             return baseDamage * (1.0 + this.moonElectroBaseEnhance) + extraFixedDamage
@@ -929,16 +965,19 @@ export default {
             const totalReactionEnhance = directMoonCrystallizeEnhance + this.enhanceMoonReaction
             
             // 基础数值：优先使用显式倍率（适配生命值缩放角色），否则fallback到攻击力缩放
-            const statBase = this.baseDamage > 0 ? this.baseDamage : this.atk * totalRatio;
+            // 注意：月曜反应不应包含extraDamage（如ExtraDmgGeo等元素伤害加成）
+            const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
+            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio;
 
             // 直伤基础
             const directMoonCrystallizeBase = (1.6 * statBase + mooncrystallizeBaseDamageBonus) * 
                 (1.0 + mooncrystallizeBaseEnhance) * (1.0 + totalReactionEnhance)
             
-            // 额外提升 = EM * 额外倍率 + 固定额外
+            // 额外提升 = EM * 额外倍率 + DEF * 额外倍率 + 固定额外
             const extraEmRatio = sum(this.directMoonCrystallizeExtraEmRatioState)
+            const extraDefRatio = sum(this.directMoonCrystallizeExtraDefRatioState)
             const extraFixedDamage = sum(this.directMoonCrystallizeExtraFixedState)
-            const extraDamage = this.em * extraEmRatio + extraFixedDamage
+            const extraDamage = this.em * extraEmRatio + this.def * extraDefRatio + extraFixedDamage
             
             return directMoonCrystallizeBase + extraDamage
         },
@@ -1069,7 +1108,9 @@ export default {
             const multiplier3x = 3.0
             
             // 基础数值：优先使用显式指定的倍率（如生命值缩放），否则退回到默认的攻击力缩放
-            const statBase = this.baseDamage > 0 ? this.baseDamage : this.atk * totalRatio;
+            // 注意：月曜反应不应包含extraDamage（如ExtraDmgElectro等元素伤害加成）
+            const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
+            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio;
             const directMoonelectroBaseDamage = multiplier3x * statBase * (1.0 + this.moonElectroBaseEnhance) * (1.0 + directMoonElectroEnhance + this.enhanceMoonReaction)
             
             const finalBaseDamage = directMoonelectroBaseDamage + extraFixedDamage
@@ -1123,7 +1164,9 @@ export default {
             const totalReactionEnhance = directMoonbloomEnhance + this.enhanceMoonReaction
             
             // 基础数值：优先使用显式倍率（适配生命值缩放角色），否则fallback到精通缩放
-            const statBase = this.baseDamage > 0 ? this.baseDamage : this.em * totalRatio;
+            // 注意：月曜反应不应包含extraDamage（如ExtraDmgDendro等元素伤害加成）
+            const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
+            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.em * totalRatio;
 
             // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%)
             const directMoonbloomBase = (statBase + baseDamageBonus) * 
@@ -1173,7 +1216,9 @@ export default {
             const totalReactionEnhance = directMoonbloomEnhance + this.enhanceMoonReaction
             
             // 基础数值：优先使用显式倍率（适配生命值缩放角色），否则fallback到精通缩放
-            const statBase = this.baseDamage > 0 ? this.baseDamage : this.em * totalRatio;
+            // 注意：月曜反应不应包含extraDamage（如ExtraDmgDendro等元素伤害加成）
+            const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
+            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.em * totalRatio;
 
             // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%)
             const directMoonbloomBase = (statBase + baseDamageBonus) * 
@@ -1241,10 +1286,21 @@ export default {
             let d
             if (this.isHeal) {
                 d = this.baseDamage * (1 + this.healingBonus)
+            } else if (this.isShield) {
+                // 默认显示吸收量较大的那个（通常是同元素匹配时）
+                d = this.damageShieldMatch
             } else {
                 d = this.baseDamage * (1 + this.critical * this.criticalDamage) * (1 + this.bonus) * this.resRatio * this.defMultiplier * this.independentMultiplier
             }
             return d
+        },
+
+        damageShieldMatch() {
+            return this.baseDamage * (1 + this.shieldStrength) * this.absorptionMatch * this.independentMultiplier
+        },
+
+        damageShieldOther() {
+            return this.baseDamage * (1 + this.shieldStrength) * this.absorptionOther * this.independentMultiplier
         },
 
         damageMelt() {

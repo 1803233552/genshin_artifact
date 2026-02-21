@@ -136,5 +136,15 @@ const description = computed(() => {
             color: #606266;
         }
     }
+
+    .config-groups {
+        padding: 8px 12px;
+        border-bottom: 1px dashed #E4E7ED;
+
+        .config-groups-header {
+            display: flex;
+            align-items: center;
+        }
+    }
 }
 </style>

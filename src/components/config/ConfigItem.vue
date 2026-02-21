@@ -39,16 +39,20 @@
         </template>
         <template v-if="type === 'floatPercentageInput'">
             <el-input
-                :modelValue="modelValue"
-                @update:modelValue="handleInputValue"
+                :modelValue="displayValue"
+                @input="handleRawInput"
+                @blur="handleInputBlur"
+                @keyup.enter="handleInputBlur"
             >
                 <template slot="append">%</template>
             </el-input>
         </template>
         <template v-if="type === 'floatInput'">
             <el-input
-                :modelValue="modelValue"
-                @update:modelValue="handleInputValue"
+                :modelValue="displayValue"
+                @input="handleRawInput"
+                @blur="handleInputBlur"
+                @keyup.enter="handleInputBlur"
             >
             </el-input>
         </template>
@@ -107,7 +111,56 @@ export default {
         title: {},
     },
     emits: ["update:modelValue"],
+    data() {
+        return {
+            // 用于输入框显示的临时值，允许中间状态如 "-" 或 "."
+            tempInputValue: null,
+            isEditing: false,
+        }
+    },
+    computed: {
+        // 显示值：编辑时显示临时值，否则显示实际值
+        displayValue() {
+            if (this.isEditing && this.tempInputValue !== null) {
+                return this.tempInputValue
+            }
+            return this.modelValue
+        }
+    },
+    watch: {
+        modelValue() {
+            // 当外部值变化时，如果不在编辑状态，重置临时值
+            if (!this.isEditing) {
+                this.tempInputValue = null
+            }
+        }
+    },
     methods: {
+        // 处理原始输入，允许中间状态
+        handleRawInput(value) {
+            this.isEditing = true
+            this.tempInputValue = value
+        },
+
+        // 失去焦点时解析并提交值
+        handleInputBlur() {
+            this.isEditing = false
+            if (this.tempInputValue !== null) {
+                let v = 0
+                const value = this.tempInputValue
+                if (value === "" || value === "-" || value === ".") {
+                    v = 0
+                } else {
+                    v = parseFloat(value)
+                    if (isNaN(v)) {
+                        v = 0
+                    }
+                }
+                this.tempInputValue = null
+                this.handleChangeValue(v)
+            }
+        },
+
         handleInputValue(value) {
             let v = 0
             if (value === "") {

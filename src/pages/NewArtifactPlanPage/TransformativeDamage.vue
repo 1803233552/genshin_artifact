@@ -65,17 +65,8 @@ export default defineComponent({
             if (this.data.moonelectro !== undefined) {
                 results.push({ value: this.data.moonelectro, key: "moonelectro" })
             }
-            if (this.data.direct_moonelectro !== undefined) {
-                results.push({ value: this.data.direct_moonelectro, key: "direct_moonelectro" })
-            }
-            if (this.data.direct_moonbloom !== undefined) {
-                results.push({ value: this.data.direct_moonbloom, key: "direct_moonbloom" })
-            }
             if (this.data.mooncrystallize !== undefined) {
                 results.push({ value: this.data.mooncrystallize, key: "mooncrystallize" })
-            }
-            if (this.data.direct_mooncrystallize !== undefined) {
-                results.push({ value: this.data.direct_mooncrystallize, key: "direct_mooncrystallize" })
             }
             
             return results

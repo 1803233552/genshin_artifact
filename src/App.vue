@@ -5,17 +5,17 @@
 <script setup lang="ts">
 import MainPage from "@page/MainPage"
 import { useThemeStore } from '@/store/pinia/theme'
+import { useTauriStore } from '@/store/pinia/tauri'
 import { onMounted } from 'vue'
 import { ElMessageBox, ElLoading, ElMessage } from 'element-plus'
 
 // 初始化主题系统
 const themeStore = useThemeStore()
+const tauriStore = useTauriStore()
 
 // 检查更新逻辑 (仅限桌面端)
 async function checkAppUpdate() {
-    // 兼容多种环境判断方式
-    const isTauri = (window as any).__TAURI_IPC__ || (window as any).__TAURI_METADATA__;
-    if (!isTauri) return
+    if (!tauriStore.isTauri) return
 
     try {
         const { checkUpdate, installUpdate } = await import('@tauri-apps/api/updater')
@@ -83,6 +83,11 @@ async function checkAppUpdate() {
 onMounted(() => {
     // 应用当前主题
     themeStore.applyTheme()
+
+    // 窗口置顶
+    if (tauriStore.isTauri && tauriStore.alwaysOnTop) {
+        tauriStore.setAlwaysOnTop(true)
+    }
 
     // 检查更新
     checkAppUpdate()

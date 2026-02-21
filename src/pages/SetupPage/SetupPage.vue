@@ -40,6 +40,15 @@
             <el-form-item v-if="isTauri">
                 <template #label>
                     <div class="setup-item-label">
+                        {{ t("setupPage.alwaysOnTop") }}
+                    </div>
+                </template>
+                <el-switch :model-value="alwaysOnTop" @update:model-value="handleSetAlwaysOnTop" />
+            </el-form-item>
+
+            <el-form-item v-if="isTauri">
+                <template #label>
+                    <div class="setup-item-label">
                         {{ t("setupPage.version") }}
                     </div>
                 </template>
@@ -67,16 +76,23 @@
 import localforage from "localforage"
 import {useI18n} from "@/i18n/i18n"
 import IconEpDelete from "~icons/ep/delete"
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onMounted, computed } from 'vue'
 import { ElLoading, ElMessage, ElMessageBox } from 'element-plus'
 import EnemyConfig from "@/pages/NewArtifactPlanPage/EnemyConfig.vue"
 import { useEnemy } from "@/composables/enemy"
+import { useTauriStore } from '@/store/pinia/tauri'
 
 const { t, setLocale, locale } = useI18n()
 
 const { loadDefaults, saveDefaults, getFactoryDefaults } = useEnemy()
+const tauriStore = useTauriStore()
 
-const isTauri = (window as any).__TAURI_IPC__ || (window as any).__TAURI_METADATA__
+const isTauri = tauriStore.isTauri
+const alwaysOnTop = computed(() => tauriStore.alwaysOnTop)
+
+async function handleSetAlwaysOnTop(val: any) {
+    await tauriStore.setAlwaysOnTop(val)
+}
 
 const version = process.env.MONA_VERSION
 

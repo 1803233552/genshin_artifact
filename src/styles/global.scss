@@ -583,26 +583,73 @@ body {
 
 .mona-scroll {
     overflow: auto;
+    
+    // 默认不显示滚动条（由全局 * 规则处理），仅作为 overflow: auto 的标识
+    // 如果需要显示，请附加 .mona-scroll-auto-hide 类
+    
+    // 对于支持 scrollbar-gutter 的浏览器
+    scrollbar-gutter: stable;
+}
+
+// --- 全局滚动条隐藏策略 ---
+// 默认隐藏所有原生滚动条 (针对 Webkit/Blink 引擎)
+* {
     &::-webkit-scrollbar {
-        width: 4px;
-    }
-
-    &::-webkit-scrollbar-track {
-        background: rgb(247, 247, 247);
-        border-radius: 2px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: #d4d4d4;
+        width: 0 !important;
+        height: 0 !important;
+        background: transparent !important;
     }
 }
 
+// 针对 Firefox 全局隐藏
+* {
+    scrollbar-width: none !important;
+}
+
+// 仅在明确标记为 .mona-scroll-auto-hide 的区域开启并优化滑动条
+.mona-scroll-auto-hide {
+    &::-webkit-scrollbar {
+        width: 6px !important;
+        height: 6px !important;
+        display: block !important; // 覆盖全局隐藏
+    }
+    
+    &::-webkit-scrollbar-track {
+        background: transparent !important;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+        background-color: transparent !important; // 平时不可见
+        border-radius: 3px !important;
+        transition: background-color 0.4s ease !important;
+    }
+    
+    &:hover::-webkit-scrollbar-thumb,
+    &.scrolling::-webkit-scrollbar-thumb {
+        // 滑动或悬停时显示柔和的颜色
+        background-color: rgba(144, 147, 153, 0.4) !important;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(144, 147, 153, 0.6) !important;
+    }
+
+    // 针对 Firefox (Firefox 暂时无法做到 鼠标悬停变色)
+    scrollbar-width: thin !important;
+    scrollbar-color: transparent transparent !important;
+
+    &:hover, &.scrolling {
+        scrollbar-color: rgba(144, 147, 153, 0.4) transparent !important;
+    }
+}
+// --- 策略结束 ---
+
 .mona-scroll-hidden {
     overflow: auto;
-
+    scrollbar-width: none; // Firefox
     &::-webkit-scrollbar {
-        width: 0;
-        background: transparent;
+        width: 0 !important;
+        height: 0 !important;
     }
 }
 

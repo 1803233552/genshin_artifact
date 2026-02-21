@@ -3,10 +3,21 @@ import {type ITargetFunction} from "@/types/targetFunction"
 import {type IWeapon} from "@/types/weapon"
 import type {ArtifactStatName} from "@/types/artifact"
 
+export interface IBuffConfigGroup {
+    name: string,
+    config: any,
+}
+
 export interface IBuff {
     name: string,
     config: any,
     lock: boolean,
+}
+
+// 全局BUFF配置组快照
+export interface IBuffConfigGroupSnapshot {
+    name: string,
+    buffs: IBuff[],
 }
 
 export type IBuffWithID = IBuff & { id: number }
@@ -25,7 +36,10 @@ export interface IPreset {
     character: ICharacter,
     weapon: IWeapon,
     targetFunction: ITargetFunction,
-    buffs?: IBuff[]
+    buffs?: IBuff[],
+    // BUFF配置组（可选，向后兼容）
+    buffConfigGroups?: IBuffConfigGroupSnapshot[],
+    activeBuffConfigGroupIndex?: number,
 }
 
 export type ArtifactEffectMode = "custom" | "auto"

@@ -27,6 +27,7 @@ pub use lauma::{BuffLaumaTalent1, BuffLaumaTalent2, BuffLaumaSkillResMinus, Buff
 pub use nefer::BuffNeferTalent1;
 pub use flins::{BuffFlinsTalent1, BuffFlinsC6};
 pub use lisa::BuffLisaTalent2;
+pub use mavuika::BuffMavuikaTalent2;
 pub use mona::{BuffMonaC1, BuffMonaQ};
 pub use ningguang::BuffNingguangTalent2;
 pub use raiden_shogun::{BuffRaidenShogunC4, BuffRaidenShogunE};
@@ -92,6 +93,7 @@ pub mod lauma;
 pub mod nefer;
 pub mod flins;
 pub mod lisa;
+pub mod mavuika;
 pub mod mona;
 pub mod ningguang;
 pub mod raiden_shogun;

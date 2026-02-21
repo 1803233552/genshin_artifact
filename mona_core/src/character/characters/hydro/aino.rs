@@ -97,7 +97,7 @@ impl<A: Attribute> ChangeAttribute<A> for AinoEffect {
         attribute.set_value_by(AttributeName::BonusElementalBurst, "结构化功率提升", q_bonus);
 
         // C6：天才之为构造之责任
-        // 施放Q后15秒内，感电、绽放、月感电、月绽放伤害+15%
+        // 施放Q后15秒内，感电、绽放、月感电、月绽放、月结晶伤害+15%
         // 月兆·满辉：上述反应额外+20%（总计+35%）
         if self.c6_enable {
             let bonus = if self.full_moon { 0.35 } else { 0.15 };
@@ -105,6 +105,7 @@ impl<A: Attribute> ChangeAttribute<A> for AinoEffect {
             attribute.set_value_by(AttributeName::EnhanceBloom, "C6「天才之为构造之责任」", bonus);
             attribute.set_value_by(AttributeName::EnhanceMoonelectro, "C6「天才之为构造之责任」", bonus);
             attribute.set_value_by(AttributeName::EnhanceMoonbloom, "C6「天才之为构造之责任」", bonus);
+            attribute.set_value_by(AttributeName::EnhanceMoonCrystallize, "C6「天才之为构造之责任」", bonus);
         }
     }
 }

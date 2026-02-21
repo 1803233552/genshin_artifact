@@ -17,6 +17,7 @@ pub mod base_dmg;
 pub mod enhance_moon_reaction;
 pub mod elevate_moonelectro;
 pub mod elevate_moonbloom;
+pub mod elevate_mooncrystallize;
 pub mod critical_moon_reaction;
 pub mod critical_damage_moon_reaction;
 
@@ -39,5 +40,6 @@ pub use base_dmg::BuffBaseDmg;
 pub use enhance_moon_reaction::BuffEnhanceMoonReaction;
 pub use elevate_moonelectro::BuffElevateMoonelectro;
 pub use elevate_moonbloom::BuffElevateMoonbloom;
+pub use elevate_mooncrystallize::BuffElevateMoonCrystallize;
 pub use critical_moon_reaction::BuffCriticalMoonReaction;
 pub use critical_damage_moon_reaction::BuffCriticalDamageMoonReaction;

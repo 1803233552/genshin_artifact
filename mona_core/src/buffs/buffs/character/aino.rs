@@ -50,6 +50,7 @@ impl<A: Attribute> Buff<A> for BuffAinoC6 {
         attribute.set_value_by(AttributeName::EnhanceBloom, "C6「天才之为构造之责任」", bonus);
         attribute.set_value_by(AttributeName::EnhanceMoonelectro, "C6「天才之为构造之责任」", bonus);
         attribute.set_value_by(AttributeName::EnhanceMoonbloom, "C6「天才之为构造之责任」", bonus);
+        attribute.set_value_by(AttributeName::EnhanceMoonCrystallize, "C6「天才之为构造之责任」", bonus);
     }
 }
 
@@ -64,8 +65,8 @@ impl BuffMeta for BuffAinoC6 {
         image: BuffImage::Avatar(crate::character::CharacterName::Aino),
         genre: BuffGenre::Character,
         description: Some(locale!(
-            zh_cn: "施放元素爆发后的15秒内，附近的当前场上角色触发的感电、绽放、月感电、月绽放造成的伤害提升15%。\n月兆·满辉：上述反应造成的伤害额外提升20%。",
-            en: "For 15s after using Elemental Burst, Electro-Charged, Bloom, Moonelectro, and Moonbloom reactions triggered by nearby active party members deal 15% more DMG.\nMoonsign: Full Radiance: The aforementioned reactions deal 20% more DMG."
+            zh_cn: "施放元素爆发精密水冷仪后的15秒内，附近的当前场上角色触发的感电、绽放、月感电、月绽放、月结晶造成的伤害提升15%。\n月兆·满辉：上述反应造成的伤害额外提升20%。",
+            en: "For 15s after using Elemental Burst Precision Hydronic Cooler, Electro-Charged, Bloom, Moonelectro, Moonbloom, and Moon Crystallize reactions triggered by nearby active party members deal 15% more DMG.\nMoonsign: Full Radiance: The aforementioned reactions deal 20% more DMG."
         )),
         from: BuffFrom::Character(crate::character::CharacterName::Aino),
     };

@@ -21,7 +21,10 @@ import {useArtifactStore} from "@/store/pinia/artifact"
 
 const IntroPage = () => import(/* webpackChunkName: "intro-page" */ "@page/about/IntroPage")
 const CharacterPresetsPage = () => import(/* webpackChunkName: "character-presets-page" */ "@page/CharacterPresetsPage")
+const HelpPage = () => import(/* webpackChunkName: "help-page" */ "@page/helps/HelpPage")
+const AboutPage = () => import(/* webpackChunkName: "help-page" */ "@page/helps/AboutPage")
 const ExportToolPage = () => import(/* webpackChunkName: "help-page" */ "@page/helps/ExportToolPage")
+const CharacterSponsorPage = () => import(/* webpackChunkName: "help-page" */ "@page/helps/CharacterSponsorPage")
 const KumiPage = () => import (/* webpackChunkName: "kumi-page" */ "@page/KumiPage")
 const ExternalLinkPage = () => import(/* webpackChunkName: "about-page" */ "@page/about/ExternalLinkPage")
 
@@ -103,10 +106,31 @@ const routes = [
         }
     },
     {
+        path: "/help",
+        component: HelpPage,
+        meta: {
+            title: "帮助",
+        }
+    },
+    {
         path: "/help/export-tools",
         component: ExportToolPage,
         meta: {
             title: "导出工具汇总",
+        }
+    },
+    {
+        path: "/help/about",
+        component: AboutPage,
+        meta: {
+            title: "关于和鸣谢",
+        }
+    },
+    {
+        path: "/help/character-sponsor",
+        component: CharacterSponsorPage,
+        meta: {
+            title: "角色赞助榜",
         }
     },
     {

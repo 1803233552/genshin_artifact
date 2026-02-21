@@ -54,6 +54,18 @@ const items = [
                 icon: IconFa6BrandsGithub
             }
         ]
+    },
+    {
+        name: "irminsul",
+        description: "使用网络抓包获取圣遗物，谨慎使用",
+        buttons: [
+            {
+                label: "项目地址",
+                primary: true,
+                link: "https://github.com/konkers/irminsul/releases",
+                icon: IconFa6BrandsGithub
+            }
+        ]
     }
 ]
 

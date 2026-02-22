@@ -4,6 +4,7 @@
  */
 export const donators = [
     { name: "ゼロゼロツー" },
+    { name: "鈴子" },
     { name: "清和月" },
     { name: "夢裡雲煙" },
     { name: "**朗" },

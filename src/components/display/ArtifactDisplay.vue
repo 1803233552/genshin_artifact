@@ -252,7 +252,7 @@ function defaultItem(): Omit<IArtifact, "id" | "contentHash"> {
         }
 
         .name {
-            color: #123456;
+            color: var(--theme-text-color, #123456);
             font-size: 12px;
             float: left;
             height: 32px;

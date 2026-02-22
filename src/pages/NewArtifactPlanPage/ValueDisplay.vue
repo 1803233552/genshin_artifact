@@ -44,7 +44,7 @@ export default {
     }
 
     .display {
-        color: black;
+        color: var(--theme-text-color, #606266);
         font-size: 12px;
     }
 }

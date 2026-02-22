@@ -2,8 +2,6 @@ use crate::attribute::{Attribute, AttributeName, AttributeCommon};
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::character::character_sub_stat::CharacterSubStatFamily;
-use crate::character::characters::electro::sethos::SethosDamageEnum;
-use crate::character::characters::electro::sethos::SethosDamageEnum::{Plunging1, Plunging2, Plunging3};
 use crate::character::macros::{damage_enum, damage_ratio, skill_map, skill_type};
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
@@ -59,6 +57,10 @@ damage_enum!(
     E1
     Q1
     Q2
+    // 突破天赋2「夜翳的通感」触发的显象超感
+    Passive1
+    // 六命「致深泉的颂赞」触发的独立伤害（等同显象超感，但造成原本200%的伤害）
+    C6Passive1
 );
 
 impl OroronDamageEnum {
@@ -71,6 +73,8 @@ impl OroronDamageEnum {
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             E1 => SkillType::ElementalSkill,
             Q1 | Q2 => SkillType::ElementalBurst,
+            // 显象超感与六命独立伤害：使用 NoneType，不吃普攻/重击/下落/战技/爆发任何技能类型增伤
+            Passive1 | C6Passive1 => SkillType::NoneType,
         }
     }
 
@@ -78,8 +82,22 @@ impl OroronDamageEnum {
         use OroronDamageEnum::*;
         match *self {
             Normal1 | Normal2 | Normal3 | Charged1 | Plunging1 | Plunging2 | Plunging3 => Element::Physical,
-            Charged2 | E1 | Q1 | Q2 => Element::Electro
+            Charged2 | E1 | Q1 | Q2 | Passive1 | C6Passive1 => Element::Electro,
         }
+    }
+}
+
+// 二命「藏蜜酒的王蜂」：施放元素爆发后，获得「灵式超感」效果，提供雷元素伤害加成
+pub struct OroronEffect {
+    /// 额外层数 (0~4)，每层额外 8% 雷元素伤害加成；基础效果固定给 1 层 (8%)
+    pub c2_extra_stacks: usize,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for OroronEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        // 固定 1 层 8% + 额外层数，上限 4 额外层（共最多 40%）
+        let total_bonus = (1 + self.c2_extra_stacks.min(4)) as f64 * 0.08;
+        attribute.set_value_by(AttributeName::BonusElectro, "C2灵式超感", total_bonus);
     }
 }
 
@@ -138,9 +156,35 @@ impl CharacterTrait for Ororon {
         skill3: skill_map!(
             OroronDamageEnum
             Q1 locale!(zh_cn: "秘仪伤害", en: "Ritual DMG")
-            Q1 locale!(zh_cn: "音波碰撞伤害", en: "Soundwave Collision DMG")
+            Q2 locale!(zh_cn: "音波碰撞伤害", en: "Soundwave Collision DMG")
+            Passive1 locale!(zh_cn: "显象超感伤害", en: "Spiritvessel Manifestation DMG")
+            C6Passive1 locale!(zh_cn: "显象超感伤害·六命", en: "Spiritvessel Manifestation DMG (C6)")
         ),
     };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "c2_extra_stacks",
+            title: locale!(
+                zh_cn: "C2灵式超感额外雷伤层数",
+                en: "C2: Reishi Manifestation Extra Stacks"
+            ),
+            config: ItemConfigType::Int { min: 0, max: 4, default: 0 }
+        }
+    ]);
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "c1_nightming",
+            title: locale!(
+                zh_cn: "C1林雾间的行迹：敌人处于夜暝效果",
+                en: "C1: Enemy Under Nightveiling Effect"
+            ),
+            config: ItemConfigType::Bool { default: true }
+        }
+    ]);
 
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: OroronDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
@@ -161,9 +205,34 @@ impl CharacterTrait for Ororon {
             E1 => ORORON_SKILL.e_dmg1[s2],
             Q1 => ORORON_SKILL.q_dmg1[s3],
             Q2 => ORORON_SKILL.q_dmg2[s3],
+            // 突破天赋2「夜翳的通感」触发的显象超感：基于攻击力的160%，对至多4名敌人造成雷元素伤害
+            // 六命「致深泉的颂赞」触发的独立版本：相同倍率，但通过独立乘区造成原本200%的伤害
+            Passive1 | C6Passive1 => 1.6_f64,
         };
 
         builder.add_atk_ratio("技能倍率", ratio);
+
+        // === 一命「林雾间的行迹」加成 ===
+        // 宿灵球命中后施加「夜暝」效果；对处于夜暝效果下的敌人，显象超感伤害提升50%
+        // 条件：解锁突破天赋2（has_talent2）+ 一命激活（constellation >= 1）+ 目标有夜暝（config）
+        let c1_nightming = match config {
+            CharacterSkillConfig::Ororon { c1_nightming } => *c1_nightming,
+            _ => false,
+        };
+        if matches!(s, Passive1 | C6Passive1)
+            && context.character_common_data.has_talent2
+            && context.character_common_data.constellation >= 1
+            && c1_nightming
+        {
+            builder.add_extra_bonus("C1夜暝增伤", 0.5);
+        }
+
+        // === 六命「致深泉的颂赞」独立乘区 ===
+        // 施放元素爆发时触发一次等同于显象超感的效果，造成原本200%的伤害
+        // 原本200% = 基础伤害 × (1 + 1.0) = × 2.0（独立相乘，不与增伤加法区叠加）
+        if s == C6Passive1 {
+            builder.add_extra_independent_multiplier("C6独立乘区", 1.0);
+        }
 
         builder.damage(
             &context.attribute,
@@ -176,10 +245,19 @@ impl CharacterTrait for Ororon {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+        // 二命「藏蜜酒的王蜂」：施放元素爆发后，获得「灵式超感」效果
+        // 固定 8% 雷伤加成 + 每额外命中一名敌人增加 8%（至多额外 4 层，共最多 40%）
+        if common_data.constellation < 2 {
+            return None;
+        }
+        let c2_extra_stacks = match *config {
+            CharacterConfig::Ororon { c2_extra_stacks } => c2_extra_stacks,
+            _ => 0,
+        };
+        Some(Box::new(OroronEffect { c2_extra_stacks }))
     }
 
-    fn get_target_function_by_role(role_index: usize, team: &TeamQuantization, c: &CharacterCommonData, w: &WeaponCommonData) -> Box<dyn TargetFunction> {
-        unimplemented!()
+    fn get_target_function_by_role(_role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
+        Box::new(crate::target_functions::target_functions::electro::ororon_default::OroronDefaultTargetFunction)
     }
 }

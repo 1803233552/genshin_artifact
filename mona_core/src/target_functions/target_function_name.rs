@@ -130,4 +130,5 @@ pub enum TargetFunctionName {
     ManekinaPyroDefault,
     ZibaiDefault,
     IllugaDefault,
+    OroronDefault,
 }

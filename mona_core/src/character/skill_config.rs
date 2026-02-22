@@ -83,5 +83,6 @@ pub enum CharacterSkillConfig {
     ManekinaPyro { e_infusion: bool },
     Zibai { #[serde(default)] c1_rate: f64 },
     Illuga,
+    Ororon { #[serde(default)] c1_nightming: bool },
     NoConfig,
 }

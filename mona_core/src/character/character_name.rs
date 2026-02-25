@@ -97,6 +97,7 @@ pub enum CharacterName {
     Thoma,
     Tighnari,
     // Traveler,
+    Varka,
     Venti,
     Wanderer,
     Wriothesley,

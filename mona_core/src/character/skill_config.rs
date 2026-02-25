@@ -84,5 +84,6 @@ pub enum CharacterSkillConfig {
     Zibai { #[serde(default)] c1_rate: f64 },
     Illuga,
     Ororon { #[serde(default)] c1_nightming: bool },
+    Varka,
     NoConfig,
 }

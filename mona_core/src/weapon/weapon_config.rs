@@ -70,6 +70,7 @@ pub enum WeaponConfig {
     FruitfulHook { rate: f64 },
     AThousandBlazingSuns { rate1: f64, rate2: f64 },
     MasterKey { enable: bool, moon_state: u8 },
+    GestOfTheMightyWolf { stack: f64, ritual_active: bool },
 
     // Polearm
     EngulfingLightning { rate: f64 },

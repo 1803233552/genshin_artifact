@@ -80,6 +80,14 @@ pub enum CharacterConfig {
         c4_active: bool,
         c6_active: bool,
     },
+    Varka {
+        swirl_stacks: f64,
+        p2_config: usize,
+        p2_rate: f64,
+        c1_rate: f64,
+        infused_element: usize,
+        c4_bonus: bool,
+    },
     NoConfig,
     Diona {
         hold: usize,

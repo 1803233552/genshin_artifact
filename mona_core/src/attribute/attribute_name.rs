@@ -145,6 +145,10 @@ pub enum AttributeName {
     ZibaiC1Rate, // 兹白一命比例
     ZibaiC2Talent2Rate, // 兹白二命强化比例
     ZibaiC4Rate, // 兹白四命比例
+    VarkaSwirlStacks, //法尔伽苍牙之誓层数
+    VarkaP2Rate,  //法尔伽晓风的行军
+    VarkaC1Rate,  //法尔伽C1
+    VarkaInfusedElement,  //法尔伽对应元素类型
     CriticalMoonbloom,      // 月绽放专属暴击率
     CriticalDamageMoonbloom, // 月绽放专属暴击伤害
     CriticalMoonReaction,   // 月曜反应通用暴击率

@@ -80,5 +80,6 @@ pub enum TargetFunctionConfig {
     ManekinaPyroDefault,
     ZibaiDefault,
     IllugaDefault { recharge_requirement: f64 },
+    VarkaDefault { recharge_demand: f64 },
     NoConfig,
 }

@@ -131,4 +131,5 @@ pub enum TargetFunctionName {
     ZibaiDefault,
     IllugaDefault,
     OroronDefault,
+    VarkaDefault,
 }

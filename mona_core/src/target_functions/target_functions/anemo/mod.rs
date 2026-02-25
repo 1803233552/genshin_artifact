@@ -12,7 +12,8 @@ pub mod xianyun_default;
 mod chasca_default;
 mod chasca_simple;
 mod lanyan_default;
-mod yumemizuki_mizuki_default;
+pub mod yumemizuki_mizuki_default;
+pub mod varka_default;
 
 pub use jean_default::JeanDefaultTargetFunction;
 pub use kaedehara_kazuha_damage::KaedeharaKazuhaDamageTargetFunction;
@@ -29,4 +30,5 @@ pub use chasca_default::ChascaDefaultTargetFunction;
 pub use chasca_simple::ChascaSimpleTargetFunction;
 pub use lanyan_default::LanyanDefaultTargetFunction;
 pub use yumemizuki_mizuki_default::YumemizukiMizukiDefaultTargetFunction;
+pub use varka_default::VarkaDefaultTargetFunction;
 pub use super::pyro::manekina_default::ManekinaAnemoDefaultTargetFunction;

@@ -107,6 +107,7 @@ pub enum WeaponName {
     FruitfulHook,
     AThousandBlazingSuns,
     MasterKey,
+    GestOfTheMightyWolf,
 
     // polearm
     EngulfingLightning,

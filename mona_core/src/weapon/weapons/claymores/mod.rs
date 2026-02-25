@@ -38,6 +38,7 @@ pub use fang_of_the_mountain_king::FangOfTheMountainKing;
 pub use fruitful_hook::FruitfulHook;
 pub use a_thousand_blazing_suns::AThousandBlazingSuns;
 pub use master_key::MasterKey;
+pub use gest_of_the_mighty_wolf::GestOfTheMightyWolf;
 
 pub mod wolfs_gravestone;
 pub mod skyward_pride;
@@ -79,3 +80,4 @@ mod fang_of_the_mountain_king;
 mod fruitful_hook;
 mod a_thousand_blazing_suns;
 mod master_key;
+mod gest_of_the_mighty_wolf;

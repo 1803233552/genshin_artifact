@@ -169,6 +169,7 @@ lazy_static! {
             ("Jahoda", "692f7d8b/8ce70ee6c41e48a78bdb1a17be8b554e"),
             ("Zibai", "6966dc8c/b7ea76f3f77eec4997dad6576c183939"),
             ("Illuga", "6966dc8c/64666707baedabc3e6a7d80738d24730"),
+            ("Varka", "699e3449/bd2ad505d700cc342095d8ddd49d0c7b"),
             // 武器
             ("AThousandBlazingSuns", "67c7f6c8/6e57c13f34e89eae3339461e4f1afe3f"),
             ("FangOfTheMountainKing", "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8"),
@@ -205,6 +206,7 @@ lazy_static! {
             ("AthameArtis", "692f7d8b/9708b5d495021c4c5472f1615be537e0"),
             ("NocturnesCurtainCall", "6966dc8c/045d1721aca8d78c25b640867cdb4171"),
             ("LightbearingMoonshard", "6966dc8c/fa2ac4d5a0238fb674c44670652fc284"),
+            ("GestOfTheMightyWolf", "699e3449/3ccb453e2177597f059193e5c6e50735"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),

@@ -1439,6 +1439,36 @@ interface TargetFunctionDSLInfo {
 
 const targetFunctionDSLs = ref<TargetFunctionDSLInfo[]>([
     {
+        charName: 'Varka',
+        charChs: '法尔伽',
+        title: '默认目标函数',
+        description: '使得期望伤害最大：E + (狂飙突进1-5 + 四风将起) * 2 + Q1 + Q2',
+        code: `// 技能伤害定义
+dmg e = Varka.E
+dmg m1 = Varka.ModeNormal1
+dmg m2_1 = Varka.ModeNormal2_1
+dmg m2_2 = Varka.ModeNormal2_2
+dmg m3_1 = Varka.ModeNormal3_1
+dmg m3_2 = Varka.ModeNormal3_2
+dmg m4_1 = Varka.ModeNormal4_1
+dmg m4_2 = Varka.ModeNormal4_2
+dmg m5_1 = Varka.ModeNormal5_1
+dmg m5_2 = Varka.ModeNormal5_2
+dmg se1 = Varka.SpecialE1
+dmg se2 = Varka.SpecialE2
+dmg q1 = Varka.Q1
+dmg q2 = Varka.Q2
+
+// 期望伤害公式：E + (狂飙突进1-5 + 四风将起) * 2 + Q1 + Q2
+result = e.normal.e + (
+    m1.normal.e + m2_1.normal.e + m2_2.normal.e + 
+    m3_1.normal.e + m3_2.normal.e + 
+    m4_1.normal.e + m4_2.normal.e + 
+    m5_1.normal.e + m5_2.normal.e + 
+    se1.normal.e + se2.normal.e
+) * 2 + q1.normal.e + q2.normal.e`
+    },
+    {
         charName: 'Zibai',
         charChs: '兹白',
         title: '默认目标函数',

@@ -41,7 +41,7 @@
         <span class="damage-display" v-if="damageType === 'direct_mooncrystallize'">{{ Math.round(damageDirectMoonCrystallize) }}</span>
     </div>
 
-    <div class="header-row" style="overflow: auto; margin-bottom: 16px;">
+    <div class="header-row mona-scroll mona-scroll-auto-hide" style="overflow-x: auto; margin-bottom: 16px;">
         <div>
             <div class="big-title base-damage-region" :title="Math.round(baseDamageSpread * 100000) / 100000" v-if="damageType === 'spread'">{{ baseRegionName }}</div>
             <div class="big-title base-damage-region" :title="Math.round(baseDamageAggravate * 100000) / 100000" v-else-if="damageType === 'aggravate'">{{ baseRegionName }}</div>
@@ -368,7 +368,7 @@
         </div>
     </div>
 
-    <div v-if="isShield || (isDamage && independentMultiplierState.length > 0)" class="header-row" style="overflow: auto; margin-bottom: 16px;">
+    <div v-if="isShield || (isDamage && independentMultiplierState.length > 0)" class="header-row mona-scroll mona-scroll-auto-hide" style="overflow-x: auto; margin-bottom: 16px;">
         <damage-analysis-util v-if="isShield" :arr="absorptionMatchState" title="同元素吸收倍率" />
         <damage-analysis-util v-if="isShield" :arr="absorptionOtherState" title="其他元素/物理倍率" />
 
@@ -383,7 +383,7 @@
         </div>
     </div>
 
-    <div v-if="isDamage" class="header-row" style="overflow: auto">
+    <div v-if="isDamage" class="header-row mona-scroll mona-scroll-auto-hide" style="overflow-x: auto">
         <div>
             <div class="big-title def-minus">防御乘区</div>
             <div class="header-row">
@@ -672,25 +672,25 @@ export default {
         },
 
         showDirectMoonElectroOption() {
-            return this.element === "Electro" || this.element === "Hydro"
+            return (this.element === "Electro" || this.element === "Hydro") && this.isDamage && this.directMoonElectroRatioState.length > 0
         },
 
         showMoonbloomOption() {
-            return this.element === "Dendro" || this.element === "Hydro"
+            return (this.element === "Dendro" || this.element === "Hydro") && this.isDamage
         },
 
         showDirectMoonbloomOption() {
-            return this.element === "Dendro" || this.element === "Hydro"
+            return (this.element === "Dendro" || this.element === "Hydro") && this.isDamage && this.directMoonbloomRatioState.length > 0
         },
         
         showMoonCrystallizeOption() {
             // 岩元素显示月结晶选项
-            return this.element === "Geo"
+            return this.element === "Geo" && this.isDamage
         },
 
         showDirectMoonCrystallizeOption() {
             // 岩元素显示直伤月结晶选项
-            return this.element === "Geo"
+            return this.element === "Geo" && this.isDamage && this.directMoonCrystallizeRatioState.length > 0
         },
 
         baseRegionName() {

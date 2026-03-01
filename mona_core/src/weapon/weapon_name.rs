@@ -43,6 +43,7 @@ pub enum WeaponName {
     DullBlade,
     HaranGeppakuFutsu,
     CursedBlade,
+    PrizedIsshinBlade,
     SapwoodBlade,
     XiphosMoonlight,
     KeyOfKhajNisut,
@@ -93,6 +94,7 @@ pub enum WeaponName {
     FerrousShadow,
     OldMercsPal,
     WasterGreatsword,
+    Quartz,
     ForestRegalia,
     MakhairaAquamarine,
     BeaconOfTheReedSea,
@@ -108,6 +110,7 @@ pub enum WeaponName {
     AThousandBlazingSuns,
     MasterKey,
     GestOfTheMightyWolf,
+    FlameForgedInsight,
 
     // polearm
     EngulfingLightning,
@@ -178,6 +181,7 @@ pub enum WeaponName {
     TwinNephrite,
     PocketGrimoire,
     ApprenticesNotes,
+    AmberBead,
     FruitOfFulfillment,
     WanderingEvenstar,
     AThousandFloatingDreams,
@@ -231,6 +235,7 @@ pub enum WeaponName {
     Slingshot,
     SeasonedHuntersBow,
     HuntersBow,
+    EbonyBow,
     AquaSimulacra,
     FadingTwilight,
     HuntersPath,
@@ -246,6 +251,8 @@ pub enum WeaponName {
     ChainBreaker,
     FlowerWreathedFeathers,
     AstralVulturesCrimsonPlumage,
+    RainbowSerpentsRainBow,
+    SequenceOfSolitude,
     SnareHook,
     DaybreakChronicles,
 }

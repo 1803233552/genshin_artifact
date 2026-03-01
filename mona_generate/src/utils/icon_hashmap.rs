@@ -207,6 +207,13 @@ lazy_static! {
             ("NocturnesCurtainCall", "6966dc8c/045d1721aca8d78c25b640867cdb4171"),
             ("LightbearingMoonshard", "6966dc8c/fa2ac4d5a0238fb674c44670652fc284"),
             ("GestOfTheMightyWolf", "699e3449/3ccb453e2177597f059193e5c6e50735"),
+            ("SequenceOfSolitude", "681a947b/74182d9654a8ed410e405ca87475812f"),
+            ("RainbowSerpentsRainBow", "692f7d8b/430a2ee3f7bb4817d96e4179110ffb21"),
+            ("FlameForgedInsight", "6889608b/5662318eb81ba5f01cbaa8ef2b9b2214"),
+            ("PrizedIsshinBlade", "67c7f6c8/d0bc1a9d160a598e7cfe669f71402662"),
+            ("EbonyBow", "67c7f6c8/416221f265d0b711d55ad9146bfdb306"),
+            ("Quartz", "67c7f6c8/14ff7311040e5d563ef75b28e229a7ae"),
+            ("AmberBead", "67c7f6c8/a46be1d86331fa7075c0a968505857d7"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),

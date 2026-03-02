@@ -98,6 +98,11 @@
                     :arr="extraDamageState"
                     title="其他"
                 ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="independentDamageMultiplierState.length > 0 && damageType !== 'moonelectro' && damageType !== 'direct_moonelectro' && damageType !== 'moonfall' && damageType !== 'moonbloom' && damageType !== 'direct_moonbloom' && damageType !== 'mooncrystallize' && damageType !== 'direct_mooncrystallize'"
+                    :arr="independentDamageMultiplierState"
+                    title="造成原本伤害%"
+                ></damage-analysis-util>
                 <div v-if="damageType === 'spread'" style="min-width: 100px">
                     <div class="big-title" style="background: rgb(236, 245, 255)">蔓激化基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
@@ -203,6 +208,11 @@
                     title="月曜反应增伤"
                 ></damage-analysis-util>
                 <damage-analysis-util
+                    v-if="(damageType === 'moonelectro' || damageType === 'direct_moonelectro') && moonReactionDamageMultiplierState.length > 0"
+                    :arr="moonReactionDamageMultiplierState"
+                    title="月曜反应-造成原本伤害%"
+                ></damage-analysis-util>
+                <damage-analysis-util
                     v-if="damageType === 'moonelectro' || damageType === 'direct_moonelectro'"
                     :arr="moonElectroBaseState"
                     title="月感电基础伤害提升"
@@ -232,6 +242,11 @@
                     v-if="damageType === 'moonbloom' || damageType === 'direct_moonbloom'"
                     :arr="enhanceMoonReactionState"
                     title="月曜反应增伤"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="(damageType === 'moonbloom' || damageType === 'direct_moonbloom') && moonReactionDamageMultiplierState.length > 0"
+                    :arr="moonReactionDamageMultiplierState"
+                    title="月曜反应-造成原本伤害%"
                 ></damage-analysis-util>
                 <damage-analysis-util
                     v-if="damageType === 'moonbloom' || damageType === 'direct_moonbloom'"
@@ -272,6 +287,11 @@
                     v-if="damageType === 'mooncrystallize' || damageType === 'direct_mooncrystallize'"
                     :arr="enhanceMoonReactionState"
                     title="月曜反应增伤"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="(damageType === 'mooncrystallize' || damageType === 'direct_mooncrystallize') && moonReactionDamageMultiplierState.length > 0"
+                    :arr="moonReactionDamageMultiplierState"
+                    title="月曜反应-造成原本伤害%"
                 ></damage-analysis-util>
                 <damage-analysis-util
                     v-if="damageType === 'mooncrystallize' || damageType === 'direct_mooncrystallize'"
@@ -515,6 +535,8 @@ export default {
             elevateMoonCrystallizeState: [], // 月结晶擢升状态（独立乘区）
             elevateMoonReactionState: [], // 月曜反应通用擢升状态
             independentMultiplierState: [], // 独立乘区状态
+            independentDamageMultiplierState: [], // 造成原本伤害%状态
+            moonReactionDamageMultiplierState: [], // 月曜反应-造成原本伤害%状态
             mooncrystallizeState: [], // 月结晶增伤状态
             mooncrystallizeBaseState: [], // 月结晶基础伤害提升状态
             directMoonCrystallizeState: [], // 直伤月结晶增伤状态
@@ -596,6 +618,8 @@ export default {
                 "directMoonCrystallizeExtraFixedState": "direct_mooncrystallize_extra_fixed", // 直伤月结晶额外固定伤害映射
                 "elevateMoonCrystallizeState": "elevate_mooncrystallize_compose", // 月结晶擢升映射（独立乘区）
                 "independentMultiplierState": "independent_multiplier", // 独立乘区映射
+                "independentDamageMultiplierState": "independent_damage_multiplier", // 造成原本伤害%映射
+                "moonReactionDamageMultiplierState": "moon_reaction_damage_multiplier", // 月曜反应-造成原本伤害%映射
             }
             this.element = analysis.element
             this.isHeal = analysis.is_heal
@@ -826,6 +850,14 @@ export default {
             return 1.0 + sum(this.independentMultiplierState)
         },
 
+        independentDmgMul() {
+            return 1.0 + sum(this.independentDamageMultiplierState)
+        },
+
+        moonReactionDmgMul() {
+            return 1.0 + sum(this.moonReactionDamageMultiplierState)
+        },
+
         meltEnhance() {
             return sum(this.meltEnhanceState)
         },
@@ -847,7 +879,7 @@ export default {
         },
 
         baseDamage() {
-            return this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio + this.extraDamage;
+            return (this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio) * this.independentDmgMul + this.extraDamage;
         },
 
         absorptionMatch() {
@@ -936,7 +968,7 @@ export default {
             const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio;
             const baseDamage = multiplier3x * statBase * (1.0 + directMoonElectroEnhance + this.enhanceMoonReaction)
             
-            return baseDamage * (1.0 + this.moonElectroBaseEnhance) + extraFixedDamage
+            return baseDamage * (1.0 + this.moonElectroBaseEnhance) * this.moonReactionDmgMul + extraFixedDamage
         },
 
         baseDamageMoonCrystallize() {
@@ -971,7 +1003,7 @@ export default {
 
             // 直伤基础
             const directMoonCrystallizeBase = (1.6 * statBase + mooncrystallizeBaseDamageBonus) * 
-                (1.0 + mooncrystallizeBaseEnhance) * (1.0 + totalReactionEnhance)
+                (1.0 + mooncrystallizeBaseEnhance) * (1.0 + totalReactionEnhance) * this.moonReactionDmgMul
             
             // 额外提升 = EM * 额外倍率 + DEF * 额外倍率 + 固定额外
             const extraEmRatio = sum(this.directMoonCrystallizeExtraEmRatioState)
@@ -1051,7 +1083,7 @@ export default {
             // 月绽放反应伤害计算（与后端一致）
             // 反应伤害 = 基础反应伤害(2.0) * (1 + 反应伤害加成 + 月曜反应通用增伤) * 抗性乘区 * 暴击区 * (1 + 擢升)
             const baseMultiplier = 2.0
-            const reactionDamage = this.levelMultiplier * baseMultiplier * (1 + this.moonfallEnhance + this.enhanceMoonReaction)
+            const reactionDamage = this.levelMultiplier * baseMultiplier * (1 + this.moonfallEnhance + this.enhanceMoonReaction) * this.moonReactionDmgMul
             
             // 应用抗性 (月绽放使用草元素抗性)
             const res = this.enemyConfig["dendro_res"] - this.resMinus
@@ -1077,7 +1109,7 @@ export default {
             // 基础伤害 = 等级倍率 * 基础倍率(1.8) * (1 + 基础伤害提升) * (1 + 月感电增伤 + 月曜反应通用增伤)
             const baseMultiplier = 1.8
             const enhancedBaseMultiplier = baseMultiplier * (1.0 + this.moonElectroBaseEnhance)
-            const moonelectroBaseDamage = this.levelMultiplier * enhancedBaseMultiplier * (1.0 + this.moonElectroEnhance + this.enhanceMoonReaction)
+            const moonelectroBaseDamage = this.levelMultiplier * enhancedBaseMultiplier * (1.0 + this.moonElectroEnhance + this.enhanceMoonReaction) * this.moonReactionDmgMul
             
             // 应用抗性 (月感电使用雷元素抗性)
             const res = this.enemyConfig["electro_res"] - this.resMinus
@@ -1111,7 +1143,7 @@ export default {
             // 注意：月曜反应不应包含extraDamage（如ExtraDmgElectro等元素伤害加成）
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
             const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio;
-            const directMoonelectroBaseDamage = multiplier3x * statBase * (1.0 + this.moonElectroBaseEnhance) * (1.0 + directMoonElectroEnhance + this.enhanceMoonReaction)
+            const directMoonelectroBaseDamage = multiplier3x * statBase * (1.0 + this.moonElectroBaseEnhance) * (1.0 + directMoonElectroEnhance + this.enhanceMoonReaction) * this.moonReactionDmgMul
             
             const finalBaseDamage = directMoonelectroBaseDamage + extraFixedDamage
 
@@ -1140,7 +1172,7 @@ export default {
             // 反应伤害 = 基础反应伤害 * (1 + 元素精通加成 + 反应伤害加成 + 月曜反应通用增伤) * 抗性乘区 * 暴击乘区 * (1 + 擢升)
             const baseDamageMoonbloom = this.levelMultiplier * 2.0 // 月绽放基础倍率为2.0
             const moonbloomEnhance = sum(this.moonbloomState)
-            const reactionDamage = baseDamageMoonbloom * (1 + this.reactionEMBonus + moonbloomEnhance + this.enhanceMoonReaction)
+            const reactionDamage = baseDamageMoonbloom * (1 + this.reactionEMBonus + moonbloomEnhance + this.enhanceMoonReaction) * this.moonReactionDmgMul
 
             const totalCritRate = Math.min(this.critical + this.criticalMoonReaction + this.criticalMoonbloom, 1.0)
             const totalCritDmg = this.criticalDamage + this.criticalDamageMoonReaction + this.criticalDamageMoonbloom
@@ -1168,9 +1200,9 @@ export default {
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
             const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.em * totalRatio;
 
-            // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%)
+            // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%) * 月曜造成原本伤害%
             const directMoonbloomBase = (statBase + baseDamageBonus) * 
-                (1.0 + moonbloomBaseEnhance) * (1.0 + totalReactionEnhance) * (1.0 + moonbloomVeilEnhance)
+                (1.0 + moonbloomBaseEnhance) * (1.0 + totalReactionEnhance) * (1.0 + moonbloomVeilEnhance) * this.moonReactionDmgMul
             
             // 额外提升 = EM × 额外倍率 + 固定额外伤害
             const extraEmDamage = this.em * extraEmRatio
@@ -1203,7 +1235,7 @@ export default {
 
         baseDamageMoonbloom() {
             // 直伤月绽放基础伤害显示（应用暴击前的值）
-            // 公式：[(EM×倍率+基础伤害加成)×(1+基础%)×(1+总反应提升%)×(1+伪秘之帷%)+EM倍率额外伤害+固定额外伤害]
+            // 公式：[(EM×倍率+基础伤害加成)×(1+基础%)×(1+总反应提升%)×(1+伪秘之帷%)×月曜造成原本伤害%+EM倍率额外伤害+固定额外伤害]
             const directMoonbloomEnhance = sum(this.directMoonbloomState) // 已包含EM公式
             const totalRatio = sum(this.directMoonbloomRatioState)
             const moonbloomBaseEnhance = sum(this.moonbloomBaseState)
@@ -1220,9 +1252,9 @@ export default {
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
             const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.em * totalRatio;
 
-            // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%)
+            // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%) * 月曜造成原本伤害%
             const directMoonbloomBase = (statBase + baseDamageBonus) * 
-                (1.0 + moonbloomBaseEnhance) * (1.0 + totalReactionEnhance) * (1.0 + moonbloomVeilEnhance)
+                (1.0 + moonbloomBaseEnhance) * (1.0 + totalReactionEnhance) * (1.0 + moonbloomVeilEnhance) * this.moonReactionDmgMul
             
             // 额外提升 = EM × 额外倍率 + 固定额外伤害
             const extraEmDamage = this.em * extraEmRatio
@@ -1236,7 +1268,7 @@ export default {
             // 月结晶反应伤害计算（与后端一致）
             // 反应伤害 = 等级倍率 * 基础倍率(0.96) * (1 + 基础提升%) * (1 + 反应伤害加成 + 月曜反应通用增伤) * 抗性区 * 暴击区 * (1 + 擢升)
             const baseMultiplier = 0.96
-            const reactionDamage = this.levelMultiplier * baseMultiplier * (1.0 + this.mooncrystallizeBaseEnhance) * (1.0 + this.mooncrystallizeEnhance + this.enhanceMoonReaction)
+            const reactionDamage = this.levelMultiplier * baseMultiplier * (1.0 + this.mooncrystallizeBaseEnhance) * (1.0 + this.mooncrystallizeEnhance + this.enhanceMoonReaction) * this.moonReactionDmgMul
             
             // 应用抗性 (月结晶使用岩元素抗性)
             const res = this.enemyConfig["geo_res"] - this.resMinus

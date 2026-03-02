@@ -55,6 +55,8 @@ pub struct DamageAnalysis {
     pub elevate_mooncrystallize_compose: HashMap<String, f64>, // 月结晶反应擢升组成（独立乘区，作用于最终伤害）
     pub elevate_moon_reaction_compose: HashMap<String, f64>, // 月曜反应伤害擢升组成（通用）
     pub independent_multiplier: HashMap<String, f64>, // 独立乘区
+    pub independent_damage_multiplier: HashMap<String, f64>, // 造成原本伤害%
+    pub moon_reaction_damage_multiplier: HashMap<String, f64>, // 月曜反应-造成原本伤害%
 
     pub def_minus: HashMap<String, f64>,
     pub def_penetration: HashMap<String, f64>,

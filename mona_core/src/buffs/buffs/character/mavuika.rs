@@ -66,3 +66,33 @@ impl BuffMeta for BuffMavuikaTalent2 {
         }
     }
 }
+
+pub struct BuffMavuikaC6;
+
+impl<A: Attribute> Buff<A> for BuffMavuikaC6 {
+    fn change_attribute(&self, attribute: &mut A) {
+        attribute.set_value_by(AttributeName::DefMinus, "BUFF: 玛薇卡-「焚曜之环·灼象」", 0.2);
+    }
+}
+
+impl BuffMeta for BuffMavuikaC6 {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::MavuikaC6,
+        name_locale: locale!(
+            zh_cn: "玛薇卡-「焚曜之环·灼象」",
+            en: "Mavuika: Rings of Scorching"
+        ),
+        image: BuffImage::Avatar(crate::character::CharacterName::Mavuika),
+        genre: BuffGenre::Character,
+        description: Some(locale!(
+            zh_cn: "玛薇卡命座6：处于「焚曜之环」状态下时，使附近的敌人的防御力降低20%。",
+            en: "Mavuika C6: While in the 'Rings of Scorching' state, nearby opponents' DEF is decreased by 20%."
+        )),
+        from: BuffFrom::Character(crate::character::CharacterName::Mavuika),
+    };
+
+    fn create<A: Attribute>(_config: &BuffConfig) -> Box<dyn Buff<A>> {
+        Box::new(BuffMavuikaC6)
+    }
+}

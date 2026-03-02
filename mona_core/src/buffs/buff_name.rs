@@ -31,6 +31,8 @@ pub enum BuffName {
     CriticalMoonReaction,
     CriticalDamageMoonReaction,
     CustomElementalBonus,
+    IndependentDamageMultiplier,
+    MoonReactionDamageMultiplier,
 
     // character
     AlbedoTalent2,
@@ -149,6 +151,7 @@ pub enum BuffName {
     ChevreuseTalent2,
     ChevreuseC6,
     MavuikaTalent2,
+    MavuikaC6,
     OroronC6,
     DurinTalent2,
     DurinC1,

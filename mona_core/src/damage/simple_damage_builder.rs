@@ -183,11 +183,13 @@ impl DamageBuilder for SimpleDamageBuilder {
             SkillType::PlungingAttackOnGround => attribute.get_value(AttributeName::ExtraDmgPlungingAttackLowHigh),
             _ => 0.0
         };
+        let independent_dmg_mul = 1.0 + attribute.get_value(AttributeName::IndependentDamageMultiplier);
         let base
-            = (attribute.get_def_ratio(element, skill) + self.ratio_def) * def
+            = ((attribute.get_def_ratio(element, skill) + self.ratio_def) * def
             + (attribute.get_hp_ratio(element, skill) + self.ratio_hp) * hp
             + (attribute.get_atk_ratio(element, skill) + self.ratio_atk) * atk
-            + em * self.ratio_em
+            + em * self.ratio_em)
+            * independent_dmg_mul
             + attribute.get_extra_damage(element, skill)
             + self.extra_damage
             + base_plunging;
@@ -221,6 +223,8 @@ impl DamageBuilder for SimpleDamageBuilder {
         // 月曜反应专用暴击属性
         let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
         let moon_reaction_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonReaction);
+        // 月曜反应-造成原本伤害%
+        let moon_reaction_dmg_mul = 1.0 + attribute.get_value(AttributeName::MoonReactionDamageMultiplier);
 
         let normal_damage = DamageResult {
             critical: base * (1.0 + bonus) * (1.0 + critical_damage),
@@ -305,8 +309,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             let stat_base = self.ratio_atk * atk + self.ratio_def * def + self.ratio_hp * hp + self.ratio_em * em;
             let final_stat_base = if stat_base > 0.0 { stat_base } else { self.direct_moonelectro_ratio * atk };
 
-            // 直伤月感电 = 3 × final_stat_base × (1+基础提升%) × (1+精通加成+月感电增伤%+月曜反应增伤%)
-            let base_damage = 3.0 * final_stat_base * (1.0 + moonelectro_base_enhance) * (1.0 + em_multiplier + moonelectro_enhance + moon_reaction_enhance);
+            // 直伤月感电 = 3 × final_stat_base × (1+基础提升%) × (1+精通加成+月感电增伤%+月曜反应增伤%) × 月曜造成原本伤害%
+            let base_damage = 3.0 * final_stat_base * (1.0 + moonelectro_base_enhance) * (1.0 + em_multiplier + moonelectro_enhance + moon_reaction_enhance) * moon_reaction_dmg_mul;
             let final_damage = base_damage + moonelectro_extra_fixed_damage;
             
             // 使用雷元素抗性
@@ -340,7 +344,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             let elevate_moon_reaction = attribute.get_value(AttributeName::ElevateMoonReaction);
             let em_multiplier = if em > 0.0 { (6.0 * em) / (em + 2000.0) } else { 0.0 };
             
-            let moonelectro_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonelectro_base_enhance) * (1.0 + em_multiplier + moonelectro_enhance + moon_reaction_enhance);
+            let moonelectro_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonelectro_base_enhance) * (1.0 + em_multiplier + moonelectro_enhance + moon_reaction_enhance) * moon_reaction_dmg_mul;
             
             let electro_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Electro, skill);
             let electro_resistance = enemy.get_resistance_ratio(Element::Electro, electro_res_minus);
@@ -370,7 +374,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             let elevate_moon_reaction = attribute.get_value(AttributeName::ElevateMoonReaction);
             let em_multiplier = if em > 0.0 { (6.0 * em) / (em + 2000.0) } else { 0.0 };
             
-            let moonbloom_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonbloom_base_enhance) * (1.0 + em_multiplier + moonbloom_enhance + moon_reaction_enhance);
+            let moonbloom_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonbloom_base_enhance) * (1.0 + em_multiplier + moonbloom_enhance + moon_reaction_enhance) * moon_reaction_dmg_mul;
             
             let dendro_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Dendro, skill);
             let dendro_resistance = enemy.get_resistance_ratio(Element::Dendro, dendro_res_minus);
@@ -422,9 +426,9 @@ impl DamageBuilder for SimpleDamageBuilder {
             let stat_base = self.ratio_atk * atk + self.ratio_def * def + self.ratio_hp * hp + self.ratio_em * em;
             let final_stat_base = if stat_base > 0.0 { stat_base } else { em * self.direct_moonbloom_ratio };
 
-            // 直伤月绽放基础 = (计算所得基础 × 草露数 + 基础伤害加成) × (1+基础提升%) × (1+反应提升%) × (1+伪秘之帷%)
+            // 直伤月绽放基础 = (计算所得基础 × 草露数 + 基础伤害加成) × (1+基础提升%) × (1+反应提升%) × (1+伪秘之帷%) × 月曜造成原本伤害%
             let direct_moonbloom_base = (final_stat_base * self.grass_count + moonbloom_base_damage_bonus) * 
-                (1.0 + moonbloom_base_enhance) * (1.0 + reaction_enhance) * (1.0 + moonbloom_veil_enhance);
+                (1.0 + moonbloom_base_enhance) * (1.0 + reaction_enhance) * (1.0 + moonbloom_veil_enhance) * moon_reaction_dmg_mul;
             
             // 额外提升：基于元素精通的百分比（如新角色技能提供的 222.24% EM）
             let extra_damage = em * self.direct_moonbloom_extra_em_ratio;
@@ -473,9 +477,9 @@ impl DamageBuilder for SimpleDamageBuilder {
             let extra_def_ratio = attribute.get_value(AttributeName::ExtraDmgMoonCrystallizeRatioDEF);
             let extra_def_damage = def * (extra_def_ratio + self.direct_mooncrystallize_extra_def_ratio);
 
-            // 直伤月结晶基础 = (1.6 * final_stat_base + 额外基础) * (1+基础提升%) * (1+精通加成+月结晶增伤%+月曜反应增伤% + 技能特有月结晶增伤%)
+            // 直伤月结晶基础 = (1.6 * final_stat_base + 额外基础) * (1+基础提升%) * (1+精通加成+月结晶增伤%+月曜反应增伤% + 技能特有月结晶增伤%) * 月曜造成原本伤害%
             let direct_mooncrystallize_base = (1.6 * final_stat_base + mooncrystallize_extra_base) * 
-                (1.0 + mooncrystallize_base_enhance) * (1.0 + em_multiplier + mooncrystallize_enhance + moon_reaction_enhance + self.extra_enhance_direct_mooncrystallize);
+                (1.0 + mooncrystallize_base_enhance) * (1.0 + em_multiplier + mooncrystallize_enhance + moon_reaction_enhance + self.extra_enhance_direct_mooncrystallize) * moon_reaction_dmg_mul;
 
             // 最终直伤 = 直伤基础 + EM倍率额外伤害 + DEF倍率额外伤害 + 固定额外伤害
             let final_damage = direct_mooncrystallize_base + extra_em_damage + extra_def_damage + mooncrystallize_extra_fixed;
@@ -510,7 +514,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             let elevate_moon_reaction = attribute.get_value(AttributeName::ElevateMoonReaction);
             let em_multiplier = if em > 0.0 { (6.0 * em) / (em + 2000.0) } else { 0.0 };
 
-            let mooncrystallize_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + mooncrystallize_base_enhance) * (1.0 + em_multiplier + mooncrystallize_enhance + moon_reaction_enhance);
+            let mooncrystallize_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + mooncrystallize_base_enhance) * (1.0 + em_multiplier + mooncrystallize_enhance + moon_reaction_enhance) * moon_reaction_dmg_mul;
 
             let geo_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Geo, skill);
             let geo_resistance = enemy.get_resistance_ratio(Element::Geo, geo_res_minus);

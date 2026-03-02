@@ -30,6 +30,8 @@ pub enum BuffConfig {
     CriticalMoonReaction { p: f64 },
     CriticalDamageMoonReaction { p: f64 },
     CustomElementalBonus { element: Element, p: f64 },
+    IndependentDamageMultiplier { p: f64 },
+    MoonReactionDamageMultiplier { p: f64 },
 
     BennettQ { base_atk: f64, c1: bool, skill3: usize },
     EscoffierTalent3 { hydro_cryo_count: usize },
@@ -106,6 +108,7 @@ pub enum BuffConfig {
     ChevreuseTalent2 { hp: f64 },
     ChevreuseC6 { stack: usize },
     MavuikaTalent2 { fighting_spirit: f64, c4_enabled: bool },
+    MavuikaC6,
     OroronC6 { stack: usize },
     DurinTalent2 { hexerei_secret_rite: bool },
     DurinC1 { atk: f64, ratio: f64 },

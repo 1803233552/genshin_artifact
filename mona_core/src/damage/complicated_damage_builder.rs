@@ -213,7 +213,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         extra_damage_comp.merge(&plunging_extra_damage);
         let extra_damage = extra_damage_comp.sum();
 
-        let base_damage = atk * atk_ratio + def * def_ratio + hp * hp_ratio + em * em_ratio + extra_damage;
+        let independent_dmg_mul = 1.0 + attribute.get_value(AttributeName::IndependentDamageMultiplier);
+        let base_damage = (atk * atk_ratio + def * def_ratio + hp * hp_ratio + em * em_ratio)
+            * independent_dmg_mul
+            + extra_damage;
 
         let bonus_comp = self.get_bonus_composition(attribute, element, skill);
         let bonus = bonus_comp.sum();
@@ -274,6 +277,9 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let elevate_mooncrystallize = elevate_mooncrystallize_comp.sum();
         let elevate_moon_reaction_comp = self.get_elevate_moon_reaction_composition(attribute);
         let elevate_moon_reaction = elevate_moon_reaction_comp.sum();
+
+        // 月曜反应-造成原本伤害%
+        let moon_reaction_dmg_mul = 1.0 + attribute.get_value(AttributeName::MoonReactionDamageMultiplier);
 
         let melt_ratio = if element == Element::Pyro { 2.0 } else { 1.5 };
         let vaporize_ratio = if element == Element::Hydro { 2.0 } else { 1.5 };
@@ -342,7 +348,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             let enhance_moon_reaction = enhance_moon_reaction_comp.sum();
 
             // moonfall_enhance 已经包含了精通加成
-            let moonfall_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonbloom_base_enhance) * (1.0 + moonfall_enhance + enhance_moon_reaction);
+            let moonfall_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonbloom_base_enhance) * (1.0 + moonfall_enhance + enhance_moon_reaction) * moon_reaction_dmg_mul;
 
             // 月绽放具有专属暴击率/暴击伤害，同时受益于通用月曜反应暴击
             let moonbloom_custom_crit_rate = attribute.get_value(AttributeName::CriticalMoonbloom);
@@ -377,7 +383,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             // 应用基础伤害提升（被动天赋：月兆祝赐·象拟中继）
             let enhanced_base_multiplier = base_multiplier * (1.0 + moonelectro_base_enhance);
             
-            let moonelectro_base_damage = LEVEL_MULTIPLIER[character_level - 1] * enhanced_base_multiplier * (1.0 + moonelectro_enhance + enhance_moon_reaction);
+            let moonelectro_base_damage = LEVEL_MULTIPLIER[character_level - 1] * enhanced_base_multiplier * (1.0 + moonelectro_enhance + enhance_moon_reaction) * moon_reaction_dmg_mul;
 
             // 月感电同时受益于通用月曜反应暴击
             let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
@@ -424,9 +430,9 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let enhance_moon_reaction_comp = self.get_enhance_moon_reaction_composition(attribute);
                 let enhance_moon_reaction = enhance_moon_reaction_comp.sum();
 
-                // 直伤月感电基础伤害 = 3 × 基础数值 × (1+基础提升%) × (1 + 月感电增伤% + 通用月曜反应增伤%)
+                // 直伤月感电基础伤害 = 3 × 基础数值 × (1+基础提升%) × (1 + 月感电增伤% + 通用月曜反应增伤%) × 月曜造成原本伤害%
                 // direct_moonelectro_enhance 已经包含了精通加成
-                let direct_moonelectro_base_damage = multiplier_3x * enhanced_base * (1.0 + direct_moonelectro_enhance + enhance_moon_reaction);
+                let direct_moonelectro_base_damage = multiplier_3x * enhanced_base * (1.0 + direct_moonelectro_enhance + enhance_moon_reaction) * moon_reaction_dmg_mul;
 
                 let extra_fixed_damage_comp = self.get_moonelectro_extra_fixed_composition(attribute);
                 let extra_fixed_damage = extra_fixed_damage_comp.sum();
@@ -485,9 +491,9 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let stat_base = self.ratio_atk.sum() * atk_value + self.ratio_def.sum() * def_value + self.ratio_hp.sum() * hp_value + self.ratio_em.sum() * em_value;
                 let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * em_value };
 
-                // 直伤基础 = (计算所得基础 × 草露数 + 基础伤害提升) × (1+基础提升%) × (1+反应提升%) × (1+伪秘之帷%)
+                // 直伤基础 = (计算所得基础 × 草露数 + 基础伤害提升) × (1+基础提升%) × (1+反应提升%) × (1+伪秘之帷%) × 月曜造成原本伤害%
                 let direct_moonbloom_base = (final_stat_base * self.grass_count + base_damage_bonus) * 
-                    (1.0 + moonbloom_base_enhance) * (1.0 + reaction_enhance) * (1.0 + veil_enhance);
+                    (1.0 + moonbloom_base_enhance) * (1.0 + reaction_enhance) * (1.0 + veil_enhance) * moon_reaction_dmg_mul;
                 
                 // 额外提升：基于元素精通的百分比（如菈乌玛苍色祷歌提供的 EM × 倍率）
                 let extra_em_ratio = attribute.get_value(AttributeName::ExtraDmgMoonbloomRatioEM);
@@ -532,7 +538,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let damage_mooncrystallize = if element == Element::Geo {
             let base_multiplier = 0.96; // 月结晶基础倍率
             
-            let moonfall_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + mooncrystallize_base_enhance) * (1.0 + mooncrystallize_enhance + enhance_moon_reaction);
+            let moonfall_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + mooncrystallize_base_enhance) * (1.0 + mooncrystallize_enhance + enhance_moon_reaction) * moon_reaction_dmg_mul;
 
             // 月结晶同时受益于通用月曜反应暴击
             let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
@@ -582,10 +588,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let stat_base = self.ratio_atk.sum() * atk_value + self.ratio_def.sum() * def_value + self.ratio_hp.sum() * hp_value + self.ratio_em.sum() * em_value;
                 let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * atk_value };
 
-                // 直伤月结晶基础 = (1.6 * 基础数值 + 基础伤害提升) * (1+基础提升%) * (1+精通加成+月结晶增伤%+月曜反应增伤%)
+                // 直伤月结晶基础 = (1.6 * 基础数值 + 基础伤害提升) * (1+基础提升%) * (1+精通加成+月结晶增伤%+月曜反应增伤%) * 月曜造成原本伤害%
                 // mooncrystallize_enhance 已经包含了精通加成 (6*EM)/(EM+2000)
                 let direct_mooncrystallize_base = (multiplier_1_6x * final_stat_base + mooncrystallize_base_damage_bonus) * 
-                    (1.0 + mooncrystallize_base_enhance) * (1.0 + mooncrystallize_enhance + enhance_moon_reaction);
+                    (1.0 + mooncrystallize_base_enhance) * (1.0 + mooncrystallize_enhance + enhance_moon_reaction) * moon_reaction_dmg_mul;
 
                 // 额外提升：基于元素精通的百分比（如 EM × 倍率）
                 let extra_em_ratio_comp = self.get_mooncrystallize_extra_em_ratio_composition(attribute);
@@ -673,6 +679,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             mooncrystallize_base_damage: self.get_mooncrystallize_base_damage_composition(attribute).0,
             direct_mooncrystallize_extra_fixed: self.get_mooncrystallize_extra_fixed_composition(attribute).0,
             independent_multiplier: independent_multiplier_comp.0,
+            independent_damage_multiplier: attribute.get_attribute_composition(AttributeName::IndependentDamageMultiplier).0,
+            moon_reaction_damage_multiplier: attribute.get_attribute_composition(AttributeName::MoonReactionDamageMultiplier).0,
 
             melt_enhance: melt_enhance_comp.0,
             vaporize_enhance: vaporize_enhance_comp.0,
@@ -770,6 +778,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             mooncrystallize_base_damage: HashMap::new(),
             direct_mooncrystallize_extra_fixed: HashMap::new(),
             independent_multiplier: HashMap::new(),
+            independent_damage_multiplier: HashMap::new(),
+            moon_reaction_damage_multiplier: HashMap::new(),
 
             bonus: HashMap::new(),
             critical: HashMap::new(),
@@ -875,6 +885,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             mooncrystallize_base_damage: HashMap::new(),
             direct_mooncrystallize_extra_fixed: HashMap::new(),
             independent_multiplier: independent_multiplier_comp.0,
+            independent_damage_multiplier: HashMap::new(),
+            moon_reaction_damage_multiplier: HashMap::new(),
 
             bonus: HashMap::new(),
             critical: HashMap::new(),

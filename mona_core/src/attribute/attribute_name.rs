@@ -158,6 +158,9 @@ pub enum AttributeName {
     CriticalBurning,        // 燃烧专属暴击率
     CriticalDamageBurning,  // 燃烧专属暴击伤害
 
+    IndependentDamageMultiplier, // 造成原本伤害%
+    MoonReactionDamageMultiplier, // 月曜反应-造成原本伤害%
+
     HPRatioBase,
     HPRatioNormalAttack,
     HPRatioChargedAttack,

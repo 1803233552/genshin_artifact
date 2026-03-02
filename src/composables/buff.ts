@@ -132,25 +132,46 @@ export function useBuff() {
         })
     }
 
+    // 生成不与现有配置组重名的新名称
+    function generateUniqueGroupName(): string {
+        const existingNames = new Set(buffConfigGroups.value.map(g => g.name))
+        let count = buffConfigGroups.value.length + 1
+        let name = `配置${count}`
+        while (existingNames.has(name)) {
+            count++
+            name = `配置${count}`
+        }
+        return name
+    }
+
     // 添加新配置组
-    function addBuffConfigGroup() {
+    function addBuffConfigGroup(copyCurrent: boolean = false) {
         // 先保存当前配置组
         syncCurrentGroupFromBuffs()
         
-        const groupCount = buffConfigGroups.value.length + 1
-        // 新配置组应该是空的
+        const activeGroup = buffConfigGroups.value[activeBuffConfigGroupIndex.value]
+        // 复制快照（仅用于存储，不用于直接还原到 buffs.value）
+        const copiedBuffs: Omit<BuffEntry, "id">[] = copyCurrent && activeGroup
+            ? deepCopy(activeGroup.buffs)
+            : []
+
         const newGroup: BuffConfigGroupSnapshot = {
-            name: `配置${groupCount}`,
-            buffs: []  // 空的buff列表
+            name: generateUniqueGroupName(),
+            buffs: copiedBuffs
         }
         buffConfigGroups.value.push(newGroup)
         
-        // 切换到新配置组，并清空当前buffs
+        // 切换到新配置组
         activeBuffConfigGroupIndex.value = buffConfigGroups.value.length - 1
         
         // 标记正在恢复，防止watch触发同步覆盖新配置组
         isRestoringGroup = true
-        buffs.value = []
+        buffs.value = copiedBuffs.map(buff => ({
+            id: idGenerator.generateId(),
+            name: buff.name,
+            config: deepCopy(buff.config),
+            lock: buff.lock
+        }))
         nextTick(() => {
             isRestoringGroup = false
         })

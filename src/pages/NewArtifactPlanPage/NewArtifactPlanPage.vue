@@ -561,12 +561,20 @@
                                     </el-icon>
                                 </template>
                             </div>
-                            <el-button
-                                :icon="IconEpPlus"
-                                class="add-config-btn"
-                                @click="addBuffConfigGroup"
-                                title="添加配置组"
-                            />
+                            <div class="add-config-btn-group">
+                                <el-button
+                                    :icon="IconEpPlus"
+                                    class="add-config-btn"
+                                    @click="addBuffConfigGroup(false)"
+                                    title="添加配置组"
+                                />
+                                <el-button
+                                    :icon="IconEpCopyDocument"
+                                    class="add-config-btn"
+                                    @click="addBuffConfigGroup(true)"
+                                    title="新建并复制当前配置"
+                                />
+                            </div>
                         </div>
                     </div>
                     
@@ -768,6 +776,7 @@ import type {ArtifactPosition, IArtifact, IArtifactWasm} from "@/types/artifact"
 import IconEpCaretRight from "~icons/ep/caret-right"
 import IconEpTools from "~icons/ep/tools"
 import IconEpPlus from "~icons/ep/plus"
+import IconEpCopyDocument from "~icons/ep/copy-document"
 import IconEpMenu from "~icons/ep/menu"
 import IconEpHistogram from "~icons/ep/histogram"
 import IconEpStarFilled from "~icons/ep/star-filled"
@@ -2015,6 +2024,11 @@ watch(() => accountStore.currentAccountId.value, () => {
             }
         }
         
+        .add-config-btn-group {
+            display: flex;
+            gap: 4px;
+        }
+
         .add-config-btn {
             padding: 6px;
             height: auto;

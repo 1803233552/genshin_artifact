@@ -12,6 +12,8 @@ use mona::enemies::Enemy;
 use mona::target_functions::TargetFunction;
 use mona::weapon::Weapon;
 use crate::applications::optimize_artifacts::algorithms::cutoff_algo2::CutoffAlgo2;
+use crate::applications::optimize_artifacts::algorithms::cutoff_algo3::CutoffAlgo3;
+use crate::applications::optimize_artifacts::algorithms::cutoff_algo4::CutoffAlgo4;
 
 pub trait SingleOptimizeAlgorithm {
     fn optimize(
@@ -33,6 +35,8 @@ pub enum SingleOptimizeAlgorithmName {
     AStar,
     Naive,
     Heuristic,
+    AStarV2,
+    AStarMobile,
     // ExtendBound80,
     // ExtendBound70,
     // ExtendBound60,
@@ -47,12 +51,24 @@ impl Default for SingleOptimizeAlgorithmName {
 
 impl SingleOptimizeAlgorithmName {
     pub fn get_algorithm(&self) -> Box<dyn SingleOptimizeAlgorithm> {
+        self.get_algorithm_with_worker(0, 1)
+    }
+
+    pub fn get_algorithm_with_worker(&self, worker_id: usize, worker_count: usize) -> Box<dyn SingleOptimizeAlgorithm> {
         match *self {
             // SingleOptimizeAlgorithmName::AStar => Box::new(AStarCutoff),
             SingleOptimizeAlgorithmName::AStar => Box::new(CutoffAlgo2 { accuracy_factor: 1.0 }),
             // SingleOptimizeAlgorithmName::Naive => Box::new(CutoffAlgorithmHeuristic { use_heuristic: false }),
             SingleOptimizeAlgorithmName::Naive => Box::new(AStarCutoff),
             SingleOptimizeAlgorithmName::Heuristic => Box::new(CutoffHeuristicPlusAStar),
+            SingleOptimizeAlgorithmName::AStarV2 => Box::new(CutoffAlgo3 {
+                accuracy_factor: 1.0,
+                worker_id,
+                worker_count,
+            }),
+            SingleOptimizeAlgorithmName::AStarMobile => Box::new(CutoffAlgo4 {
+                accuracy_factor: 1.0,
+            }),
             // SingleOptimizeAlgorithmName::ExtendBound80 => Box::new(CutoffAlgo2 { accuracy_factor: 0.8 }),
             // SingleOptimizeAlgorithmName::ExtendBound70 => Box::new(CutoffAlgo2 { accuracy_factor: 0.7 }),
             // SingleOptimizeAlgorithmName::ExtendBound60 => Box::new(CutoffAlgo2 { accuracy_factor: 0.6 }),

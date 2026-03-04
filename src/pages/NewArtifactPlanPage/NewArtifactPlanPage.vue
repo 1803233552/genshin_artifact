@@ -61,6 +61,8 @@
             ></el-alert>
             <el-radio-group v-model="algorithm">
                 <el-radio label="AStar">{{ t("calcPage.aStar") }}</el-radio>
+                <el-radio label="AStarV2">{{ t("calcPage.aStarV2") }}</el-radio>
+                <el-radio label="AStarMobile">{{ t("calcPage.aStarMobile") }}</el-radio>
 <!--                <el-radio label="Heuristic">{{t("calcPage.heuristic")}}</el-radio>-->
                 <el-radio label="Naive">{{ t("calcPage.naive") }}</el-radio>
             </el-radio-group>
@@ -743,6 +745,7 @@ import {convertArtifact} from "@util/converter"
 import {mergeArtifactConfig, newDefaultArtifactConfigForWasm} from "@util/artifacts"
 import {deepCopy} from "@/utils/common"
 import {wasmSingleOptimize} from "@/wasm/single_optimize"
+import {wasmSingleOptimizeParallel} from "@/wasm/single_optimize_parallel"
 import {createComputeResult} from "@/api/misc"
 import {deviceIsPC} from "@util/device"
 import SelectArtifact from "@/components/select/SelectArtifact.vue"
@@ -1684,7 +1687,11 @@ function handleOptimizeArtifact() {
         text: t("misc", "monaCalculating")
     })
 
-    wasmSingleOptimize(optimizeInterface, artifacts).then(results => {
+    const optimizePromise = algorithm.value === "AStarV2"
+        ? wasmSingleOptimizeParallel(optimizeInterface, artifacts)
+        : wasmSingleOptimize(optimizeInterface, artifacts)
+
+    optimizePromise.then(results => {
         const end = new Date()
         // @ts-ignore
         console.log(`time: ${(end - start) / 1000}s`)

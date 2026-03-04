@@ -79,6 +79,12 @@ pub struct OptimizeArtifactInterface {
     pub buffs: Vec<BuffInterface>,
     #[serde(default)]
     pub algorithm: SingleOptimizeAlgorithmName,
+    /// Worker index for parallel execution (0-indexed). Used by CutoffAlgo3.
+    #[serde(default)]
+    pub worker_id: Option<usize>,
+    /// Total number of workers. Used by CutoffAlgo3.
+    #[serde(default)]
+    pub worker_count: Option<usize>,
 }
 
 #[derive(Serialize, Deserialize, Default, Debug)]

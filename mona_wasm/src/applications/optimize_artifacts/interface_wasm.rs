@@ -50,7 +50,10 @@ impl OptimizeSingleWasm {
             None => &artifacts_ref
         };
 
-        let algorithm = input.algorithm.get_algorithm();
+        let algorithm = input.algorithm.get_algorithm_with_worker(
+            input.worker_id.unwrap_or(0),
+            input.worker_count.unwrap_or(1),
+        );
 
         let result = algorithm.optimize(
             &artifacts,

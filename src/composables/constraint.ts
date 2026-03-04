@@ -2,7 +2,7 @@ import type {ArtifactSetName, ArtifactStatName} from "@/types/artifact"
 import {convertArtifactName} from "@/utils/converter"
 
 export function useComputeConstraint() {
-    const algorithm = ref("AStar")
+    const algorithm = ref("AStarV2")
     const constraintArtifactSet = ref<ArtifactSetName[]>([])
     const constraintSandMainStats = ref<ArtifactStatName[]>([])
     const constraintGobletMainStats = ref<ArtifactStatName[]>([])

@@ -359,7 +359,9 @@ impl<A: Attribute> ChangeAttribute<A> for ZibaiEffect {
         attribute.set_value_by(AttributeName::ZibaiLunarDescentRate, "兹白：太阴降应用比例", self.kick2_rate);
         attribute.set_value_by(AttributeName::ZibaiC2Talent2Rate, "兹白：二命强化应用比例", self.c2_talent2_rate);
         attribute.set_value_by(AttributeName::ZibaiC1Rate, "兹白：一命应用比例", self.c1_rate);
-        attribute.set_value_by(AttributeName::ZibaiC4Rate, "兹白：四命应用比例", self.c4_rate);
+        if self.constellation >= 4 {
+            attribute.set_value_by(AttributeName::ZibaiC4Rate, "兹白：四命应用比例", self.c4_rate);
+        }
 
         // 二命：月转时隙下全队月结晶伤害+30%
         if self.interval_mode && self.constellation >= 2 {

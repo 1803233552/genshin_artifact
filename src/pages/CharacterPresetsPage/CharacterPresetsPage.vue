@@ -45,22 +45,40 @@
                     :icon="IconFa6SolidUpload"
                     @click="handleClickImport"
                 >{{ t("misc.import") }}</el-button>
+                <el-button
+                    :icon="isSortMode ? IconEpCheck : IconEpSort"
+                    @click="toggleSortMode"
+                    :type="isSortMode ? 'success' : ''"
+                >{{ isSortMode ? t("presetPage.finishSort") : t("presetPage.sort") }}</el-button>
             </el-button-group>
         </div>
 
         <div class="body" v-if="presetsLength > 0">
-            <preset-item
-                v-for="entry in allPresetsFlat"
+            <div
+                v-for="(entry, index) in displayList"
                 :key="entry.name"
-                :item="entry.item"
-                :name="entry.name"
-                :calculate-icon="false"
-                @delete="handleDeletePreset(entry.name)"
-                @download="handleDownload(entry.name)"
-                @rename="handleRenamePreset(entry.name)"
-                class="item"
-                @click="handleClickPreset(entry.name)"
-            ></preset-item>
+                class="item-wrapper"
+                :class="{ 'drag-over': isSortMode && dragOverIndex === index, 'dragging': isSortMode && dragIndex === index }"
+                :draggable="isSortMode"
+                @dragstart="isSortMode && handleDragStart(index, $event)"
+                @dragover.prevent="isSortMode && handleDragOver(index, $event)"
+                @dragleave="isSortMode && handleDragLeave()"
+                @drop="isSortMode && handleDrop(index, $event)"
+                @dragend="isSortMode && handleDragEnd()"
+            >
+                <preset-item
+                    :item="entry.item"
+                    :name="entry.name"
+                    :calculate-icon="false"
+                    :toolbar="!isSortMode"
+                    @delete="handleDeletePreset(entry.name)"
+                    @download="handleDownload(entry.name)"
+                    @rename="handleRenamePreset(entry.name)"
+                    class="item"
+                    :class="{ 'sort-cursor': isSortMode }"
+                    @click="!isSortMode && handleClickPreset(entry.name)"
+                ></preset-item>
+            </div>
         </div>
         <template v-else>
             <el-empty>
@@ -88,6 +106,8 @@ import {usePresetStore} from "@/store/pinia/preset"
 
 import IconFa6SolidUpload from "~icons/fa6-solid/upload"
 import IconFa6SolidDownload from "~icons/fa6-solid/download"
+import IconEpSort from "~icons/ep/sort"
+import IconEpCheck from "~icons/ep/check"
 import {useI18n} from "@/i18n/i18n";
 
 
@@ -196,6 +216,73 @@ function handleRenamePreset(name: string) {
 }
 
 
+// sort mode
+const isSortMode = ref(false)
+const sortableList = ref<typeof allPresetsFlat.value>([])
+const dragIndex = ref<number | null>(null)
+const dragOverIndex = ref<number | null>(null)
+
+const displayList = computed(() => {
+    return isSortMode.value ? sortableList.value : allPresetsFlat.value
+})
+
+function toggleSortMode() {
+    if (isSortMode.value) {
+        // 退出排序模式，保存排序
+        const orderedNames = sortableList.value.map(e => e.name)
+        presetStore.reorderPresets(orderedNames)
+        isSortMode.value = false
+        ElMessage.success(t("presetPage.sortSaved") || "排序已保存")
+    } else {
+        // 进入排序模式
+        sortableList.value = [...allPresetsFlat.value]
+        isSortMode.value = true
+    }
+}
+
+function handleDragStart(index: number, e: DragEvent) {
+    dragIndex.value = index
+    if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move"
+        e.dataTransfer.setData("text/plain", String(index))
+    }
+}
+
+function handleDragOver(index: number, e: DragEvent) {
+    if (dragIndex.value === null || dragIndex.value === index) {
+        dragOverIndex.value = null
+        return
+    }
+    dragOverIndex.value = index
+    if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = "move"
+    }
+}
+
+function handleDragLeave() {
+    dragOverIndex.value = null
+}
+
+function handleDrop(index: number, e: DragEvent) {
+    e.preventDefault()
+    if (dragIndex.value === null || dragIndex.value === index) {
+        dragOverIndex.value = null
+        return
+    }
+    const list = [...sortableList.value]
+    const [moved] = list.splice(dragIndex.value, 1)
+    list.splice(index, 0, moved)
+    sortableList.value = list
+    dragIndex.value = null
+    dragOverIndex.value = null
+}
+
+function handleDragEnd() {
+    dragIndex.value = null
+    dragOverIndex.value = null
+}
+
+
 // todo quick calculate
 function handleClickPreset(name: string) {
     router.push({
@@ -299,6 +386,35 @@ function handleClickPreset(name: string) {
     &:hover {
         background-color: rgb(86,69,137);
         color: white;
+    }
+}
+
+.item-wrapper {
+    width: 100%;
+    display: flex;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    transition: border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
+
+    &:not(.dragging):not(.drag-over) {
+        border-color: transparent;
+    }
+
+    &.dragging {
+        opacity: 0.4;
+    }
+
+    &.drag-over {
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+}
+
+.sort-cursor {
+    cursor: grab;
+
+    &:active {
+        cursor: grabbing;
     }
 }
 </style>

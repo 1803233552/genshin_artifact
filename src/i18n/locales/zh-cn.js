@@ -239,7 +239,10 @@ export default {
         exportAll: "导出全部",
         go: "请前往",
         toCalc: "页面添加预设",
-        wrongFormat: "导入格式错误"
+        wrongFormat: "导入格式错误",
+        sort: "排序",
+        finishSort: "完成排序",
+        sortSaved: "排序已保存"
     },
     calcPage: {
         selectArt: "选择圣遗物",

@@ -27,7 +27,8 @@ function loadPresetOrDefault(payload: any) {
 export interface PresetEntry {
     name: string,
     item: IPreset,
-    version: number
+    version: number,
+    sortOrder?: number
 }
 
 function f() {
@@ -38,10 +39,13 @@ function f() {
     }
 
     function addOrOverwrite(name: string, item: IPreset) {
+        const existingSortOrder = presets.value[name]?.sortOrder
+        const maxOrder = Object.values(presets.value).reduce((max, e) => Math.max(max, e.sortOrder ?? 0), 0)
         presets.value[name] = {
             name,
             item,
-            version: VERSION
+            version: VERSION,
+            sortOrder: existingSortOrder ?? (maxOrder + 1)
         }
     }
 
@@ -69,8 +73,22 @@ function f() {
         }
     }
 
+    function reorderPresets(orderedNames: string[]) {
+        orderedNames.forEach((name, index) => {
+            if (presets.value[name]) {
+                presets.value[name] = { ...presets.value[name], sortOrder: index }
+            }
+        })
+    }
+
     const allFlat = computed(() => {
-        return Object.values(presets.value)
+        const entries = Object.values(presets.value)
+        return [...entries].sort((a, b) => {
+            const orderA = a.sortOrder ?? 0
+            const orderB = b.sortOrder ?? 0
+            if (orderA !== orderB) return orderA - orderB
+            return a.name.localeCompare(b.name)
+        })
     })
 
     const count = computed(() => {
@@ -85,6 +103,7 @@ function f() {
         deletePreset,
         getPreset,
         renamePreset,
+        reorderPresets,
 
         allFlat,
         count

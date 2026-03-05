@@ -537,9 +537,19 @@
                                 v-for="(group, index) in buffConfigGroups"
                                 :key="index"
                                 class="config-group-item"
-                                :class="{ active: activeBuffConfigGroupIndex === index }"
+                                :class="{ 
+                                    active: activeBuffConfigGroupIndex === index,
+                                    'group-drag-over': groupDragOverIndex === index,
+                                    'group-dragging': groupDragIndex === index
+                                }"
+                                draggable="true"
                                 @click="handleSwitchBuffConfigGroup(index)"
                                 @dblclick="handleStartRenameGroup(index)"
+                                @dragstart="handleGroupDragStart(index, $event)"
+                                @dragover="handleGroupDragOver(index, $event)"
+                                @dragleave="handleGroupDragLeave"
+                                @drop="handleGroupDrop(index, $event)"
+                                @dragend="handleGroupDragEnd"
                             >
                                 <template v-if="editingGroupIndex === index">
                                     <el-input
@@ -1259,6 +1269,7 @@ const {
     deleteBuffConfigGroup,
     switchBuffConfigGroup,
     renameBuffConfigGroup,
+    reorderBuffConfigGroups,
 } = useBuff()
 
 const showSelectBuffDialog = ref(false)
@@ -1318,6 +1329,55 @@ function handleFinishRenameGroup() {
 function handleCancelRenameGroup() {
     editingGroupIndex.value = null
     editingGroupName.value = ""
+}
+
+// BUFF配置组拖拽排序
+const groupDragIndex = ref<number | null>(null)
+const groupDragOverIndex = ref<number | null>(null)
+
+function handleGroupDragStart(index: number, e: DragEvent) {
+    groupDragIndex.value = index
+    if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move"
+        e.dataTransfer.setData("text/plain", String(index))
+    }
+}
+
+function handleGroupDragOver(index: number, e: DragEvent) {
+    e.preventDefault()
+    if (groupDragIndex.value === null || groupDragIndex.value === index) {
+        groupDragOverIndex.value = null
+        return
+    }
+    groupDragOverIndex.value = index
+    if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = "move"
+    }
+}
+
+function handleGroupDragLeave() {
+    groupDragOverIndex.value = null
+}
+
+function handleGroupDrop(index: number, e: DragEvent) {
+    e.preventDefault()
+    if (groupDragIndex.value === null || groupDragIndex.value === index) {
+        groupDragOverIndex.value = null
+        return
+    }
+    // 构造新顺序
+    const len = buffConfigGroups.value.length
+    const order = Array.from({ length: len }, (_, i) => i)
+    const [moved] = order.splice(groupDragIndex.value, 1)
+    order.splice(index, 0, moved)
+    reorderBuffConfigGroups(order)
+    groupDragIndex.value = null
+    groupDragOverIndex.value = null
+}
+
+function handleGroupDragEnd() {
+    groupDragIndex.value = null
+    groupDragOverIndex.value = null
 }
 
 
@@ -1998,6 +2058,15 @@ watch(() => accountStore.currentAccountId.value, () => {
                         color: white;
                     }
                 }
+            }
+            
+            &.group-dragging {
+                opacity: 0.4;
+            }
+            
+            &.group-drag-over {
+                border-color: #67c23a;
+                box-shadow: 0 0 0 2px rgba(103, 194, 58, 0.3);
             }
             
             .group-name {

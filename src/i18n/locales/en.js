@@ -237,7 +237,10 @@ export default {
         exportAll: "Export All",
         go: "Please go to",
         toCalc: "page to add new presets",
-        wrongFormat: "Wrong format"
+        wrongFormat: "Wrong format",
+        sort: "Sort",
+        finishSort: "Done",
+        sortSaved: "Sort order saved"
     },
     calcPage: {
         selectArt: "Select Artifact",

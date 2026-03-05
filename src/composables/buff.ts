@@ -211,6 +211,19 @@ export function useBuff() {
         buffConfigGroups.value[groupIndex].name = newName
     }
 
+    // 重新排序配置组
+    function reorderBuffConfigGroups(newOrder: number[]) {
+        const oldGroups = [...buffConfigGroups.value]
+        const reordered = newOrder.map(i => oldGroups[i]).filter(Boolean)
+        if (reordered.length !== oldGroups.length) return
+        
+        // 找到当前激活组在新顺序中的位置
+        const oldActiveGroup = oldGroups[activeBuffConfigGroupIndex.value]
+        buffConfigGroups.value = reordered
+        const newActiveIndex = reordered.indexOf(oldActiveGroup)
+        activeBuffConfigGroupIndex.value = newActiveIndex >= 0 ? newActiveIndex : 0
+    }
+
     return {
         buffs,
         buffConfigGroups,
@@ -227,6 +240,7 @@ export function useBuff() {
         deleteBuffConfigGroup,
         switchBuffConfigGroup,
         renameBuffConfigGroup,
+        reorderBuffConfigGroups,
         syncCurrentGroupFromBuffs,
         restoreBuffsFromGroup,
     }

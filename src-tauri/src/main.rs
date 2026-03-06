@@ -412,8 +412,11 @@ fn main() {
     tauri::Builder::default()
         .plugin(WindowStateBuilder::default().build())
         .setup(|app| {
-            // 在无边框模式下，插件有时会在窗口显示前恢复状态
-            // 确保窗口在 setup 完成后是正常的
+            // window-state 插件可能会在恢复状态时将 decorations 改为 true
+            // 此处强制确保无边框，防止出现双标题栏
+            if let Some(window) = app.get_window("main") {
+                let _ = window.set_decorations(false);
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

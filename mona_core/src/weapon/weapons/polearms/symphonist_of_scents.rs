@@ -1,7 +1,7 @@
 use crate::attribute::{Attribute, AttributeCommon, AttributeName};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::common::i18n::locale;
-use crate::common::item_config_type::ItemConfig;
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::common::WeaponType;
 use crate::weapon::weapon_base_atk::WeaponBaseATKFamily;
 use crate::weapon::weapon_common_data::WeaponCommonData;
@@ -79,7 +79,7 @@ impl WeaponTrait for SymphonistOfScents {
                 zh_cn: "处于队伍后台时间比例",
                 en: "Off-field Time Ratio",
             ),
-            config: ItemConfig::RATE01_TYPE
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         },
         ItemConfig {
             name: "sweet_echoes_rate",
@@ -87,7 +87,7 @@ impl WeaponTrait for SymphonistOfScents {
                 zh_cn: "「甘美回奏」效果时间比例",
                 en: "\"Sweet Echoes\" Effect Time Ratio",
             ),
-            config: ItemConfig::RATE01_TYPE
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         }
     ]);
 

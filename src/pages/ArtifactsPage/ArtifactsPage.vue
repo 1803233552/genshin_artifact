@@ -455,7 +455,8 @@ async function handleImportFromClipboard() {
         try {
             const data = JSON.parse(trimmedText);
             const isArray = Array.isArray(data);
-            const hasArtifacts = data && (data.artifacts || (isArray && data.length > 0 && (data[0].set || data[0].setName)));
+            const isMonaFormat = !isArray && (data.flower || data.feather || data.sand || data.cup || data.head);
+            const hasArtifacts = data && (data.artifacts || (isArray && data.length > 0 && (data[0].set || data[0].setName)) || isMonaFormat);
 
             if (!hasArtifacts) {
                 ElMessage.error(t("artPage.wrongFormat"));

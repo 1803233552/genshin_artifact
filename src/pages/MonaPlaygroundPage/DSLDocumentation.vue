@@ -800,6 +800,14 @@ burst_total = burst1.normal.e
 
 result = skill_total + illusion_total + burst_total</code></pre>
 
+                    <h3>目标伤害接近</h3>
+                    <pre><code>// 让暴击伤害接近目标值
+dmg e = Yelan.E1
+target = 40000
+diff = abs(e.normal.c - target)
+result = 1 / (diff + 1)</code></pre>
+                    <p>💡 使用惩罚函数让优化器寻找最接近目标伤害的配置。差值越小,result越大,越容易被优化器选中。</p>
+
                     <h3>注意事项</h3>
                     <ul>
                         <li>⚠️ 不是所有技能都有反应伤害,访问不存在的反应类型会报错</li>

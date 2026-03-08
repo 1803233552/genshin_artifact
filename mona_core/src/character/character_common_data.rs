@@ -52,23 +52,23 @@ impl CharacterCommonData {
         }
     }
 
-    pub fn base_value(array: &[i32; 15], level: usize, ascend: bool) -> f64 {
+    pub fn base_value(array: &[f64; 15], level: usize, ascend: bool) -> f64 {
         if level < 20 || (level == 20 && !ascend) {
-            (level - 1) as f64 * (array[1] - array[0]) as f64 / 19.0 + array[0] as f64
+            (level - 1) as f64 * (array[1] - array[0]) / 19.0 + array[0]
         } else if level < 40 || (level == 40 && !ascend) {
-            (level - 20) as f64 * (array[3] - array[2]) as f64 / 20.0 + array[2] as f64
+            (level - 20) as f64 * (array[3] - array[2]) / 20.0 + array[2]
         } else if level < 50 || (level == 50 && !ascend) {
-            (level - 40) as f64 * (array[5] - array[4]) as f64 / 10.0 + array[4] as f64
+            (level - 40) as f64 * (array[5] - array[4]) / 10.0 + array[4]
         } else if level < 60 || (level == 60 && !ascend) {
-            (level - 50) as f64 * (array[7] - array[6]) as f64 / 10.0 + array[6] as f64
+            (level - 50) as f64 * (array[7] - array[6]) / 10.0 + array[6]
         } else if level < 70 || (level == 70 && !ascend) {
-            (level - 60) as f64 * (array[9] - array[8]) as f64 / 10.0 + array[8] as f64
+            (level - 60) as f64 * (array[9] - array[8]) / 10.0 + array[8]
         } else if level < 80 || (level == 80 && !ascend) {
-            (level - 70) as f64 * (array[11] - array[10]) as f64 / 10.0 + array[10] as f64
+            (level - 70) as f64 * (array[11] - array[10]) / 10.0 + array[10]
         } else if level < 90 || (level == 90 && !ascend) {
-            (level - 80) as f64 * (array[13] - array[12]) as f64 / 10.0 + array[12] as f64
+            (level - 80) as f64 * (array[13] - array[12]) / 10.0 + array[12]
         } else {
-            (level - 90) as f64 * (array[14] - array[13]) as f64 / 10.0 + array[13] as f64
+            (level - 90) as f64 * (array[14] - array[13]) / 10.0 + array[13]
         }
     }
 

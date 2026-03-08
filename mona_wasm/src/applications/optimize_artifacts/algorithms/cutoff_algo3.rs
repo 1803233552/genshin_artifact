@@ -539,7 +539,9 @@ impl<'a> CutoffAlgo3Helper<'a> {
                     }
 
                     let attribute = value_fn.get_attribute(&arts);
-                    if value_fn.check_attribute_attribute(&attribute) {
+                    if value_fn.check_attribute_attribute(&attribute)
+                        && value_fn.constraint.check_set_satisfied(&arts)
+                    {
                         let score = value_fn.score_attribute(&attribute, &arts);
                         let art_ids = [
                             arts[0].id, arts[1].id, arts[2].id,

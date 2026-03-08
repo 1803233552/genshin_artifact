@@ -38,19 +38,26 @@ impl ConstraintConfig {
         }
     }
 
-    // pub fn need_optimization(&self) -> bool {
-    //     if !self.is_any() {
-    //         false
-    //     } else {
-    //         // let recharge_min = self.recharge_min.unwrap_or(1.0);
-    //         // let em_min = self.em_min.unwrap_or(0.0);
-    //         // let crit_min = self.crit_min.unwrap_or(0.0);
-    //         // let crit_dmg_min = self.crit_dmg_min.unwrap_or(0.0);
-    //         //
-    //         // let has_min = recharge_min > 1.0 || em_min > 0.0 || crit_min > 0.0 || crit_dmg_min > 0.0;
-    //         // !has_min
-    //     }
-    // }
+    /// Check whether a combination of artifacts satisfies the set constraint.
+    pub fn check_set_satisfied(&self, arts: &[&Artifact]) -> bool {
+        match &self.set_mode {
+            None | Some(ConstraintSetMode::Any) => true,
+            Some(ConstraintSetMode::Set4(s)) => {
+                arts.iter().filter(|a| a.set_name == *s).count() >= 4
+            },
+            Some(ConstraintSetMode::Set22(s1, s2)) => {
+                if s1 == s2 {
+                    arts.iter().filter(|a| a.set_name == *s1).count() >= 4
+                } else {
+                    arts.iter().filter(|a| a.set_name == *s1).count() >= 2
+                        && arts.iter().filter(|a| a.set_name == *s2).count() >= 2
+                }
+            },
+            Some(ConstraintSetMode::Set2(s)) => {
+                arts.iter().filter(|a| a.set_name == *s).count() >= 2
+            },
+        }
+    }
 }
 
 impl Default for ConstraintConfig {

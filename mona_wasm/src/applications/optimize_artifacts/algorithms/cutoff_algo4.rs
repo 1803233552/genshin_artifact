@@ -357,8 +357,10 @@ impl<'a> CutoffAlgo4Helper<'a> {
                         arts_opt[0].unwrap(), arts_opt[1].unwrap(), arts_opt[2].unwrap(),
                         arts_opt[3].unwrap(), arts_opt[4].unwrap(),
                     ];
-                    if let Some(score) = evaluator.evaluate(&a) {
-                        rc.push_result([a[0].id, a[1].id, a[2].id, a[3].id, a[4].id], score);
+                    if evaluator.constraint.check_set_satisfied(&a as &[&Artifact]) {
+                        if let Some(score) = evaluator.evaluate(&a) {
+                            rc.push_result([a[0].id, a[1].id, a[2].id, a[3].id, a[4].id], score);
+                        }
                     }
                 }
             }

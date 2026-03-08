@@ -40,6 +40,7 @@ pub enum TargetFunctionName {
     EscoffierDefault,
     FischlDefault,
     GanyuDefault,
+    GamingDefault,
     GorouDefault,
     HuTaoDefault,
     JeanDefault,

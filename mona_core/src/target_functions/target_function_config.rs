@@ -21,6 +21,7 @@ pub enum TargetFunctionConfig {
     BennettDefault { recharge_demand: f64 },
     GanyuDefault { melt_rate: f64 },
     GorouDefault { recharge_demand: f64 },
+    GamingDefault { melt_rate: f64, vaporize_rate: f64 },
     DilucDefault { melt_rate: f64, vaporize_rate: f64 },
     DionaDefault { recharge_demand: f64 },
     // ExpectationConfig { element: Element, skill_type: SkillType }

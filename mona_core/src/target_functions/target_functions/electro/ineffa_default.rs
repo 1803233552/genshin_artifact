@@ -55,10 +55,11 @@ impl TargetFunction for IneffaDefaultTargetFunction {
         unimplemented!()
     }
 
-    fn get_default_artifact_config(&self, team_config: &TeamQuantization) -> ArtifactEffectConfig {
+    fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
         ArtifactEffectConfigBuilder::new()
             .realm_mirror_night(2, 1)
             .spin_moon_serenade(2, 1)
+            .aubade_of_morningstar_and_moon(1.0, true)
             .build()
     }
 

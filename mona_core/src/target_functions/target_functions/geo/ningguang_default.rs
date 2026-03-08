@@ -96,6 +96,7 @@ impl TargetFunction for NingguangDefaultTargetFunction {
             .husk_of_opulent_dreams(3.0)
             .retracing_bolide(0.5)
             .shimenawas_reminiscence(0.7)
+            .nighttime_whispers_in_the_echoing_woods(1.0, 1.0)
             .build()
     }
 

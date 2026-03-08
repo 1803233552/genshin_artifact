@@ -49,6 +49,7 @@ impl TargetFunction for FurinaDefaultTargetFunction {
     fn get_default_artifact_config(&self, team_config: &TeamQuantization) -> ArtifactEffectConfig {
         ArtifactEffectConfigBuilder::new()
             .golden_troupe(1.0)
+            .marechaussee_hunter(3.0)
             .build()
     }
 

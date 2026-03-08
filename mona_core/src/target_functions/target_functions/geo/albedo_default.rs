@@ -96,6 +96,7 @@ impl TargetFunction for AlbedoDefaultTargetFunction {
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
         ArtifactEffectConfigBuilder::new()
             .husk_of_opulent_dreams(4.0)
+            .golden_troupe(1.0)
             .build()
     }
 

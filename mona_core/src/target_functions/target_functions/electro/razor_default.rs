@@ -94,6 +94,7 @@ impl TargetFunction for RazorDefaultTargetFunction {
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
         ArtifactEffectConfigBuilder::new()
             .pale_flame(1.0, 0.1)
+            .a_day_carved_from_rising_winds(1.0, true)
             .build()
     }
 

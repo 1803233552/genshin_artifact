@@ -93,6 +93,8 @@ impl TargetFunction for XiaoDefaultTargetFunction {
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
         ArtifactEffectConfigBuilder::new()
             .vermillion_hereafter(0.9, 4.0)
+            .marechaussee_hunter(3.0)
+            .long_nights_oath(5.0)
             .build()
     }
 

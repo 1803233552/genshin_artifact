@@ -128,10 +128,11 @@ impl TargetFunction for DilucDefaultTargetFunction {
         unimplemented!()
     }
 
-    fn get_default_artifact_config(&self, team_config: &TeamQuantization) -> ArtifactEffectConfig {
+    fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
         ArtifactEffectConfigBuilder::new()
             .crimson_witch_of_flames(3.0)
             .echoes_of_an_offering_avg()
+            .long_nights_oath(5.0)
             .build()
     }
 

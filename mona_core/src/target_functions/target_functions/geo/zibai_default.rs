@@ -16,7 +16,7 @@ use crate::artifacts::Artifact;
 use crate::enemies::Enemy;
 use crate::character::characters::geo::zibai::Zibai;
 use crate::character::skill_config::CharacterSkillConfig;
-use crate::artifacts::effect_config::ArtifactEffectConfig;
+use crate::artifacts::effect_config::{ArtifactEffectConfig, ArtifactEffectConfigBuilder};
 
 pub struct ZibaiDefaultTargetFunction;
 
@@ -79,7 +79,9 @@ impl TargetFunction for ZibaiDefaultTargetFunction {
     }
 
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
-        ArtifactEffectConfig::default()
+        ArtifactEffectConfigBuilder::new()
+            .realm_mirror_night(2, 1)
+            .build()
     }
 
     fn target(&self, attribute: &crate::attribute::SimpleAttributeGraph2, character: &Character<crate::attribute::SimpleAttributeGraph2>, _weapon: &Weapon<crate::attribute::SimpleAttributeGraph2>, _artifacts: &[&Artifact], enemy: &Enemy) -> f64 {

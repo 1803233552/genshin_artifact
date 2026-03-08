@@ -51,7 +51,9 @@ impl TargetFunction for DurinDefaultTargetFunction {
     }
 
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
-        ArtifactEffectConfig::default()
+        ArtifactEffectConfigBuilder::new()
+            .a_day_carved_from_rising_winds(1.0, true)
+            .build()
     }
 
     fn target(

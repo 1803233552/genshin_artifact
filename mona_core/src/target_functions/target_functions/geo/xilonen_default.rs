@@ -1,8 +1,9 @@
 use crate::artifacts::Artifact;
-use crate::artifacts::effect_config::ArtifactEffectConfig;
+use crate::artifacts::effect_config::{ArtifactEffectConfig, ArtifactEffectConfigBuilder};
 use crate::attribute::{AttributeCommon, SimpleAttributeGraph2};
 use crate::character::{Character, CharacterName};
 use crate::character::character_common_data::CharacterCommonData;
+use crate::common::Element;
 use crate::common::i18n::locale;
 use crate::common::item_config_type::ItemConfig;
 use crate::enemies::Enemy;
@@ -21,8 +22,11 @@ impl TargetFunction for XilonenDefaultTargetFunction {
         unimplemented!()
     }
 
-    fn get_default_artifact_config(&self, team_config: &TeamQuantization) -> ArtifactEffectConfig {
-        Default::default()
+    fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
+        ArtifactEffectConfigBuilder::new()
+            .obsidian_codex(1.0, 1.0)
+            .scroll_of_the_hero_of_cinder_city(Element::Geo, 1.0, 1.0)
+            .build()
     }
 
     fn target(&self, attribute: &SimpleAttributeGraph2, character: &Character<SimpleAttributeGraph2>, weapon: &Weapon<SimpleAttributeGraph2>, artifacts: &[&Artifact], enemy: &Enemy) -> f64 {

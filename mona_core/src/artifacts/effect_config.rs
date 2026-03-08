@@ -502,9 +502,53 @@ impl ArtifactEffectConfigBuilder {
         self
     }
 
+    pub fn scroll_of_the_hero_of_cinder_city(&mut self, element: Element, rate1: f64, rate2: f64) -> &mut Self {
+        self.config.config_scroll_of_the_hero_of_cinder_city.elements = ConfigElements8Multi::from_element(element);
+        self.config.config_scroll_of_the_hero_of_cinder_city.rate1 = rate1;
+        self.config.config_scroll_of_the_hero_of_cinder_city.rate2 = rate2;
+        self
+    }
+
     pub fn obsidian_codex(&mut self, set2_rate: f64, set4_rate: f64) -> &mut Self {
         self.config.config_obsidian_codex.set2_rate = set2_rate;
         self.config.config_obsidian_codex.set4_rate = set4_rate;
+        self
+    }
+
+    pub fn fragment_of_harmonic_whimsy(&mut self, stack: f64) -> &mut Self {
+        self.config.config_fragment_of_harmonic_whimsy.level = stack;
+        self
+    }
+
+    pub fn marechaussee_hunter(&mut self, stack: f64) -> &mut Self {
+        self.config.config_marechaussee_hunter.stack = stack;
+        self
+    }
+
+    pub fn vourukashas_glow(&mut self, stack: f64) -> &mut Self {
+        self.config.config_vourukashas_glow.stack = stack;
+        self
+    }
+
+    pub fn unfinished_reverie(&mut self, rate: f64) -> &mut Self {
+        self.config.config_unfinished_reverie.rate = rate;
+        self
+    }
+
+    pub fn long_nights_oath(&mut self, stack: f64) -> &mut Self {
+        self.config.config_long_nights_oath.level = stack;
+        self
+    }
+
+    pub fn the_refinery_end(&mut self, rate1: f64, rate2: f64) -> &mut Self {
+        self.config.config_finale_of_the_deep_galleries.rate1 = rate1;
+        self.config.config_finale_of_the_deep_galleries.rate2 = rate2;
+        self
+    }
+
+    pub fn nighttime_whispers_in_the_echoing_woods(&mut self, rate1: f64, rate2: f64) -> &mut Self {
+        self.config.config_nighttime_whispers_in_the_echoing_woods.rate1 = rate1;
+        self.config.config_nighttime_whispers_in_the_echoing_woods.rate2 = rate2;
         self
     }
 }

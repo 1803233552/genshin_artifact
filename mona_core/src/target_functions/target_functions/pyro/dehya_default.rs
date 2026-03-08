@@ -100,6 +100,7 @@ impl TargetFunction for DehyaDefaultTargetFunction {
         ArtifactEffectConfigBuilder::new()
             .crimson_witch_of_flames(1.0)
             .echoes_of_an_offering_avg()
+            .marechaussee_hunter(3.0)
             .build()
     }
 

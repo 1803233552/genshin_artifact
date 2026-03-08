@@ -1,5 +1,5 @@
 use crate::artifacts::Artifact;
-use crate::artifacts::effect_config::ArtifactEffectConfig;
+use crate::artifacts::effect_config::{ArtifactEffectConfig, ArtifactEffectConfigBuilder};
 use crate::attribute::{Attribute, AttributeName, SimpleAttributeGraph2};
 use crate::character::{Character, CharacterName};
 use crate::character::character_common_data::CharacterCommonData;
@@ -81,7 +81,11 @@ impl TargetFunction for ColumbinaDefaultTargetFunction {
     }
 
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
-        Default::default()
+        ArtifactEffectConfigBuilder::new()
+            .realm_mirror_night(2, 1)
+            .spin_moon_serenade(2, 1)
+            .aubade_of_morningstar_and_moon(1.0, true)
+            .build()
     }
 
     fn target(&self, attribute: &SimpleAttributeGraph2, character: &Character<SimpleAttributeGraph2>, _weapon: &Weapon<SimpleAttributeGraph2>, _artifacts: &[&Artifact], enemy: &Enemy) -> f64 {

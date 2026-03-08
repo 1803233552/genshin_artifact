@@ -49,6 +49,21 @@ impl ConfigElements8Multi {
         }
         ret
     }
+
+    pub fn from_element(element: Element) -> Self {
+        let mut ret = Self::default();
+        match element {
+            Element::Pyro => ret.pyro = true,
+            Element::Electro => ret.electro = true,
+            Element::Dendro => ret.dendro = true,
+            Element::Cryo => ret.cryo = true,
+            Element::Anemo => ret.anemo = true,
+            Element::Geo => ret.geo = true,
+            Element::Hydro => ret.hydro = true,
+            Element::Physical => ret.physical = true,
+        }
+        ret
+    }
 }
 
 impl Serialize for ConfigElements8Multi {

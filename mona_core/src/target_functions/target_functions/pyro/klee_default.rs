@@ -115,6 +115,7 @@ impl TargetFunction for KleeDefaultTargetFunction {
         ArtifactEffectConfigBuilder::new()
             .crimson_witch_of_flames(1.0)
             .echoes_of_an_offering_avg()
+            .a_day_carved_from_rising_winds(1.0, true)
             .build()
     }
 

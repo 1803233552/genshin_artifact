@@ -63,9 +63,9 @@ pub const INEFFA_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     name: CharacterName::Ineffa,
     internal_name: "Ineffa",
     element: Element::Electro,
-    hp: [982, 2547, 3389, 5071, 5669, 6523, 7320, 8182, 8780, 9650, 10249, 11128, 11727, 12613, 13510],
-    atk: [26, 67, 89, 133, 149, 171, 192, 214, 230, 253, 268, 291, 307, 330, 404],  // Converted from 25.7 base
-    def: [64, 167, 222, 333, 372, 428, 480, 537, 576, 633, 673, 730, 770, 828, 887],
+    hp: [982.0, 2547.0, 3389.0, 5071.0, 5669.0, 6523.0, 7320.0, 8182.0, 8780.0, 9650.0, 10249.0, 11128.0, 11727.0, 12613.0, 13510.0],
+    atk: [26.0, 67.0, 89.0, 133.0, 149.0, 171.0, 192.0, 214.0, 230.0, 253.0, 268.0, 291.0, 307.0, 330.0, 404.0],  // Converted from 25.7 base
+    def: [64.0, 167.0, 222.0, 333.0, 372.0, 428.0, 480.0, 537.0, 576.0, 633.0, 673.0, 730.0, 770.0, 828.0, 887.0],
     sub_stat: CharacterSubStatFamily::CriticalRate192,
     weapon_type: WeaponType::Polearm,
     star: 5,

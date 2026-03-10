@@ -184,6 +184,7 @@ pub enum BuffName {
     KeyOfKhajNisut,
     PeakPatrolSong,
     NightweaversLookingGlass,
+    StarcallersWatch,
     
 
     ResonancePyro2,

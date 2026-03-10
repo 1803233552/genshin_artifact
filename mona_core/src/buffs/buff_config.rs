@@ -138,6 +138,7 @@ pub enum BuffConfig {
     KeyOfKhajNisut { refine: usize, hp: f64 },
     PeakPatrolSong { refine: usize, rate: f64, def: f64 },
     NightweaversLookingGlass { refine: usize, northernmost_runo_active: bool, crescent_verse_active: bool },
+    StarcallersWatch { refine: usize, rate: f64 },
     AthameArtis { refine: usize, magus: bool },
 
     AlbedoWitchEve { isotoma_team_rate: f64, fumo_team_rate: f64, def: f64 },

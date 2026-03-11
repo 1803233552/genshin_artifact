@@ -2,6 +2,7 @@ use crate::artifacts::artifact_trait::{ArtifactMetaData, ArtifactTrait};
 use crate::artifacts::{ArtifactSetName, effect_config::ArtifactEffectConfig};
 use crate::artifacts::effect::ArtifactEffect;
 use crate::attribute::{Attribute, AttributeName};
+use crate::attribute::attribute::AttributeCommon;
 use crate::character::character_common_data::CharacterCommonData;
 use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 
@@ -12,10 +13,10 @@ pub struct ADayCarvedFromRisingWindsEffect {
 
 impl<A: Attribute> ArtifactEffect<A> for ADayCarvedFromRisingWindsEffect {
     fn effect2(&self, attribute: &mut A) {
-        attribute.set_value_by(AttributeName::ATKPercentage, "风起之日2", 0.18);
+        attribute.add_atk_percentage("风起之日2", 0.18);
     }
     fn effect4(&self, attribute: &mut A) {
-        attribute.set_value_by(AttributeName::ATKPercentage, "风起之日4", 0.25 * self.rate);
+        attribute.add_atk_percentage("风起之日4", 0.25 * self.rate);
         if self.is_completed_witch_homework {
             attribute.set_value_by(AttributeName::CriticalBase, "风起之日4", 0.20 * self.rate);
         }

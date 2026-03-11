@@ -72,6 +72,7 @@ damage_enum!(
     E3
     Q1
     QHeal1
+    C2Burst
 );
 
 impl ArlecchinoDamageEnum {
@@ -81,7 +82,7 @@ impl ArlecchinoDamageEnum {
         }
         use ArlecchinoDamageEnum::*;
         match *self {
-            E1 | E2 | E3 | Q1 => Element::Pyro,
+            E1 | E2 | E3 | Q1 | C2Burst => Element::Pyro,
             _ => Element::Physical
         }
     }
@@ -94,7 +95,8 @@ impl ArlecchinoDamageEnum {
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             E1 | E2 | E3 => SkillType::ElementalSkill,
-            Q1 | QHeal1 => SkillType::ElementalBurst
+            Q1 | QHeal1 => SkillType::ElementalBurst,
+            C2Burst => SkillType::NoneType
         }
     }
 }
@@ -187,6 +189,7 @@ impl CharacterTrait for Arlecchino {
             ArlecchinoDamageEnum
             Q1 locale!(zh_cn: "技能伤害", en: "Skill DMG")
             QHeal1 locale!(zh_cn: "回复量", en: "Amount of HP Restored")
+            C2Burst locale!(zh_cn: "厄月血火·二命", en: "Bloody Moon Fire C2 DMG")
         ),
     };
 
@@ -243,6 +246,7 @@ impl CharacterTrait for Arlecchino {
                 E2 => ARLECCHINO_SKILL.e_dmg2[s2],
                 E3 => ARLECCHINO_SKILL.e_dmg3[s2],
                 Q1 => ARLECCHINO_SKILL.q_dmg1[s3],
+                C2Burst => 9.0,
                 _ => 0.0
             };
             let is_pyro = bond_of_life >= 0.3;

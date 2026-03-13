@@ -156,6 +156,8 @@ pub enum BuffConfig {
     ScrollOfTheHeroOfCinderCity4 { elements: ConfigElements8Multi, rate1: f64, rate2: f64 },
     SpinMoonSerenade { rate: f64, mode: usize },
     RealmMirrorNight { rate: f64 },
+    SymphonistOfScents { rate: f64 },
+    FracturedHalo { rate: f64 },
 
     NoConfig,
 }

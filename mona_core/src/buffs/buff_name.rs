@@ -204,4 +204,6 @@ pub enum BuffName {
     ScrollOfTheHeroOfCinderCity4,
     SpinMoonSerenade,
     RealmMirrorNight,
+    SymphonistOfScents,
+    FracturedHalo,
 }

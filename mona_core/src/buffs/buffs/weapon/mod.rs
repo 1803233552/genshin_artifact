@@ -19,3 +19,5 @@ pub use sword::peak_patrol_song::BuffPeakPatrolSong;
 pub use sword::athame_artis::BuffAthameArtis;
 pub use catalyst::nightweavers_looking_glass::BuffNightweaversLookingGlass;
 pub use catalyst::starcallers_watch::BuffStarcallersWatch;
+pub use polearm::symphonist_of_scents::BuffSymphonistOfScents;
+pub use polearm::fractured_halo::BuffFracturedHalo;

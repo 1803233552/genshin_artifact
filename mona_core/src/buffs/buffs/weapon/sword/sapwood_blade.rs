@@ -38,7 +38,14 @@ impl BuffMeta for BuffSapwoodBlade {
 
     #[cfg(not(target_family = "wasm"))]
     const CONFIG: Option<&'static [ItemConfig]> = Some(&[
-        ItemConfig::REFINE,
+        ItemConfig {
+            name: "refine",
+            title: crate::common::i18n::locale!(
+                zh_cn: "精炼",
+                en: "Refine",
+            ),
+            config: ItemConfigType::IntInput { min: 1, max: 5, default: 5 },
+        },
         ItemConfig {
             name: "rate",
             title: crate::common::i18n::locale!(
@@ -52,7 +59,7 @@ impl BuffMeta for BuffSapwoodBlade {
     fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
         let (refine, rate) = match *b {
             BuffConfig::SapwoodBlade { refine, rate } => (refine, rate),
-            _ => (1, 0.0)
+            _ => (5, 1.0)
         };
 
         Box::new(BuffSapwoodBlade {

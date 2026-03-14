@@ -10,14 +10,15 @@ use crate::weapon::WeaponName;
 
 pub struct BuffHakushinRing {
     pub refine: usize,
-    pub element: Element
+    pub element: Element,
+    pub ratio: f64,
 }
 
 impl<A: Attribute> Buff<A> for BuffHakushinRing {
     fn change_attribute(&self, attribute: &mut A) {
         let bonus_name = AttributeName::bonus_name_by_element(self.element);
         let refine = self.refine as f64;
-        attribute.set_value_by(bonus_name, "BUFF: 白辰之环", refine * 0.025 + 0.075);
+        attribute.set_value_by(bonus_name, "BUFF: 白辰之环", (refine * 0.025 + 0.075) * self.ratio);
     }
 }
 
@@ -40,7 +41,14 @@ impl BuffMeta for BuffHakushinRing {
 
     #[cfg(not(target_family = "wasm"))]
     const CONFIG: Option<&'static [ItemConfig]> = Some(&[
-        ItemConfig::REFINE,
+        ItemConfig {
+            name: "refine",
+            title: crate::common::i18n::locale!(
+                zh_cn: "精炼",
+                en: "Refine",
+            ),
+            config: ItemConfigType::IntInput { min: 1, max: 5, default: 5 },
+        },
         ItemConfig {
             name: "element",
             title: crate::common::i18n::locale!(
@@ -48,17 +56,25 @@ impl BuffMeta for BuffHakushinRing {
                 en: "Element",
             ),
             config: ItemConfigType::Element8 { default: Element::Electro }
+        },
+        ItemConfig {
+            name: "ratio",
+            title: crate::common::i18n::locale!(
+                zh_cn: "应用比例",
+                en: "Apply Ratio",
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 },
         }
     ]);
 
     fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
-        let (refine, element) = match *b {
-            BuffConfig::HakushinRing { refine, element } => (refine, element),
-            _ => (1, Element::Electro)
+        let (refine, element, ratio) = match *b {
+            BuffConfig::HakushinRing { refine, element, ratio } => (refine, element, ratio),
+            _ => (5, Element::Electro, 1.0)
         };
 
         Box::new(BuffHakushinRing {
-            refine, element
+            refine, element, ratio
         })
     }
 }

@@ -5,6 +5,42 @@ import type {IBuffWasm} from "@/types/preset"
 import {deepCopy} from "@/utils/common"
 import {ref, computed, nextTick, watch} from "vue"
 
+// 根据当前 buffData 定义，对旧的 config 做补全和清理
+// - 新增字段：用默认值填充
+// - 已删除字段：丢弃
+// - 已有字段：保留用户设置
+function sanitizeBuffConfig(name: string, config: any): any {
+    const data = buffData[name]
+    if (!data) return config
+
+    // NoConfig 类型
+    if (data.config.length === 0) {
+        return "NoConfig"
+    }
+
+    // 构建默认 config
+    const defaultConfig: any = {}
+    for (const c of data.config) {
+        defaultConfig[c.name] = c.default
+    }
+
+    // 如果旧 config 不是对象结构（比如从 NoConfig 变成了有配置的），直接用默认
+    if (typeof config !== "object" || config === null || !config[name]) {
+        return { [name]: defaultConfig }
+    }
+
+    // 以默认值为底，用旧值中仍存在的字段覆盖
+    const oldFields = config[name]
+    const merged: any = { ...defaultConfig }
+    for (const key of Object.keys(defaultConfig)) {
+        if (key in oldFields) {
+            merged[key] = oldFields[key]
+        }
+    }
+
+    return { [name]: merged }
+}
+
 export interface BuffConfigGroup {
     name: string,
     config: any,
@@ -45,7 +81,7 @@ export function useBuff() {
         for (let buff of buffsUnlocked.value) {
             temp.push({
                 name: buff.name,
-                config: buff.config
+                config: sanitizeBuffConfig(buff.name, buff.config)
             })
         }
         return temp

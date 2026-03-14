@@ -20,22 +20,52 @@
                     :name="genre"
                     class="tab-pane mona-scroll"
                 >
-                    <div
-                        v-for="buff in buffByGenre[genre]"
-                        :key="buff.name"
-                        class="buff-item"
-                        @click="handleClick(buff.name)"
-                    >
-                        <img :src="buff.badge" class="buff-image" >
-                        <div class="detail-right">
-                            <p class="buff-name">{{ buff.title }}</p>
-                            <p class="buff-description" v-html="buff.description"></p>
+                    <!-- Character tab: two-column layout with character sidebar -->
+                    <div v-if="genre === 'Character'" class="character-tab-layout">
+                        <div class="character-sidebar mona-scroll">
+                            <div
+                                v-for="char in characterList"
+                                :key="char.badge"
+                                class="character-sidebar-item"
+                                @click="handleClickCharacter(char.buffNames)"
+                            >
+                                <img :src="char.badge" class="character-sidebar-image" >
+                                <span class="character-sidebar-name">{{ char.characterName }}</span>
+                            </div>
                         </div>
-                        
+                        <div class="character-buff-list mona-scroll">
+                            <div
+                                v-for="buff in buffByGenre[genre]"
+                                :key="buff.name"
+                                class="buff-item"
+                                @click="handleClick(buff.name)"
+                            >
+                                <img :src="buff.badge" class="buff-image" >
+                                <div class="detail-right">
+                                    <p class="buff-name">{{ buff.title }}</p>
+                                    <p class="buff-description" v-html="buff.description"></p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                    <!-- Other tabs: original flat list -->
+                    <template v-else>
+                        <div
+                            v-for="buff in buffByGenre[genre]"
+                            :key="buff.name"
+                            class="buff-item"
+                            @click="handleClick(buff.name)"
+                        >
+                            <img :src="buff.badge" class="buff-image" >
+                            <div class="detail-right">
+                                <p class="buff-name">{{ buff.title }}</p>
+                                <p class="buff-description" v-html="buff.description"></p>
+                            </div>
+                        </div>
+                    </template>
                 </el-tab-pane>
             </template>
-            
+
         </el-tabs>
     </div>
 </template>
@@ -64,6 +94,7 @@ const genres = [
 
 interface Emits {
     (e: "select", buffName: string): void
+    (e: "selectMultiple", buffNames: string[]): void
 }
 
 const emits = defineEmits<Emits>()
@@ -127,25 +158,86 @@ function handleClick(name: string) {
         emits("select", name)
     // }
 }
+
+// Character grouping for character sidebar
+interface CharacterGroup {
+    badge: string,
+    characterName: string,
+    buffNames: string[],
+}
+
+const characterList = computed((): CharacterGroup[] => {
+    const charBuffs = buffByGenre.value["Character"] || []
+    const groupMap = new Map<string, CharacterGroup>()
+    for (const buff of charBuffs) {
+        if (!groupMap.has(buff.badge)) {
+            // Extract character name from title: "角色名-「xxx」" or "角色名-xxx"
+            const dashIndex = buff.title.indexOf("-")
+            const charName = dashIndex > 0 ? buff.title.substring(0, dashIndex) : buff.title
+            groupMap.set(buff.badge, {
+                badge: buff.badge,
+                characterName: charName,
+                buffNames: [],
+            })
+        }
+        groupMap.get(buff.badge)!.buffNames.push(buff.name)
+    }
+    return Array.from(groupMap.values())
+})
+
+function handleClickCharacter(buffNames: string[]) {
+    emits("selectMultiple", buffNames)
+}
 </script>
 
 <style lang="scss">
 .tab-pane {
     max-height: 50vh;
-    //overflow: auto;
-    //
-    //&::-webkit-scrollbar {
-    //    width: 4px;
-    //}
-    //
-    //&::-webkit-scrollbar-track {
-    //    background: rgb(247, 247, 247);
-    //    border-radius: 2px;
-    //}
-    //
-    //&::-webkit-scrollbar-thumb {
-    //    background: #d4d4d4;
-    //}
+}
+
+.character-tab-layout {
+    display: flex;
+    gap: 8px;
+    max-height: 50vh;
+
+    .character-sidebar {
+        flex: 0 0 120px;
+        overflow-y: auto;
+        border-right: 1px solid #e4e7ed;
+        padding-right: 8px;
+
+        .character-sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 4px;
+            cursor: pointer;
+            border-radius: 4px;
+
+            &:hover {
+                background: rgb(236, 245, 255);
+            }
+
+            .character-sidebar-image {
+                height: 32px;
+                width: 32px;
+                border-radius: 50%;
+                flex-shrink: 0;
+            }
+
+            .character-sidebar-name {
+                margin-left: 6px;
+                font-size: 13px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+    }
+
+    .character-buff-list {
+        flex: 1;
+        overflow-y: auto;
+    }
 }
 
 .buff-item {

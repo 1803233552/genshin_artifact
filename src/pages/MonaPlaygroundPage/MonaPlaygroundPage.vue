@@ -7,6 +7,7 @@
         >
             <select-buff
                 @select="handleSelectBuff"
+                @select-multiple="handleSelectMultipleBuff"
             ></select-buff>
         </el-dialog>
 
@@ -293,6 +294,13 @@ const showSelectBuffDialog = ref(false)
 function handleSelectBuff(name: string) {
     showSelectBuffDialog.value = false
     addBuff(name)
+}
+
+function handleSelectMultipleBuff(names: string[]) {
+    showSelectBuffDialog.value = false
+    for (const name of names) {
+        addBuff(name)
+    }
 }
 
 function handleClickAddBuff() {

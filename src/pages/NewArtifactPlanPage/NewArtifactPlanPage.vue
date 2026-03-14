@@ -32,6 +32,7 @@
         >
             <select-buff
                 @select="handleSelectBuff"
+                @select-multiple="handleSelectMultipleBuff"
             ></select-buff>
         </el-dialog>
 
@@ -1289,6 +1290,13 @@ function handleClickToggleBuff(id: number) {
 function handleSelectBuff(name: string) {
     showSelectBuffDialog.value = false
     addBuff(name)
+}
+
+function handleSelectMultipleBuff(names: string[]) {
+    showSelectBuffDialog.value = false
+    for (const name of names) {
+        addBuff(name)
+    }
 }
 
 // 配置组事件处理

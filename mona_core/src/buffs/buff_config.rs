@@ -128,7 +128,7 @@ pub enum BuffConfig {
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },
     WolfsGravestone { refine: usize },
-    ThrillingTalesOfDragonSlayers { refine: usize },
+    ThrillingTalesOfDragonSlayers { refine: usize, ratio: f64 },
     ElegyOfTheEnd { refine: usize },
     HakushinRing { refine: usize, element: Element },
     SapwoodBlade { refine: usize, rate: f64 },

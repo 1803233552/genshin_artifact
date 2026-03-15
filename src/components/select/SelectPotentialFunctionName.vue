@@ -23,6 +23,11 @@ for (const name in potentialFunctionData) {
         name, chs
     })
 }
+// 添加胚子潜力分析选项
+_potentialFunctionNames.push({
+    name: "EmbryoAnalysis",
+    chs: "胚子潜力分析"
+})
 Object.freeze(_potentialFunctionNames)
 
 export default {

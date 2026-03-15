@@ -391,9 +391,11 @@ export default {
     },
     pfName: {
         ArtifactEff: "有效词条",
+        EmbryoAnalysis: "胚子潜力分析",
     },
     pfDesc: {
         ArtifactEff: "以单次强化最大档位为1分",
+        EmbryoAnalysis: "分析圣遗物初始3/4词条，找出好胚子长歪的圣遗物",
     },
     dbPage: {
         tooSmall: "角色数据过少",

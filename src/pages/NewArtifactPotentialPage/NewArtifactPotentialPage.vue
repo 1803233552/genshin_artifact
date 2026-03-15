@@ -9,7 +9,8 @@
                 <select-potential-function-name v-model="potentialFunctionName"></select-potential-function-name>
 
                 <div class="pf-detail">
-                    <img :src="pfImage" class="pf-image" alt="图" >
+                    <img v-if="!isEmbryoMode" :src="pfImage" class="pf-image" alt="图" >
+                    <div class="pf-image pf-image-emoji" v-else>🧬</div>
 
                     <div>
                         <p class="pf-title">{{ t("pfName", potentialFunctionName) }}</p>
@@ -17,12 +18,36 @@
                     </div>
                 </div>
 
-                <div class="pf-config">
+                <!-- 有效词条模式的配置 -->
+                <div class="pf-config" v-if="!isEmbryoMode">
                     <item-config
                         v-model="potentialFunctionConfig"
                         :item-name="potentialFunctionName"
                         :configs="pfConfigConfigs"
                     ></item-config>
+                </div>
+
+                <!-- 胚子分析模式的配置 -->
+                <div class="pf-config" v-else>
+                    <div class="embryo-config-panel">
+                        <h3 class="config-title">潜力一：初始词条数</h3>
+                        <el-radio-group v-model="embryoInitialFilter">
+                            <el-radio-button label="four">4词条</el-radio-button>
+                            <el-radio-button label="three">3词条</el-radio-button>
+                            <el-radio-button label="all">全部</el-radio-button>
+                        </el-radio-group>
+
+                        <h3 class="config-title">潜力二：关注的副词条</h3>
+                        <div class="embryo-stats-list">
+                            <el-checkbox-group v-model="embryoSelectedStats" :max="4">
+                                <el-checkbox
+                                    v-for="stat in embryoAvailableStats"
+                                    :key="stat.name"
+                                    :label="stat.name"
+                                >{{ stat.label }}</el-checkbox>
+                            </el-checkbox-group>
+                        </div>
+                    </div>
                 </div>
             </el-col>
             <el-col
@@ -35,6 +60,7 @@
                         type="primary"
                         :icon="IconEpCpu"
                         @click="handleClickStart"
+                        :disabled="isEmbryoMode && embryoSelectedStats.length === 0"
                     >{{ t("poPage.start") }}</el-button>
                 </div>
 
@@ -81,16 +107,21 @@
                             v-model="filterLevel[1]"
                         ></el-input-number>
                     </div>
+
+                    <!-- 胚子模式的排序方式 -->
+                    <template v-if="isEmbryoMode">
+                        <span class="filter-title" style="margin-top: 12px; display: inline-block;">排序方式</span>
+                        <div>
+                            <el-radio-group v-model="embryoSortMode">
+                                <el-radio-button label="asc">关注词条命中 ↑（长歪优先）</el-radio-button>
+                                <el-radio-button label="desc">关注词条命中 ↓</el-radio-button>
+                            </el-radio-group>
+                        </div>
+                    </template>
                 </div>
 
-                <div class="artifacts-div">
-<!--                    <artifact-display-by-id-->
-<!--                        v-for="result in resultsToBeDisplay"-->
-<!--                        :artifact-id="result[0]"-->
-<!--                        :extra="result[1].toFixed(2)"-->
-<!--                        :show-back="true"-->
-<!--                        :back-value="result[1] / results[0][1]"-->
-<!--                    ></artifact-display-by-id>-->
+                <!-- 有效词条模式结果 -->
+                <div class="artifacts-div" v-if="!isEmbryoMode">
                     <artifact-display
                         v-for="result in artifactsToBeDisplayed"
                         :item="result[0]"
@@ -100,9 +131,47 @@
                     ></artifact-display>
                 </div>
 
+                <!-- 胚子分析模式结果 -->
+                <div v-if="isEmbryoMode && embryoResults.length > 0" class="embryo-summary">
+                    <el-tag type="info">共 {{ embryoFilteredResults.length }} 个圣遗物</el-tag>
+                    <el-tag type="warning" v-if="embryoInitialFilter === 'four'">筛选：4词条起始</el-tag>
+                    <el-tag type="success" v-if="embryoSelectedStats.length > 0">
+                        关注：{{ embryoSelectedStatsLabel }}
+                    </el-tag>
+                </div>
+                <div class="artifacts-div embryo-grid" v-if="isEmbryoMode">
+                    <div v-for="result in embryoPagedResults" :key="result.artifact.id"
+                        class="embryo-card">
+                        <artifact-display
+                            :item="result.artifact"
+                            :extra="getEmbryoExtra(result)"
+                            :show-back="true"
+                            :back-value="getEmbryoBack(result)"
+                        />
+                        <div class="embryo-info">
+                            <el-tag :type="result.analysis.initialStatCount === 'four'
+                                ? 'success' : 'warning'" size="small">
+                                {{ result.analysis.initialStatCount === 'four'
+                                    ? '4词条' : result.analysis.initialStatCount === 'three'
+                                    ? '3词条' : '不确定' }}
+                            </el-tag>
+                            <span class="roll-info" v-if="embryoSelectedStats.length > 0">
+                                关注命中：{{ result.analysis.selectedStatMinRolls }}~{{ result.analysis.selectedStatRolls }}次
+                            </span>
+                            <div class="roll-details">
+                                <span v-for="d in result.analysis.rollDetails" :key="d.name"
+                                    class="roll-detail-item"
+                                    :class="{ highlighted: embryoSelectedStats.includes(d.name) }">
+                                    {{ getEmbryoStatLabel(d.name) }}:{{ d.minRolls }}{{ d.minRolls !== d.maxRolls ? '~' + d.maxRolls : '' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="pager">
                     <el-pagination
-                        :total="filteredResults.length"
+                        :total="isEmbryoMode ? embryoFilteredResults.length : filteredResults.length"
                         :page-size="20"
                         v-model:current-page="currentPage"
                         hide-on-single-page
@@ -122,6 +191,7 @@ import {getPotentialFunctionDefaultConfig} from "@util/potentialFunction"
 import {getArtifactsWasm} from "@/utils/artifacts"
 import {wasmComputeArtifactPotential} from "@wasm"
 import {deviceIsPC} from "@/utils/device"
+import {analyzeEmbryo, type EmbryoAnalysisResult} from "@/utils/artifactEmbryo"
 
 import SelectPotentialFunctionName from "@/components/select/SelectPotentialFunctionName.vue"
 import SelectArtifactSlot from "@c/select/SelectArtifactSlot"
@@ -129,38 +199,26 @@ import SelectArtifactSet from "@/components/select/SelectArtifactSet.vue"
 import SelectArtifactMainStat from "@/components/select/SelectArtifactMainStat.vue"
 import ItemConfig from "@c/config/ItemConfig"
 import ArtifactDisplay from "@/components/display/ArtifactDisplay.vue"
-import type {ArtifactPosition, ArtifactSetName, ArtifactStatName, IArtifact} from "@/types/artifact"
+import type {ArtifactPosition, ArtifactSetName, ArtifactStatName, ArtifactSubStatName, IArtifact} from "@/types/artifact"
 import {useArtifactStore} from "@/store/pinia/artifact"
-// import {ElLoading, ElMessage} from "element-plus"
-// import "element-plus/es/components/message/style/css"
 import IconEpCpu from "~icons/ep/cpu"
 import {useI18n} from "@/i18n/i18n"
 
 const { t } = useI18n()
 
-
 const artifactStore = useArtifactStore()
 
-// potential function name and corresponding data
+// ========== 模式切换 ==========
 const potentialFunctionName = ref("ArtifactEff")
+const isEmbryoMode = computed(() => potentialFunctionName.value === "EmbryoAnalysis")
 
+// ========== 有效词条模式 ==========
 const pfImage = computed(() => {
     const item = potentialFunctionData[potentialFunctionName.value]
     return item?.badge
 })
 
-// const pfChs = computed(() => {
-//     const item = potentialFunctionData[potentialFunctionName.value]
-//     return item?.chs
-// })
-
-// const pfTitle = computed(() => {
-//     const item = potentialFunctionData[potentialFunctionName]
-// })
-
 const pfDescription = computed(() => {
-    // const item = potentialFunctionData[potentialFunctionName.value]
-    // return item?.description
     return t("pfDesc", potentialFunctionName.value)
 })
 
@@ -173,10 +231,9 @@ const pfConfigConfigs = computed(() => {
     }
 })
 
-// potential function config
 const potentialFunctionConfig = ref(getPotentialFunctionDefaultConfig("ArtifactEff"))
 
-// results
+// 有效词条结果
 const results = ref<[number, number][]>([])     // [id, score][]
 
 const maxScore = computed(() => {
@@ -187,12 +244,65 @@ const maxScore = computed(() => {
     }
 })
 
+// ========== 胚子分析模式 ==========
+const embryoAvailableStats = [
+    { name: "critical" as ArtifactSubStatName, label: "暴击率" },
+    { name: "criticalDamage" as ArtifactSubStatName, label: "暴击伤害" },
+    { name: "attackPercentage" as ArtifactSubStatName, label: "攻击力%" },
+    { name: "lifePercentage" as ArtifactSubStatName, label: "生命值%" },
+    { name: "defendPercentage" as ArtifactSubStatName, label: "防御力%" },
+    { name: "recharge" as ArtifactSubStatName, label: "元素充能效率" },
+    { name: "elementalMastery" as ArtifactSubStatName, label: "元素精通" },
+    { name: "attackStatic" as ArtifactSubStatName, label: "攻击力" },
+    { name: "lifeStatic" as ArtifactSubStatName, label: "生命值" },
+    { name: "defendStatic" as ArtifactSubStatName, label: "防御力" },
+]
+
+const embryoInitialFilter = ref<"three" | "four" | "all">("four")
+const embryoSelectedStats = ref<ArtifactSubStatName[]>(["critical", "criticalDamage"])
+const embryoSortMode = ref<"asc" | "desc">("asc")
+
+interface EmbryoItem {
+    artifact: IArtifact,
+    analysis: EmbryoAnalysisResult,
+}
+
+const embryoResults = ref<EmbryoItem[]>([])
+
+const embryoSelectedStatsLabel = computed(() => {
+    return embryoSelectedStats.value.map(s => {
+        const found = embryoAvailableStats.find(a => a.name === s)
+        return found ? found.label : s
+    }).join(", ")
+})
+
+function getEmbryoStatLabel(name: ArtifactSubStatName): string {
+    const found = embryoAvailableStats.find(a => a.name === name)
+    return found ? found.label : name
+}
+
+function getEmbryoExtra(result: EmbryoItem): string {
+    if (embryoSelectedStats.value.length === 0) return ""
+    return `关注${result.analysis.selectedStatMinRolls}~${result.analysis.selectedStatRolls}次`
+}
+
+function getEmbryoBack(result: EmbryoItem): number {
+    if (embryoResults.value.length === 0) return 0
+    const maxRolls = Math.max(...embryoResults.value.map(r => r.analysis.selectedStatRolls), 1)
+    if (embryoSortMode.value === "asc") {
+        return 1 - (result.analysis.selectedStatRolls / (maxRolls + 1))
+    }
+    return result.analysis.selectedStatRolls / maxRolls
+}
+
+// ========== 共用筛选 ==========
 // filters
 const filterSlots = ref<ArtifactPosition[]>([])
 const filterSetNames = ref<ArtifactSetName[]>([])
 const filterMainStatNames = ref<ArtifactStatName[]>([])
 const filterLevel = ref<[number, number]>([0, 20])
 
+// 有效词条的筛选结果
 const filteredResults = computed((): [number, number][] => {
     let r = []
 
@@ -231,6 +341,38 @@ const filteredResults = computed((): [number, number][] => {
     return r
 })
 
+// 胚子分析的筛选结果
+const embryoFilteredResults = computed((): EmbryoItem[] => {
+    const filtered = embryoResults.value.filter(item => {
+        const artifact = item.artifact
+
+        if (filterSlots.value.length > 0) {
+            if (filterSlots.value.indexOf(artifact.position) === -1) return false
+        }
+        if (filterSetNames.value.length > 0) {
+            if (filterSetNames.value.indexOf(artifact.setName) === -1) return false
+        }
+        if (filterMainStatNames.value.length > 0) {
+            if (filterMainStatNames.value.indexOf(artifact.mainTag.name) === -1) return false
+        }
+        const level = artifact.level
+        if (level < filterLevel.value[0] || level > filterLevel.value[1]) return false
+
+        return true
+    })
+
+    // 排序：依赖 embryoSortMode，切换时自动重新排序
+    filtered.sort((a, b) => {
+        if (embryoSortMode.value === "asc") {
+            return a.analysis.selectedStatRolls - b.analysis.selectedStatRolls
+        } else {
+            return b.analysis.selectedStatRolls - a.analysis.selectedStatRolls
+        }
+    })
+
+    return filtered
+})
+
 // pager
 const currentPage = ref(1)
 
@@ -250,6 +392,12 @@ const artifactsToBeDisplayed = computed((): [IArtifact, number][] => {
         }
     }
     return r
+})
+
+// 胚子分析分页结果
+const embryoPagedResults = computed((): EmbryoItem[] => {
+    const p = currentPage.value
+    return embryoFilteredResults.value.slice((p - 1) * 20, p * 20)
 })
 
 // compute
@@ -278,6 +426,46 @@ const potentialFunctionInterface = computed(() => {
 })
 
 function handleClickStart() {
+    if (isEmbryoMode.value) {
+        handleEmbryoStart()
+        return
+    }
+    handleEffStart()
+}
+
+// ========== 胚子分析计算 ==========
+function handleEmbryoStart() {
+    const allResults: EmbryoItem[] = []
+
+    for (const [, artifact] of artifactStore.artifacts.value) {
+        if (artifact.star !== 5) continue
+        if (artifact.normalTags.length < 4) continue
+
+        const analysis = analyzeEmbryo(artifact, embryoSelectedStats.value)
+
+        // 潜力一筛选
+        if (embryoInitialFilter.value !== "all") {
+            if (analysis.initialStatCount !== embryoInitialFilter.value) continue
+        }
+
+        // 潜力二：必须同时包含所有勾选的词条
+        if (embryoSelectedStats.value.length > 0) {
+            const artifactStatNames = artifact.normalTags.map(tag => tag.name)
+            const hasAll = embryoSelectedStats.value.every(
+                stat => artifactStatNames.includes(stat)
+            )
+            if (!hasAll) continue
+        }
+
+        allResults.push({ artifact, analysis })
+    }
+
+    embryoResults.value = allResults
+    currentPage.value = 1
+}
+
+// ========== 有效词条计算 ==========
+function handleEffStart() {
     const artifactsWasm = getArtifactsWasm()
     // 不再过滤低等级圣遗物，因为已经添加了递归深度限制
     
@@ -502,9 +690,109 @@ function handleClickStart() {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 4px;
+}
 
-    //justify-content: space-between;
-    //align-content: flex-start;
-    //grid-gap: 12px;
+// 胚子分析模式的样式
+.pf-image-emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    background: linear-gradient(135deg, #e6f7ff, #f0f5ff);
+    flex-shrink: 0;
+}
+
+.embryo-config-panel {
+    .config-title {
+        font-size: 1rem;
+        color: #303133;
+        margin: 16px 0 10px 0;
+        font-weight: 600;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    .el-radio-group {
+        .el-radio-button {
+            :deep(.el-radio-button__inner) {
+                font-size: 0.9rem;
+                padding: 8px 16px;
+            }
+        }
+    }
+}
+
+.embryo-stats-list {
+    .el-checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .el-checkbox {
+        margin-right: 0;
+        height: auto;
+
+        :deep(.el-checkbox__label) {
+            font-size: 0.9rem;
+        }
+    }
+}
+
+.embryo-summary {
+    margin: 12px 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.embryo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+}
+
+.embryo-card {
+    border: 1px solid #e4e7ed;
+    border-radius: 8px;
+    padding: 8px;
+    background: #fafafa;
+    transition: box-shadow 0.2s;
+
+    &:hover {
+        box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+}
+
+.embryo-info {
+    margin-top: 6px;
+    font-size: 0.75rem;
+
+    .roll-info {
+        margin-left: 6px;
+        color: #409eff;
+        font-weight: 600;
+    }
+}
+
+.roll-details {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.roll-detail-item {
+    font-size: 0.7rem;
+    color: #909399;
+    background: #f0f2f5;
+    padding: 1px 4px;
+    border-radius: 3px;
+
+    &.highlighted {
+        background: #e6f7ff;
+        color: #1890ff;
+        font-weight: 600;
+    }
 }
 </style>

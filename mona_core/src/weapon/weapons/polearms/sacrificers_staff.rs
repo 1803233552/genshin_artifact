@@ -32,7 +32,7 @@ impl WeaponTrait for SacrificersStaff {
         name: WeaponName::SacrificersStaff,
         internal_name: "Polearm_SacrificersStaff",
         weapon_type: WeaponType::Polearm,
-        weapon_sub_stat: Some(WeaponSubStatFamily::CriticalRate60),
+        weapon_sub_stat: Some(WeaponSubStatFamily::CriticalRate20),
         weapon_base: WeaponBaseATKFamily::ATK620,
         star: 4,
         #[cfg(not(target_family = "wasm"))]

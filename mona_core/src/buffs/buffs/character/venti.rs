@@ -125,3 +125,51 @@ impl BuffMeta for BuffVentiC6 {
         })
     }
 }
+
+pub struct BuffVentiSongOfTime {
+    pub rate: f64,
+}
+
+impl<A: Attribute> Buff<A> for BuffVentiSongOfTime {
+    fn change_attribute(&self, attribute: &mut A) {
+        attribute.set_value_by(AttributeName::BonusBase, "BUFF: 温迪「魔女的前夜礼·颂时风若」", 0.5 * self.rate);
+    }
+}
+
+impl BuffMeta for BuffVentiSongOfTime {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::VentiSongOfTime,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "温迪-「魔女的前夜礼·颂时风若」",
+            en: "Venti-「Song of Time: Arcane Secrets」",
+        ),
+        image: BuffImage::Avatar(CharacterName::Venti),
+        genre: BuffGenre::Character,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "元素爆发风神之诗创造的暴风之眼存在期间,附近的当前场上角色触发扩散反应后的4秒内,该角色造成的伤害提升50%",
+            en: "During the duration of Skyward Sonnet's Storm Eye, when the active character triggers a Swirl reaction, their DMG dealt is increased by 50% for 4s.",
+        )),
+        from: BuffFrom::Character(CharacterName::Venti),
+    };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "rate",
+            title: crate::common::i18n::locale!(
+                zh_cn: "应用比例",
+                en: "Effect Rate",
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
+        }
+    ]);
+
+    fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
+        let rate = match *b {
+            BuffConfig::VentiSongOfTime { rate } => rate,
+            _ => 1.0
+        };
+        Box::new(BuffVentiSongOfTime { rate })
+    }
+}

@@ -141,6 +141,7 @@ pub enum AttributeName {
     DurinTransmutation, // 杜林精质转变状态
     DurinC1Ratio, // 杜林一命比例
     DurinC6Active, // 杜林六命是否激活
+    VentiSongOfTimeRate, // 温迪魔女的前夜礼·颂时风若比例
     ZibaiLunarDescentRate, // 兹白太阴降比例
     ZibaiC1Rate, // 兹白一命比例
     ZibaiC2Talent2Rate, // 兹白二命强化比例

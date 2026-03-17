@@ -103,6 +103,7 @@ pub enum BuffName {
     ThomaC6,
     VentiC2,
     VentiC6,
+    VentiSongOfTime,
     XianglingTalent2,
     XianglingC1,
     TravelerElements,

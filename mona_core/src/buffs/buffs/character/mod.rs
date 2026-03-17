@@ -36,7 +36,7 @@ pub use rosaria::{BuffRosariaC6, BuffRosariaTalent2};
 pub use shenhe::{BuffShenheE, BuffShenheQ, BuffShenheTalent1, BuffShenheTalent2};
 pub use sucrose::{BuffSucroseC6, BuffSucroseTalent1, BuffSucroseTalent2};
 pub use thoma::{BuffThomaC6, BuffThomaTalent1};
-pub use venti::{BuffVentiC2, BuffVentiC6};
+pub use venti::{BuffVentiC2, BuffVentiC6, BuffVentiSongOfTime};
 pub use xiangling::{BuffXianglingC1, BuffXianglingC6, BuffXianglingTalent2};
 pub use zibai::{BuffZibaiTalent1, BuffZibaiC2};
 pub use illuga::{BuffIllugaP2, BuffIllugaQ, BuffIllugaC4};

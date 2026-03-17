@@ -1,12 +1,12 @@
 use num_derive::FromPrimitive;
-use crate::attribute::Attribute;
+use crate::attribute::{Attribute, AttributeName};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::character::character_sub_stat::CharacterSubStatFamily;
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
 use crate::common::{ChangeAttribute, Element, SkillType, WeaponType};
-use crate::common::item_config_type::ItemConfig;
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::damage::damage_builder::DamageBuilder;
 use crate::damage::DamageContext;
 use crate::target_functions::target_functions::VentiDefaultTargetFunction;
@@ -17,26 +17,28 @@ use strum::EnumCount;
 use strum_macros::{EnumCount as EnumCountMacro, EnumString};
 use crate::common::i18n::{charged_dmg, hit_n_dmg, locale, plunging_dmg};
 
+type SKILL = [f64; 15];
+
 pub struct VentiSkillType {
-    pub normal_dmg11: [f64; 15],
-    pub normal_dmg12: [f64; 15],
-    pub normal_dmg2: [f64; 15],
-    pub normal_dmg3: [f64; 15],
-    pub normal_dmg41: [f64; 15],
-    pub normal_dmg42: [f64; 15],
-    pub normal_dmg5: [f64; 15],
-    pub normal_dmg6: [f64; 15],
-    pub charged_dmg1: [f64; 15],
-    pub charged_dmg2: [f64; 15],
-    pub plunging_dmg1: [f64; 15],
-    pub plunging_dmg2: [f64; 15],
-    pub plunging_dmg3: [f64; 15],
+    pub normal_dmg11: SKILL,
+    pub normal_dmg12: SKILL,
+    pub normal_dmg2: SKILL,
+    pub normal_dmg3: SKILL,
+    pub normal_dmg41: SKILL,
+    pub normal_dmg42: SKILL,
+    pub normal_dmg5: SKILL,
+    pub normal_dmg6: SKILL,
+    pub charged_dmg1: SKILL,
+    pub charged_dmg2: SKILL,
+    pub plunging_dmg1: SKILL,
+    pub plunging_dmg2: SKILL,
+    pub plunging_dmg3: SKILL,
 
-    pub elemental_skill_dmg1: [f64; 15],
-    pub elemental_skill_dmg2: [f64; 15],
+    pub elemental_skill_dmg1: SKILL,
+    pub elemental_skill_dmg2: SKILL,
 
-    pub elemental_burst_dmg1: [f64; 15],
-    pub elemental_burst_dmg2: [f64; 15],
+    pub elemental_burst_dmg1: SKILL,
+    pub elemental_burst_dmg2: SKILL,
 }
 
 pub const VENTI_SKILL: VentiSkillType = VentiSkillType {
@@ -89,7 +91,7 @@ pub const VENTI_STATIC_DATA: CharacterStaticData = CharacterStaticData {
 
 pub struct Venti;
 
-#[derive(Copy, Clone, FromPrimitive, EnumString, EnumCountMacro)]
+#[derive(Copy, Clone, FromPrimitive, EnumString, EnumCountMacro, PartialEq)]
 pub enum VentiDamageEnum {
     Normal11,
     Normal12,
@@ -189,6 +191,21 @@ impl CharacterTrait for Venti {
         ])
     };
 
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "song_of_time_rate",
+            title: locale!(
+                zh_cn: "魔女的前夜礼·颂时风若应用比例",
+                en: "Song of Time Effect Rate"
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        }
+    ]);
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = None;
+
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: VentiDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
@@ -217,7 +234,17 @@ impl CharacterTrait for Venti {
         };
 
         let mut builder = D::new();
+        
+        // 魔女的前夜礼·颂时风若：使暴风之眼造成原本135%的伤害（倍率乘数）
+        let ratio = if s == Q1 {
+            let song_of_time_rate = context.attribute.get_value(AttributeName::VentiSongOfTimeRate);
+            ratio * (1.0 + 0.35 * song_of_time_rate)
+        } else {
+            ratio
+        };
+        
         builder.add_atk_ratio("技能倍率", ratio);
+
         builder.damage(
             &context.attribute,
             &context.enemy,
@@ -228,8 +255,17 @@ impl CharacterTrait for Venti {
         )
     }
 
-    fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+    fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+        match *config {
+            CharacterConfig::Venti { song_of_time_rate } => {
+                if song_of_time_rate > 0.0 {
+                    Some(Box::new(VentiEffect { song_of_time_rate }))
+                } else {
+                    None
+                }
+            },
+            _ => None
+        }
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
@@ -239,5 +275,16 @@ impl CharacterTrait for Venti {
                 swirl_rate: 0.7
             })
         }
+    }
+}
+
+pub struct VentiEffect {
+    pub song_of_time_rate: f64,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for VentiEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        attribute.set_value_by(AttributeName::BonusBase, "魔女的前夜礼·颂时风若", 0.5 * self.song_of_time_rate);
+        attribute.set_value_by(AttributeName::VentiSongOfTimeRate, "魔女的前夜礼·颂时风若比例", self.song_of_time_rate);
     }
 }

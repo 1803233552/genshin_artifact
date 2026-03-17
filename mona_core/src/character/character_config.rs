@@ -80,6 +80,7 @@ pub enum CharacterConfig {
         c4_active: bool,
         c6_active: bool,
     },
+    Venti { song_of_time_rate: f64 },
     Varka {
         swirl_stacks: f64,
         p2_config: usize,

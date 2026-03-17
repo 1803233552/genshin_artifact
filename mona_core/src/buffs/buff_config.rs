@@ -72,6 +72,7 @@ pub enum BuffConfig {
     ThomaTalent1 { stack: f64 },
     VentiC2 { levitating: bool },
     VentiC6 { is_convert: bool, element: Element },
+    VentiSongOfTime { rate: f64 },
     YoimiyaTalent2 { talent1_stack: usize },
     YunjinQ { talent2: bool, skill3: usize, def: f64, ele_count: usize },
     YelanTalent2 { secs: usize },

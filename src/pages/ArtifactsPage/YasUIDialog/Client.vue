@@ -65,6 +65,9 @@
                     <a class="dlink" href="/extra/irminsul.exe" target="_blank">
                         点击此处下载并运行 Irminsul 辅助插件
                     </a>
+                    <a class="dlink" href="https://gitee.com/a1803233552/genshin-artifact-updater/releases/download/v5.33.49/yas_artifact.exe" target="_blank" style="margin-top: 8px">
+                        B服请点击此处下载yas扫描，运行前请务必调整游戏分辨率为 1920x1080 ，并关闭HDR和AI插帧以确保兼容性，打开游戏背包的圣遗物列表页面后管理员运行程序。扫描完成后，在下载的yas所在目录会生成一个名为「mona.json」的文件，您可以点击右上角的导入，将该文件拖入后确认导入。
+                    </a>
                     <div style="margin-top: 10px; font-size: 13px; color: #666">
                         Irminsul 支持网络抓包，无需操作游戏窗口。请在<b>游戏关闭</b>的状态下启动插件，然后再启动游戏并进入世界，即可自动同步圣遗物。
                     </div>

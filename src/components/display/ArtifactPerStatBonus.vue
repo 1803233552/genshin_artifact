@@ -133,7 +133,14 @@ export default {
             const { data, legend } = this.seriesAndLegend
             const option = {
                 tooltip: {
-                    trigger: 'axis'
+                    trigger: 'axis',
+                    formatter: (params) => {
+                        const index = params[0].dataIndex
+                        return params.map((item, i) => 
+                            (i === 0 ? `${this.t("calcPage.statCount")}: ${index + 1}<br/>` : '') + 
+                            `${item.marker}${item.seriesName}: ${item.value}`
+                        ).join('<br/>')
+                    }
                 },
                 toolbox: deviceIsPC ? {
                     feature: {

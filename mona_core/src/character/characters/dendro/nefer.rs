@@ -102,6 +102,7 @@ pub struct NeferEffect {
     pub full_moon: bool,           // 月兆·满辉：生成诳言之核
     pub talent3_em_rate: f64,      // 尘沙的女儿：提供草露效果提升（基于精通）
     pub veil_stacks: f64,          // 伪秘之帷层数（0-3层，二命最多5层）
+    pub constellation: i32,        // 命座等级
     pub c1_active: bool,           // 一命：谋篇乃成败之始（启用）
     pub c4_shadow_dance_active: bool, // 四命：影舞状态下草抗降低20%
     pub c6_moonbloom_bonus: f64,   // 六命满辉：月绽放伤害擢升
@@ -135,7 +136,9 @@ impl<A: Attribute> ChangeAttribute<A> for NeferEffect {
         // 伪秘之帷效果一：每层使幻戏虚影伤害提升8%（独立乘区）
         // 这是独立的伤害提升乘区，与基础伤害提升不同级别
         if self.veil_stacks > 0.0 {
-            let illusion_bonus = self.veil_stacks * 0.08; // 每层8%
+            let max_veil_stacks = if self.constellation >= 2 { 5.0 } else { 3.0 };
+            let valid_veil_stacks = self.veil_stacks.min(max_veil_stacks);
+            let illusion_bonus = valid_veil_stacks * 0.08; // 每层8%
             attribute.set_value_by(AttributeName::EnhanceMoonbloomVeil, "伪秘之帷", illusion_bonus);
         }
         
@@ -143,7 +146,7 @@ impl<A: Attribute> ChangeAttribute<A> for NeferEffect {
         // 基础：3层时提升100 EM
         // 二命：5层时提升200 EM
         if self.veil_stacks >= 3.0 {
-            let em_bonus = if self.veil_stacks >= 5.0 {
+            let em_bonus = if self.constellation >= 2 && self.veil_stacks >= 5.0 {
                 200.0 // 二命强化：5层提升200
             } else {
                 100.0 // 基础：3层提升100
@@ -428,6 +431,7 @@ impl CharacterTrait for Nefer {
             full_moon,
             talent3_em_rate,
             veil_stacks,
+            constellation: common_data.constellation,
             c1_active,
             c4_shadow_dance_active,
             c6_moonbloom_bonus,

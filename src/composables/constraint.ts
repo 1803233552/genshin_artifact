@@ -7,6 +7,7 @@ export function useComputeConstraint() {
     const constraintSandMainStats = ref<ArtifactStatName[]>([])
     const constraintGobletMainStats = ref<ArtifactStatName[]>([])
     const constraintHeadMainStats = ref<ArtifactStatName[]>([])
+    const autoMainStatFilterByTargetFunction = ref(true)
     const constraintMinRecharge = ref(1)
     const constraintMinElementalMastery = ref(0)
     const constraintMinCritical = ref(0)
@@ -55,6 +56,7 @@ export function useComputeConstraint() {
         constraintSandMainStats,
         constraintGobletMainStats,
         constraintHeadMainStats,
+        autoMainStatFilterByTargetFunction,
         constraintMinRecharge,
         constraintMinElementalMastery,
         constraintMinCritical,

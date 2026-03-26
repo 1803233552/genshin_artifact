@@ -90,6 +90,7 @@ export function convertPresetToWasmInterface(item) {
         if (item.filter.headMainStats) {
             wasm.filter.head_main_stat = item.filter.headMainStats.map(x => convertArtifactStatName(x))
         }
+        wasm.filter.auto_by_target_function = item.filter.autoByTargetFunction ?? false
     }
 
     return wasm

@@ -14,7 +14,7 @@ use mona::artifacts::effect_config::ArtifactEffectConfig;
 use mona::attribute::{AttributeNoReactive, AttributeName, AttributeUtils, AttributeCommon, Attribute, ComplicatedAttributeGraph, SimpleAttributeGraph2};
 use mona::enemies::Enemy;
 use mona::{utils};
-use crate::applications::common::{CharacterInterface, TargetFunctionInterface, WeaponInterface};
+use crate::applications::common::{ArtifactFilterConfig, CharacterInterface, TargetFunctionInterface, WeaponInterface};
 use crate::applications::optimize_artifacts::inter::OptimizeArtifactInterface;
 use crate::target_function::dsl_tf::TargetFunctionDSL;
 
@@ -44,11 +44,17 @@ impl OptimizeSingleWasm {
         let buffs: Vec<Box<dyn Buff<SimpleAttributeGraph2>>> = input.buffs.iter().map(|x| x.to_buff()).collect();
         let artifact_config = input.artifact_config.as_ref().map(|x| x.clone().to_config());
 
-        let filtered_artifacts = input.filter.as_ref().map(|x| x.filter_artifact(&artifacts_ref));
-        let artifacts = match filtered_artifacts {
-            Some(ref a) => a.as_slice(),
-            None => &artifacts_ref
-        };
+        // Apply auto main stat filter if enabled, then filter artifacts
+        let filter = ArtifactFilterConfig::from_optional_with_auto_filter(
+            input.filter,
+            &character,
+            &weapon,
+            &target_function,
+            artifact_config.as_ref(),
+            &buffs,
+        );
+        let filtered_artifacts = filter.filter_artifact(&artifacts_ref);
+        let artifacts = filtered_artifacts.as_slice();
 
         let algorithm = input.algorithm.get_algorithm_with_worker(
             input.worker_id.unwrap_or(0),

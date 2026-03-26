@@ -60,5 +60,6 @@ export interface IConstraint {
 export interface IPresetArtifactFilter {
     gobletMainStats: ArtifactStatName[],
     headMainStats: ArtifactStatName[],
-    sandMainStats: ArtifactStatName[]
+    sandMainStats: ArtifactStatName[],
+    autoByTargetFunction?: boolean,
 }

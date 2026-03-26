@@ -81,6 +81,12 @@
             <p class="common-title2">{{ t("calcPage.constMain") }}</p>
             <div style="margin-top: 12px; margin-bottom: 12px">
                 <div class="constraint-main-stat-item">
+                    <span>{{ t("calcPage.autoMainStatFilter") }}</span>
+                    <el-switch
+                        v-model="autoMainStatFilterByTargetFunction"
+                    ></el-switch>
+                </div>
+                <div class="constraint-main-stat-item">
                     <span>{{ t("misc.sand") }}</span>
                     <select-artifact-main-stat
                         v-model="constraintSandMainStats"
@@ -752,7 +758,7 @@
 </template>
 
 <script setup lang="ts">
-import {convertArtifact} from "@util/converter"
+import {convertArtifact, convertArtifactStatName} from "@util/converter"
 import {mergeArtifactConfig, newDefaultArtifactConfigForWasm} from "@util/artifacts"
 import {deepCopy} from "@/utils/common"
 import {wasmSingleOptimize} from "@/wasm/single_optimize"
@@ -1004,6 +1010,7 @@ const {
     constraintSandMainStats,
     constraintGobletMainStats,
     constraintHeadMainStats,
+    autoMainStatFilterByTargetFunction,
     constraintMinRecharge,
     constraintMinElementalMastery,
     constraintMinCritical,
@@ -1122,6 +1129,7 @@ function getPresetItem() {
             sandMainStats: deepCopy(constraintSandMainStats.value),
             gobletMainStats: deepCopy(constraintGobletMainStats.value),
             headMainStats: deepCopy(constraintHeadMainStats.value),
+            autoByTargetFunction: autoMainStatFilterByTargetFunction.value,
         },
         artifactConfig: deepCopy(artifactConfig.value),
         algorithm: algorithm.value,
@@ -1233,6 +1241,7 @@ function usePreset(name: string) {
         constraintSandMainStats.value = filter.sandMainStats ?? []
         constraintGobletMainStats.value = filter.gobletMainStats ?? []
         constraintHeadMainStats.value = filter.headMainStats ?? []
+        autoMainStatFilterByTargetFunction.value = filter.autoByTargetFunction ?? false
     }
 
     // use compute mode
@@ -1650,6 +1659,20 @@ function getOptimizeArtifactWasmInterface() {
         artifact_config = artifactConfig.value
     }
 
+    // Build filter config for WASM
+    const filter: any = {
+        auto_by_target_function: autoMainStatFilterByTargetFunction.value,
+    }
+    if (constraintSandMainStats.value.length > 0) {
+        filter.sand_main_stat = constraintSandMainStats.value.map((x: any) => convertArtifactStatName(x))
+    }
+    if (constraintGobletMainStats.value.length > 0) {
+        filter.goblet_main_stat = constraintGobletMainStats.value.map((x: any) => convertArtifactStatName(x))
+    }
+    if (constraintHeadMainStats.value.length > 0) {
+        filter.head_main_stat = constraintHeadMainStats.value.map((x: any) => convertArtifactStatName(x))
+    }
+
     const i = {
         character: characterInterface.value,
         weapon: weaponInterface.value,
@@ -1658,6 +1681,7 @@ function getOptimizeArtifactWasmInterface() {
         buffs: buffsInterface.value,
         artifact_config,
         algorithm: algorithm.value,
+        filter,
     }
 
     // some values may be under a proxy, which cannot be passed to web worker

@@ -258,6 +258,7 @@ export default {
         naive: "纯枚举",
         constSet: "限定套装",
         constMain: "限定主词条",
+            autoMainStatFilter: "自动筛选主词条",
         constMin: "限定最小值",
         filKumi: "过滤圣遗物组",
         artAnalysis: "圣遗物分析",

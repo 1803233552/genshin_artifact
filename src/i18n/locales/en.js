@@ -256,6 +256,7 @@ export default {
         naive: "Naive",
         constSet: "Constraint Artifact Set",
         constMain: "Constraint Main Stats",
+            autoMainStatFilter: "Auto Filter Main Stats",
         constMin: "Constraint Min Value",
         filKumi: "Filter Artifact Group",
         artAnalysis: "Artifacts Analysis",

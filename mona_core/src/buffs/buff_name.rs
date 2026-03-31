@@ -204,6 +204,7 @@ pub enum BuffName {
     TenacityOfTheMillelith4,
     DeepwoodMemories4,
     ScrollOfTheHeroOfCinderCity4,
+    SongOfDaysPast4,
     SpinMoonSerenade,
     RealmMirrorNight,
     SymphonistOfScents,

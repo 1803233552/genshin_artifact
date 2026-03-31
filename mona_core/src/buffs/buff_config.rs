@@ -156,6 +156,7 @@ pub enum BuffConfig {
     ViridescentVenerer4 { element: Element },
     DeepwoodMemories4 { rate: f64 },
     ScrollOfTheHeroOfCinderCity4 { elements: ConfigElements8Multi, rate1: f64, rate2: f64 },
+    SongOfDaysPast4 { regeneration: f64, rate: f64 },
     SpinMoonSerenade { rate: f64, mode: usize },
     RealmMirrorNight { rate: f64 },
     SymphonistOfScents { rate: f64 },

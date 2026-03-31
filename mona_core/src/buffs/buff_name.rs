@@ -176,6 +176,7 @@ pub enum BuffName {
     SongOfBrokenPines,
     WolfsGravestone,
     ThrillingTalesOfDragonSlayers,
+    AThousandFloatingDreams,
     ElegyOfTheEnd,
     HakushinRing,
     SapwoodBlade,

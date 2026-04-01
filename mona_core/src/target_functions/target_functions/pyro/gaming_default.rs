@@ -1,4 +1,4 @@
-use crate::artifacts::Artifact;
+use crate::artifacts::{Artifact, ArtifactSetName};
 use crate::artifacts::effect_config::{ArtifactEffectConfig, ArtifactEffectConfigBuilder};
 use crate::attribute::SimpleAttributeGraph2;
 use crate::character::{Character, CharacterName};
@@ -111,8 +111,13 @@ impl TargetFunction for GamingDefaultTargetFunction {
             head_main_stats: vec![
                 StatName::CriticalRate,
                 StatName::CriticalDamage,
+                StatName::ATKPercentage,
             ],
-            set_names: None,
+            set_names: Some(vec![
+                ArtifactSetName::LongNightsOath,
+                ArtifactSetName::MarechausseeHunter,
+                ArtifactSetName::CrimsonWitchOfFlames,
+            ]),
             very_critical_set_names: None,
             normal_threshold: TargetFunctionOptConfig::DEFAULT_NORMAL_THRESHOLD,
             critical_threshold: TargetFunctionOptConfig::DEFAULT_CRITICAL_THRESHOLD,
@@ -122,6 +127,7 @@ impl TargetFunction for GamingDefaultTargetFunction {
 
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
         ArtifactEffectConfigBuilder::new()
+            .crimson_witch_of_flames(3.0)
             .long_nights_oath(5.0)
             .marechaussee_hunter(3.0)
             .build()
@@ -140,17 +146,13 @@ impl TargetFunction for GamingDefaultTargetFunction {
             &context, S::E1, &CONFIG, None
         );
 
-        let melt_dmg = Gaming::damage::<SimpleDamageBuilder>(
-            &context, S::E1, &CONFIG, Some(Element::Cryo)
-        );
-
-        let vaporize_dmg = Gaming::damage::<SimpleDamageBuilder>(
-            &context, S::E1, &CONFIG, Some(Element::Hydro)
+        let reaction_dmg = Gaming::damage::<SimpleDamageBuilder>(
+            &context, S::E1, &CONFIG, None
         );
 
         let normal_dmg = dmg_e.normal.expectation;
-        let melt_dmg = melt_dmg.normal.expectation;
-        let vaporize_dmg = vaporize_dmg.normal.expectation;
+        let melt_dmg = reaction_dmg.melt.unwrap().expectation;
+        let vaporize_dmg = reaction_dmg.vaporize.unwrap().expectation;
 
         let avg_dmg = normal_dmg * (1.0 - self.melt_rate - self.vaporize_rate)
             + melt_dmg * self.melt_rate

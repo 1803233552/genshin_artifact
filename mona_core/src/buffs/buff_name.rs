@@ -162,6 +162,14 @@ pub enum BuffName {
     ZibaiTalent1,
     ZibaiC2,
 
+    LinneaTalent1,
+    LinneaTalent2,
+    LinneaTalent3,
+    LinneaC1,
+    LinneaC2,
+    LinneaC4,
+    LinneaC6,
+
     IfaTalent2,
 
     JahodaTalent2,
@@ -187,7 +195,10 @@ pub enum BuffName {
     PeakPatrolSong,
     NightweaversLookingGlass,
     StarcallersWatch,
-    
+    GoldenFrostboundOath,
+    WanderingEvenstar,
+    CranesEchoingCall,
+
 
     ResonancePyro2,
     ResonanceCryo2,

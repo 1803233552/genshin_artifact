@@ -124,6 +124,18 @@ pub enum CharacterConfig {
         #[serde(default)] c1_rate: f64,
         #[serde(default)] c4_rate: f64,
     },
+    Linnea {
+        #[serde(default)] talent1_enabled: bool,
+        #[serde(default, alias = "talent2_full_moon")] talent2_mode: usize,
+        #[serde(default)] talent3_enabled: bool,
+        #[serde(default, alias = "c1_record_mooncrystallize_layers")] c1_record_mooncrystallize_rate: f64,
+        #[serde(default, alias = "c1_mega_layers")] c1_record_mega_layers: f64,
+        #[serde(default)] c2_geo_hydro_crit_damage_rate: f64,
+        #[serde(default)] c2_mega_crit_damage_rate: f64,
+        #[serde(default)] c4_mode: usize,
+        #[serde(default)] c4_rate: f64,
+        #[serde(default)] c6_full_moon: bool,
+    },
     Illuga {
         #[serde(default)]
         team_hydro_geo_count: usize,

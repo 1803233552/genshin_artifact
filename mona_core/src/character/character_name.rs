@@ -150,5 +150,6 @@ pub enum CharacterName {
     Dahlia,
     Columbina,
     Zibai,
+    Linnea,
     Illuga,
 }

@@ -11,6 +11,7 @@ pub mod kachina;
 pub mod xilonen;
 pub mod zibai;
 pub mod illuga;
+pub mod linnea;
 
 pub mod manekina_geo;
 pub use manekina_geo::ManekinaGeo;
@@ -28,3 +29,4 @@ pub use kachina::Kachina;
 pub use xilonen::Xilonen;
 pub use zibai::Zibai;
 pub use illuga::Illuga;
+pub use linnea::Linnea;

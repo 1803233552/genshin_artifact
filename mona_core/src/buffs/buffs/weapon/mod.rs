@@ -22,3 +22,6 @@ pub use catalyst::nightweavers_looking_glass::BuffNightweaversLookingGlass;
 pub use catalyst::starcallers_watch::BuffStarcallersWatch;
 pub use polearm::symphonist_of_scents::BuffSymphonistOfScents;
 pub use polearm::fractured_halo::BuffFracturedHalo;
+pub use bow::golden_frostbound_oath::BuffGoldenFrostboundOath;
+pub use catalyst::wandering_evenstar::BuffWanderingEvenstar;
+pub use catalyst::cranes_echoing_call::BuffCranesEchoingCall;

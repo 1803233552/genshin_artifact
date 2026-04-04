@@ -146,6 +146,8 @@ pub enum AttributeName {
     ZibaiC1Rate, // 兹白一命比例
     ZibaiC2Talent2Rate, // 兹白二命强化比例
     ZibaiC4Rate, // 兹白四命比例
+    LinneaC1MegaLayers, // 莉奈娅一命：百万吨重锤层数
+    MoonCrystallizeExtraFixedRate, // 月结晶额外固定伤害应用比例（角色参数写入，技能设置覆盖用）
     VarkaSwirlStacks, //法尔伽苍牙之誓层数
     VarkaP2Rate,  //法尔伽晓风的行军
     VarkaC1Rate,  //法尔伽C1

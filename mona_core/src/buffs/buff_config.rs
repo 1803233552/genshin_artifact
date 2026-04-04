@@ -118,6 +118,14 @@ pub enum BuffConfig {
     ZibaiTalent1 { def: f64 },
     ZibaiC2,
 
+    LinneaTalent1 { def: f64 },
+    LinneaTalent2 { mode: usize },
+    LinneaTalent3 { def: f64 },
+    LinneaC1 { def: f64, c6: bool },
+    LinneaC2,
+    LinneaC4 { mode: usize },
+    LinneaC6,
+
     IfaTalent2 { rescue_essentials: f64 },
 
     JahodaTalent2,
@@ -142,6 +150,9 @@ pub enum BuffConfig {
     NightweaversLookingGlass { refine: usize, northernmost_runo_active: bool, crescent_verse_active: bool },
     StarcallersWatch { refine: usize, rate: f64 },
     AthameArtis { refine: usize, magus: bool },
+    GoldenFrostboundOath { refine: usize, rate: f64 },
+    WanderingEvenstar { refine: usize, em: f64 },
+    CranesEchoingCall { refine: usize, rate: f64 },
 
     AlbedoWitchEve { isotoma_team_rate: f64, fumo_team_rate: f64, def: f64 },
     AlbedoC4 { rate_plunging: f64, rate_impact: f64 },

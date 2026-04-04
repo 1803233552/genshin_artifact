@@ -82,6 +82,7 @@ pub enum CharacterSkillConfig {
     ManekinaHydro { e_infusion: bool },
     ManekinaPyro { e_infusion: bool },
     Zibai { #[serde(default)] c1_rate: f64 },
+    Linnea { #[serde(default)] c1_record_mooncrystallize_rate: f64, #[serde(default)] c1_record_mega_layers: f64 },
     Illuga,
     Ororon { #[serde(default)] c1_nightming: bool },
     Varka,

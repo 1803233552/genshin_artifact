@@ -25,6 +25,12 @@ export const characterSponsors: CharacterSponsor[] = [
             { name: "ゼロゼロツー",avatar: "/sponsors/ゼロゼロツー.jpg" }
         ]
     },
+    {
+        characterKey: "Linnea",
+        sponsors: [
+            { name: "ゼロゼロツー", avatar: "/sponsors/ゼロゼロツー.jpg" }
+        ]
+    },
     // {
     //     characterKey: "Arlecchino",
     //     sponsors: [

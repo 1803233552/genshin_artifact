@@ -179,6 +179,7 @@ pub enum WeaponConfig {
     SequenceOfSolitude,
     SnareHook { enable: bool, moon_state: u8 },
     DaybreakChronicles { #[serde(default)] rate: f64, #[serde(default)] magus: bool },
+    GoldenFrostboundOath { #[serde(default)] rate: f64, #[serde(default)] rate2: f64 },
 }
 
 impl Default for WeaponConfig {

@@ -255,4 +255,5 @@ pub enum WeaponName {
     SequenceOfSolitude,
     SnareHook,
     DaybreakChronicles,
+    GoldenFrostboundOath,
 }

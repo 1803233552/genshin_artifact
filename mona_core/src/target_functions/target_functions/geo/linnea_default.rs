@@ -29,7 +29,7 @@ impl TargetFunctionMetaTrait for LinneaDefaultTargetFunction {
             en: "Linnea-Default"
         ),
         description: locale!(
-            zh_cn: "莉奈娅默认目标函数，以露米百万吨重锤伤害期望值为目标",
+            zh_cn: "使得期望伤害最大：露米百万吨重锤伤害",
             en: "Linnea default target function targeting Lumi Megaton Hammer expectation"
         ),
         tags: "输出",

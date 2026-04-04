@@ -1447,6 +1447,21 @@ interface TargetFunctionDSLInfo {
 
 const targetFunctionDSLs = ref<TargetFunctionDSLInfo[]>([
     {
+        charName: 'Linnea',
+        charChs: '莉奈娅',
+        title: '莉奈娅-默认',
+        description: '使得期望伤害最大：露米百万吨重锤伤害',
+        code: `dmg e1 = Linnea.EHit
+dmg e2 = Linnea.EHeavy
+dmg e3 = Linnea.EMega
+
+// 露米捶捶乱打伤害*2+露米加力重锤伤害
+//result = e1.normal.e*2 +e2.direct_mooncrystallize.e
+
+//露米百万吨重锤伤害
+result = e3.direct_mooncrystallize.e`
+    },
+    {
         charName: 'Varka',
         charChs: '法尔伽',
         title: '默认目标函数',

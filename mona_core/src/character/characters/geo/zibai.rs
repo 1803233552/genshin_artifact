@@ -138,6 +138,9 @@ impl CharacterTrait for Zibai {
             CharacterSkillMapItem { index: ZibaiDamageEnum::Normal3 as usize, text: locale!(zh_cn: "三段伤害", en: "3-Hit DMG") },
             CharacterSkillMapItem { index: ZibaiDamageEnum::Normal4 as usize, text: locale!(zh_cn: "四段伤害", en: "4-Hit DMG") },
             CharacterSkillMapItem { index: ZibaiDamageEnum::Charged as usize, text: locale!(zh_cn: "重击伤害", en: "Charged Attack DMG") },
+            CharacterSkillMapItem { index: ZibaiDamageEnum::Plunging as usize, text: locale!(zh_cn: "下坠期间伤害", en: "Plunge DMG") },
+            CharacterSkillMapItem { index: ZibaiDamageEnum::PlungingLow as usize, text: locale!(zh_cn: "低空坠地冲击伤害", en: "Low Plunge DMG") },
+            CharacterSkillMapItem { index: ZibaiDamageEnum::PlungingHigh as usize, text: locale!(zh_cn: "高空坠地冲击伤害", en: "High Plunge DMG") },
         ]),
         skill2: Some(&[
             CharacterSkillMapItem { index: ZibaiDamageEnum::IntervalNormal1 as usize, text: locale!(zh_cn: "月转时隙一段伤害", en: "Interval 1-Hit DMG") },

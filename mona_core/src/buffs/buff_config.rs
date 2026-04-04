@@ -170,8 +170,8 @@ pub enum BuffConfig {
     SongOfDaysPast4 { regeneration: f64, rate: f64 },
     SpinMoonSerenade { rate: f64, mode: usize },
     RealmMirrorNight { rate: f64 },
-    SymphonistOfScents { rate: f64 },
-    FracturedHalo { rate: f64 },
+    SymphonistOfScents { refine: usize, rate: f64 },
+    FracturedHalo { refine: usize, rate: f64 },
 
     NoConfig,
 }

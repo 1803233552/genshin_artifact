@@ -37,6 +37,7 @@ pub struct SimpleDamageBuilder {
     pub direct_mooncrystallize_ratio: f64,
     pub direct_mooncrystallize_extra_em_ratio: f64, // 月结晶额外提升：基于EM的百分比
     pub direct_mooncrystallize_extra_def_ratio: f64, // 月结晶额外提升：基于DEF的百分比
+    pub extra_mooncrystallize_fixed: f64, // 月结晶额外固定伤害（builder层级，应用于直伤和反应）
     pub direct_moonbloom_extra_em_ratio: f64,  // 月绽放额外提升：基于EM的百分比（如 2.2224 表示 222.24%）
     pub grass_count: f64,  // 草露数，默认为1，用于直伤月绽放计算
 }
@@ -139,6 +140,10 @@ impl DamageBuilder for SimpleDamageBuilder {
 
     fn add_direct_mooncrystallize_extra_def_ratio(&mut self, _key: &str, value: f64) {
         self.direct_mooncrystallize_extra_def_ratio += value
+    }
+
+    fn add_extra_mooncrystallize_fixed(&mut self, _key: &str, value: f64) {
+        self.extra_mooncrystallize_fixed += value
     }
 
     fn add_direct_moonbloom_ratio(&mut self, _key: &str, value: f64) {
@@ -481,8 +486,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             let direct_mooncrystallize_base = (1.6 * final_stat_base + mooncrystallize_extra_base) * 
                 (1.0 + mooncrystallize_base_enhance) * (1.0 + em_multiplier + mooncrystallize_enhance + moon_reaction_enhance + self.extra_enhance_direct_mooncrystallize) * moon_reaction_dmg_mul;
 
-            // 最终直伤 = 直伤基础 + EM倍率额外伤害 + DEF倍率额外伤害 + 固定额外伤害
-            let final_damage = direct_mooncrystallize_base + extra_em_damage + extra_def_damage + mooncrystallize_extra_fixed;
+            // 最终直伤 = 直伤基础 + EM倍率额外伤害 + DEF倍率额外伤害 + 固定额外伤害 + builder层级额外固定伤害
+            let final_damage = direct_mooncrystallize_base + extra_em_damage + extra_def_damage + mooncrystallize_extra_fixed + self.extra_mooncrystallize_fixed;
 
             let geo_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Geo, skill);
             let geo_resistance = enemy.get_resistance_ratio(Element::Geo, geo_res_minus);
@@ -510,11 +515,15 @@ impl DamageBuilder for SimpleDamageBuilder {
             let mooncrystallize_base_enhance = attribute.get_value(AttributeName::EnhanceMoonCrystallizeBase);
             let mooncrystallize_enhance = attribute.get_value(AttributeName::EnhanceMoonCrystallize);
             let moon_reaction_enhance = attribute.get_value(AttributeName::EnhanceMoonReaction);
+            let mooncrystallize_extra_fixed = attribute.get_value(AttributeName::MoonCrystallizeExtraFixedDmg);
             let elevate_mooncrystallize = attribute.get_value(AttributeName::ElevateMoonCrystallize);
             let elevate_moon_reaction = attribute.get_value(AttributeName::ElevateMoonReaction);
             let em_multiplier = if em > 0.0 { (6.0 * em) / (em + 2000.0) } else { 0.0 };
 
             let mooncrystallize_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + mooncrystallize_base_enhance) * (1.0 + em_multiplier + mooncrystallize_enhance + moon_reaction_enhance) * moon_reaction_dmg_mul;
+
+            // 最终伤害 = 反应基础伤害 + 固定额外伤害 + builder层级额外固定伤害
+            let final_damage = mooncrystallize_base_damage + mooncrystallize_extra_fixed + self.extra_mooncrystallize_fixed;
 
             let geo_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Geo, skill);
             let geo_resistance = enemy.get_resistance_ratio(Element::Geo, geo_res_minus);
@@ -523,9 +532,9 @@ impl DamageBuilder for SimpleDamageBuilder {
             let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
 
             let dmg = DamageResult {
-                critical: mooncrystallize_base_damage * (1.0 + total_crit_dmg),
-                non_critical: mooncrystallize_base_damage,
-                expectation: mooncrystallize_base_damage * (1.0 + total_crit_dmg * total_crit_rate),
+                critical: final_damage * (1.0 + total_crit_dmg),
+                non_critical: final_damage,
+                expectation: final_damage * (1.0 + total_crit_dmg * total_crit_rate),
                 is_heal: false,
                 is_shield: false
             } * geo_resistance * (1.0 + elevate_mooncrystallize + elevate_moon_reaction);
@@ -653,6 +662,7 @@ impl SimpleDamageBuilder {
             direct_mooncrystallize_ratio: 0.0,
             direct_mooncrystallize_extra_em_ratio: 0.0,
             direct_mooncrystallize_extra_def_ratio: 0.0,
+            extra_mooncrystallize_fixed: 0.0,
             direct_moonbloom_extra_em_ratio: 0.0,
             grass_count: 1.0,  // 默认草露数为1
         }

@@ -56,6 +56,8 @@ pub trait DamageBuilder {
 
     fn add_direct_mooncrystallize_extra_def_ratio(&mut self, key: &str, value: f64);
 
+    fn add_extra_mooncrystallize_fixed(&mut self, key: &str, value: f64);
+
     fn add_direct_moonbloom_ratio(&mut self, key: &str, value: f64);
 
     fn add_direct_moonbloom_extra_em_ratio(&mut self, key: &str, value: f64);

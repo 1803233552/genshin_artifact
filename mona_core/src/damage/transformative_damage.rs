@@ -266,6 +266,7 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
     // 月结晶 (MoonCrystallize)
     let mooncrystallize_base_enhance = attribute.get_value(AttributeName::EnhanceMoonCrystallizeBase);
     let mooncrystallize_enhance = attribute.get_value(AttributeName::EnhanceMoonCrystallize);
+    let mooncrystallize_extra_fixed = attribute.get_value(AttributeName::MoonCrystallizeExtraFixedDmg);
     let res_geo = attribute.get_enemy_res_minus(Element::Geo, SkillType::NormalAttack);
     let res_ratio_geo = enemy.get_resistance_ratio(Element::Geo, res_geo);
     let base_mooncrystallize = LEVEL_MULTIPLIER[level - 1] * 0.96; // 月结晶基础倍率为0.96
@@ -274,7 +275,9 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
     let moon_crystallize_total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
     let moon_crystallize_crit_multiplier = 1.0 + moon_crystallize_total_crit_rate * moon_crystallize_total_crit_dmg;
 
-    let dmg_mooncrystallize = base_mooncrystallize * (1.0 + mooncrystallize_base_enhance) * (1.0 + moon_em_bonus + mooncrystallize_enhance + enhance_moon_reaction) * res_ratio_geo * (1.0 + elevate_mooncrystallize + elevate_moon_reaction) * moon_crystallize_crit_multiplier;
+    // 最终伤害 = (反应基础伤害 + 固定额外伤害) × 抗性 × 擢升 × 暴击
+    let mooncrystallize_final = base_mooncrystallize * (1.0 + mooncrystallize_base_enhance) * (1.0 + moon_em_bonus + mooncrystallize_enhance + enhance_moon_reaction) + mooncrystallize_extra_fixed;
+    let dmg_mooncrystallize = mooncrystallize_final * res_ratio_geo * (1.0 + elevate_mooncrystallize + elevate_moon_reaction) * moon_crystallize_crit_multiplier;
 
     TransformativeDamage {
         swirl_cryo: dmg_swirl_cryo,

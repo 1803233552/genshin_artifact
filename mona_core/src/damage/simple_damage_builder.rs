@@ -38,6 +38,7 @@ pub struct SimpleDamageBuilder {
     pub direct_mooncrystallize_extra_em_ratio: f64, // 月结晶额外提升：基于EM的百分比
     pub direct_mooncrystallize_extra_def_ratio: f64, // 月结晶额外提升：基于DEF的百分比
     pub extra_mooncrystallize_fixed: f64, // 月结晶额外固定伤害（builder层级，应用于直伤和反应）
+    pub extra_direct_mooncrystallize_critical_damage: f64, // 直伤月结晶专属暴击伤害
     pub direct_moonbloom_extra_em_ratio: f64,  // 月绽放额外提升：基于EM的百分比（如 2.2224 表示 222.24%）
     pub grass_count: f64,  // 草露数，默认为1，用于直伤月绽放计算
 }
@@ -144,6 +145,10 @@ impl DamageBuilder for SimpleDamageBuilder {
 
     fn add_extra_mooncrystallize_fixed(&mut self, _key: &str, value: f64) {
         self.extra_mooncrystallize_fixed += value
+    }
+
+    fn add_extra_direct_mooncrystallize_critical_damage(&mut self, _key: &str, value: f64) {
+        self.extra_direct_mooncrystallize_critical_damage += value
     }
 
     fn add_direct_moonbloom_ratio(&mut self, _key: &str, value: f64) {
@@ -492,8 +497,10 @@ impl DamageBuilder for SimpleDamageBuilder {
             let geo_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Geo, skill);
             let geo_resistance = enemy.get_resistance_ratio(Element::Geo, geo_res_minus);
 
-            let total_crit_rate = (critical_rate + moon_reaction_crit_rate).min(1.0);
-            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
+            let mooncrystallize_crit_rate = attribute.get_value(AttributeName::CriticalMoonCrystallize);
+            let mooncrystallize_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonCrystallize);
+            let total_crit_rate = (critical_rate + moon_reaction_crit_rate + mooncrystallize_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg + mooncrystallize_crit_dmg + self.extra_direct_mooncrystallize_critical_damage;
 
             let dmg = DamageResult {
                 critical: final_damage * (1.0 + total_crit_dmg),
@@ -528,8 +535,10 @@ impl DamageBuilder for SimpleDamageBuilder {
             let geo_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(Element::Geo, skill);
             let geo_resistance = enemy.get_resistance_ratio(Element::Geo, geo_res_minus);
 
-            let total_crit_rate = (critical_rate + moon_reaction_crit_rate).min(1.0);
-            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
+            let mooncrystallize_crit_rate = attribute.get_value(AttributeName::CriticalMoonCrystallize);
+            let mooncrystallize_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonCrystallize);
+            let total_crit_rate = (critical_rate + moon_reaction_crit_rate + mooncrystallize_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg + mooncrystallize_crit_dmg;
 
             let dmg = DamageResult {
                 critical: final_damage * (1.0 + total_crit_dmg),
@@ -663,6 +672,7 @@ impl SimpleDamageBuilder {
             direct_mooncrystallize_extra_em_ratio: 0.0,
             direct_mooncrystallize_extra_def_ratio: 0.0,
             extra_mooncrystallize_fixed: 0.0,
+            extra_direct_mooncrystallize_critical_damage: 0.0,
             direct_moonbloom_extra_em_ratio: 0.0,
             grass_count: 1.0,  // 默认草露数为1
         }

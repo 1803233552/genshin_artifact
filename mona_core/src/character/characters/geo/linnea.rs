@@ -255,6 +255,10 @@ impl CharacterTrait for Linnea {
                 let ratio = LINNEA_SKILL.e_mega[s2];
                 builder.add_def_ratio("露米百万吨重锤伤害", ratio);
                 builder.add_direct_mooncrystallize_ratio("视为月结晶", ratio);
+                let c2_mega_crit_damage = context.attribute.get_value(AttributeName::LinneaC2MegaCriticalDamage);
+                if c2_mega_crit_damage > 0.0 {
+                    builder.add_extra_direct_mooncrystallize_critical_damage("二命：百万吨重锤", c2_mega_crit_damage);
+                }
                 if c1_mega_layers > 0.0 && context.character_common_data.constellation >= 1 {
                     let extra_ratio = if context.character_common_data.constellation >= 6 {
                         2.25 + 4.5 * (c1_mega_layers - 1.0).max(0.0)
@@ -397,7 +401,7 @@ impl<A: Attribute> ChangeAttribute<A> for LinneaEffect {
                 attribute.set_value_by(AttributeName::CriticalDamageHydro, "莉奈娅：二命", 0.4 * self.c2_geo_hydro_crit_damage_rate);
             }
             if self.c2_mega_crit_damage_rate > 0.0 {
-                attribute.set_value_by(AttributeName::CriticalDamageBase, "莉奈娅：二命百万吨重锤", 1.5 * self.c2_mega_crit_damage_rate);
+                attribute.set_value_by(AttributeName::LinneaC2MegaCriticalDamage, "莉奈娅：二命百万吨重锤", 1.5 * self.c2_mega_crit_damage_rate);
             }
         }
 

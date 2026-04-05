@@ -351,6 +351,16 @@
                     :arr="criticalDamageMoonbloomState"
                     title="月绽放专属暴击伤害"
                 ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="damageType === 'mooncrystallize' || damageType === 'direct_mooncrystallize'"
+                    :arr="criticalMoonCrystallizeState"
+                    title="月结晶专属暴击率"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="damageType === 'direct_mooncrystallize'"
+                    :arr="directMoonCrystallizeCriticalDamageState"
+                    title="直伤月结晶专属暴击伤害"
+                ></damage-analysis-util>
             </div>
         </div>
         <div v-if="damageType !== 'moonelectro' && damageType !== 'direct_moonelectro' && damageType !== 'moonfall' && damageType !== 'moonbloom' && damageType !== 'direct_moonbloom' && damageType !== 'mooncrystallize' && damageType !== 'direct_mooncrystallize'">
@@ -545,7 +555,8 @@ export default {
             directMoonCrystallizeExtraDefRatioState: [], // 直伤月结晶额外提升倍率状态(DEF)
             moonCrystallizeBaseDamageState: [], // 月结晶基础伤害加成状态
             directMoonCrystallizeExtraFixedState: [], // 直伤月结晶固定伤害加成状态
-            elevateMoonCrystallizeState: [], // 月结晶擢升状态（独立乘区）
+            criticalMoonCrystallizeState: [], // 月结晶专属暴击率状态
+            directMoonCrystallizeCriticalDamageState: [], // 直伤月结晶专属暴击伤害状态
             criticalState: [],
             criticalDamageState: [],
             meltEnhanceState: [],
@@ -616,7 +627,8 @@ export default {
                 "directMoonCrystallizeExtraDefRatioState": "direct_mooncrystallize_extra_def_ratio", // 直伤月结晶额外提升倍率(DEF)映射
                 "moonCrystallizeBaseDamageState": "mooncrystallize_base_damage", // 月结晶基础伤害加成映射
                 "directMoonCrystallizeExtraFixedState": "direct_mooncrystallize_extra_fixed", // 直伤月结晶额外固定伤害映射
-                "elevateMoonCrystallizeState": "elevate_mooncrystallize_compose", // 月结晶擢升映射（独立乘区）
+                "criticalMoonCrystallizeState": "critical_mooncrystallize", // 月结晶专属暴击率映射
+                "directMoonCrystallizeCriticalDamageState": "direct_mooncrystallize_critical_damage", // 直伤月结晶专属暴击伤害映射
                 "independentMultiplierState": "independent_multiplier", // 独立乘区映射
                 "independentDamageMultiplierState": "independent_damage_multiplier", // 造成原本伤害%映射
                 "moonReactionDamageMultiplierState": "moon_reaction_damage_multiplier", // 月曜反应-造成原本伤害%映射
@@ -830,6 +842,14 @@ export default {
             return sum(this.criticalDamageMoonReactionState)
         },
 
+        criticalMoonCrystallize() {
+            return sum(this.criticalMoonCrystallizeState)
+        },
+
+        directMoonCrystallizeCriticalDamage() {
+            return sum(this.directMoonCrystallizeCriticalDamageState)
+        },
+
         elevateMoonelectro() {
             return sum(this.elevateMoonelectroState)
         },
@@ -974,12 +994,7 @@ export default {
         baseDamageMoonCrystallize() {
             // 月结晶基础伤害显示
             // 基础倍率 0.96 (与后端一致)
-            const levelMultipliers = {
-                90: 1446.85, 80: 1077.44, 70: 765.64, 60: 550.52, 50: 401.54,
-                40: 293.55, 30: 215.05, 20: 157.67, 10: 115.48, 1: 17.17
-            }
-            const baseDamage = levelMultipliers[this.characterLevel] || levelMultipliers[90]
-            return baseDamage * 0.96
+            return LEVEL_MULTIPLIER[this.characterLevel - 1] * 0.96
         },
 
         baseDamageDirectMoonCrystallize() {
@@ -1020,13 +1035,7 @@ export default {
 
         baseDamageMoonQuicken() {
             // 月感电和月绽放的基础伤害计算
-            // 基于角色等级的反应伤害倍率
-            const levelMultipliers = {
-                90: 1446.85, 80: 1077.44, 70: 765.64, 60: 550.52, 50: 401.54,
-                40: 293.55, 30: 215.05, 20: 157.67, 10: 115.48, 1: 17.17
-            }
-            
-            const baseDamage = levelMultipliers[this.characterLevel] || levelMultipliers[90]
+            const baseDamage = LEVEL_MULTIPLIER[this.characterLevel - 1]
             
             if (this.damageType === "moonfall") {
                 // 月绽放：基础倍率 2.0
@@ -1035,7 +1044,7 @@ export default {
                 // 月感电：基础倍率 1.8 (与后端一致)
                 return baseDamage * 1.8
             } else if (this.damageType === "direct_moonelectro") {
-                // 直伤月感电：基础倍率 1.2 (仅用于计算基础，实际不基于等级)
+                // 直伤月感电：基础倍率 1.2
                 return baseDamage * 1.2
             }
             
@@ -1282,8 +1291,8 @@ export default {
             }
             
             // 应用暴击 (期望伤害)
-            const totalCritRate = Math.min(this.critical + this.criticalMoonReaction, 1.0)
-            const totalCritDmg = this.criticalDamage + this.criticalDamageMoonReaction
+            const totalCritRate = Math.min(this.critical + this.criticalMoonReaction + this.criticalMoonCrystallize, 1.0)
+            const totalCritDmg = this.criticalDamage + this.criticalDamageMoonReaction + this.directMoonCrystallizeCriticalDamage
             const critMultiplier = 1.0 + totalCritRate * totalCritDmg
 
             return reactionDamage * resRatio * critMultiplier * (1.0 + this.elevateMoonCrystallize + this.elevateMoonReaction)
@@ -1306,8 +1315,8 @@ export default {
             }
             
             // 应用暴击（期望伤害）
-            const totalCritRate = Math.min(this.critical + this.criticalMoonReaction, 1.0)
-            const totalCritDmg = this.criticalDamage + this.criticalDamageMoonReaction
+            const totalCritRate = Math.min(this.critical + this.criticalMoonReaction + this.criticalMoonCrystallize, 1.0)
+            const totalCritDmg = this.criticalDamage + this.criticalDamageMoonReaction + this.directMoonCrystallizeCriticalDamage
             const afterCrit = baseDamage * resRatio * (1.0 + totalCritRate * totalCritDmg)
             
             // 应用擢升（独立乘区，作用于暴击后）

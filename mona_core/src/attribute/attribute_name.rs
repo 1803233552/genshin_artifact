@@ -147,6 +147,7 @@ pub enum AttributeName {
     ZibaiC2Talent2Rate, // 兹白二命强化比例
     ZibaiC4Rate, // 兹白四命比例
     LinneaC1MegaLayers, // 莉奈娅一命：百万吨重锤层数
+    LinneaC2MegaCriticalDamage, // 莉奈娅二命：百万吨重锤专属暴击伤害
     MoonCrystallizeExtraFixedRate, // 月结晶额外固定伤害应用比例（角色参数写入，技能设置覆盖用）
     VarkaSwirlStacks, //法尔伽苍牙之誓层数
     VarkaP2Rate,  //法尔伽晓风的行军
@@ -156,6 +157,8 @@ pub enum AttributeName {
     CriticalDamageMoonbloom, // 月绽放专属暴击伤害
     CriticalMoonReaction,   // 月曜反应通用暴击率
     CriticalDamageMoonReaction, // 月曜反应通用暴击伤害
+    CriticalMoonCrystallize,    // 月结晶专属暴击率
+    CriticalDamageMoonCrystallize, // 月结晶专属暴击伤害
     CriticalBloom,          // 绽放/超绽放/烈绽放专属暴击率(如菈乌玛天赋2初辉15%)
     CriticalDamageBloom,    // 绽放/超绽放/烈绽放专属暴击伤害(如菈乌玛天赋2初辉100%)
     CriticalBurning,        // 燃烧专属暴击率

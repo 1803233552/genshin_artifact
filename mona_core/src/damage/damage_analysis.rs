@@ -36,6 +36,8 @@ pub struct DamageAnalysis {
     pub direct_mooncrystallize_extra_def_ratio: HashMap<String, f64>, // 直伤月结晶额外提升倍率组成（基于DEF）
     pub mooncrystallize_base_damage: HashMap<String, f64>, // 月结晶基础伤害加成（乘法区之前）
     pub direct_mooncrystallize_extra_fixed: HashMap<String, f64>, // 直伤月结晶额外固定伤害（乘法区之后）
+    pub direct_mooncrystallize_critical_damage: HashMap<String, f64>, // 直伤月结晶暴击伤害组成
+    pub critical_mooncrystallize: HashMap<String, f64>, // 月结晶暴击率组成
     pub direct_moonelectro_extra_fixed: HashMap<String, f64>, // 直伤月感电额外固定伤害（乘法区之后）
     pub moonbloom_compose: HashMap<String, f64>, // 月绽放增伤组成
     pub moonbloom_base_compose: HashMap<String, f64>, // 月绽放基础伤害提升组成

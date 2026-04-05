@@ -49,6 +49,8 @@ pub struct ComplicatedDamageBuilder {
     pub direct_mooncrystallize_extra_def_ratio: EntryType,
     // 月结晶额外固定伤害（builder层级，应用于直伤和反应）
     pub extra_mooncrystallize_fixed: EntryType,
+    // 直伤月结晶专属暴击伤害（builder层级，仅影响直伤月结晶）
+    pub extra_direct_mooncrystallize_critical_damage: EntryType,
     // 草露数（默认1）
     pub grass_count: f64,
 }
@@ -165,6 +167,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
     fn add_extra_mooncrystallize_fixed(&mut self, key: &str, value: f64) {
         *self.extra_mooncrystallize_fixed.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_extra_direct_mooncrystallize_critical_damage(&mut self, key: &str, value: f64) {
+        *self.extra_direct_mooncrystallize_critical_damage.0.entry(String::from(key)).or_insert(0.0) += value;
     }
 
     fn set_grass_count(&mut self, count: f64) {
@@ -556,12 +562,14 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             // 最终伤害 = 反应基础伤害 + 固定额外伤害 + builder层级额外固定伤害
             let final_damage = moonfall_base_damage + extra_fixed_damage + builder_extra_fixed;
 
-            // 月结晶同时受益于通用月曜反应暴击
+            // 月结晶同时受益于通用月曜反应暴击 + 月结晶专属暴击
             let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
             let moon_reaction_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonReaction);
+            let mc_crit_rate = attribute.get_value(AttributeName::CriticalMoonCrystallize);
+            let mc_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonCrystallize);
 
-            let total_crit_rate = (critical + moon_reaction_crit_rate).min(1.0);
-            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
+            let total_crit_rate = (critical + moon_reaction_crit_rate + mc_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg + mc_crit_dmg;
 
             // 月结晶只使用岩元素抗性
             let resistance_ratio = enemy.get_resistance_ratio(Element::Geo, res_minus);
@@ -629,12 +637,14 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 // 最终直伤 = 直伤基础 + EM倍率额外伤害 + DEF倍率额外伤害 + 固定额外伤害 + builder层级额外固定伤害
                 let final_damage = direct_mooncrystallize_base + extra_em_damage + extra_def_damage + extra_fixed_damage + builder_extra_fixed;
 
-                // 通用月曜反应暴击
+                // 通用月曜反应暴击 + 月结晶专属暴击
                 let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
                 let moon_reaction_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonReaction);
+                let mc_crit_rate = attribute.get_value(AttributeName::CriticalMoonCrystallize);
+                let mc_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonCrystallize);
 
-                let total_crit_rate = (critical + moon_reaction_crit_rate).min(1.0);
-                let total_crit_dmg = critical_damage + moon_reaction_crit_dmg;
+                let total_crit_rate = (critical + moon_reaction_crit_rate + mc_crit_rate).min(1.0);
+                let total_crit_dmg = critical_damage + moon_reaction_crit_dmg + mc_crit_dmg + self.extra_direct_mooncrystallize_critical_damage.sum();
 
                 let resistance_ratio = enemy.get_resistance_ratio(Element::Geo, res_minus);
 
@@ -697,6 +707,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize_extra_def_ratio: self.get_mooncrystallize_extra_def_ratio_composition(attribute).0,
             mooncrystallize_base_damage: self.get_mooncrystallize_base_damage_composition(attribute).0,
             direct_mooncrystallize_extra_fixed: self.get_mooncrystallize_extra_fixed_composition(attribute).0,
+            direct_mooncrystallize_critical_damage: self.extra_direct_mooncrystallize_critical_damage.0.clone(),
+            critical_mooncrystallize: attribute.get_attribute_composition(AttributeName::CriticalMoonCrystallize).0,
             independent_multiplier: independent_multiplier_comp.0,
             independent_damage_multiplier: attribute.get_attribute_composition(AttributeName::IndependentDamageMultiplier).0,
             moon_reaction_damage_multiplier: attribute.get_attribute_composition(AttributeName::MoonReactionDamageMultiplier).0,
@@ -796,6 +808,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize_extra_def_ratio: HashMap::new(),
             mooncrystallize_base_damage: HashMap::new(),
             direct_mooncrystallize_extra_fixed: HashMap::new(),
+            direct_mooncrystallize_critical_damage: HashMap::new(),
+            critical_mooncrystallize: HashMap::new(),
             independent_multiplier: HashMap::new(),
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
@@ -903,6 +917,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize_extra_def_ratio: HashMap::new(),
             mooncrystallize_base_damage: HashMap::new(),
             direct_mooncrystallize_extra_fixed: HashMap::new(),
+            direct_mooncrystallize_critical_damage: HashMap::new(),
+            critical_mooncrystallize: HashMap::new(),
             independent_multiplier: independent_multiplier_comp.0,
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),

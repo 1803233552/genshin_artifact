@@ -258,8 +258,6 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let spread_enhance = spread_enhance_comp.sum();
         let aggravate_enhance_comp = self.get_enhance_aggravate_composition(attribute);
         let aggravate_enhance = aggravate_enhance_comp.sum();
-        let moonfall_enhance_comp = self.get_enhance_moonfall_composition(attribute);
-        let moonfall_enhance = moonfall_enhance_comp.sum();
         let enhance_moon_reaction_comp = self.get_enhance_moon_reaction_composition(attribute);
         let enhance_moon_reaction = enhance_moon_reaction_comp.sum();
         let moonelectro_enhance_comp = self.get_enhance_moonelectro_composition(attribute);
@@ -349,41 +347,6 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 is_shield: false
             } * (defensive_ratio * resistance_ratio * independent_multiplier);
             Some(dmg)
-        };
-
-        // 月绽放反应（Hyperbloom Moon）：基于等级的转化反应伤害，无视防御，不受益于常规增伤/减伤，但受益于元素精通和专属月绽放增伤
-        let damage_moonfall = if element == Element::Dendro || element == Element::Hydro {
-            let base_multiplier = 2.0; // 月绽放基础倍率
-            
-            // 叠加通用月曜反应增伤
-            let enhance_moon_reaction_comp = self.get_enhance_moon_reaction_composition(attribute);
-            let enhance_moon_reaction = enhance_moon_reaction_comp.sum();
-
-            // moonfall_enhance 已经包含了精通加成
-            let moonfall_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + moonbloom_base_enhance) * (1.0 + moonfall_enhance + enhance_moon_reaction) * moon_reaction_dmg_mul;
-
-            // 月绽放具有专属暴击率/暴击伤害，同时受益于通用月曜反应暴击
-            let moonbloom_custom_crit_rate = attribute.get_value(AttributeName::CriticalMoonbloom);
-            let moonbloom_custom_crit_damage = attribute.get_value(AttributeName::CriticalDamageMoonbloom);
-            let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
-            let moon_reaction_crit_dmg = attribute.get_value(AttributeName::CriticalDamageMoonReaction);
-
-            let total_crit_rate = (critical + moon_reaction_crit_rate + moonbloom_custom_crit_rate).min(1.0);
-            let total_crit_dmg = critical_damage + moon_reaction_crit_dmg + moonbloom_custom_crit_damage;
-
-            // 月绽放只使用草元素抗性
-            let moonfall_resistance_ratio = enemy.get_resistance_ratio(Element::Dendro, res_minus);
-
-            let dmg = DamageResult {
-                critical: moonfall_base_damage * (1.0 + total_crit_dmg),
-                non_critical: moonfall_base_damage,
-                expectation: moonfall_base_damage * (1.0 + total_crit_rate * total_crit_dmg),
-                is_heal: false,
-                is_shield: false
-            } * moonfall_resistance_ratio * (1.0 + elevate_moonbloom + elevate_moon_reaction);
-            Some(dmg)
-        } else {
-            None
         };
 
         // 月感电反应：基于等级的反应伤害，无视防御，可以暴击，只受月感电专属增伤影响
@@ -550,7 +513,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let damage_mooncrystallize = if element == Element::Geo {
             let base_multiplier = 0.96; // 月结晶基础倍率
             
-            let moonfall_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + mooncrystallize_base_enhance) * (1.0 + mooncrystallize_enhance + enhance_moon_reaction) * moon_reaction_dmg_mul;
+            let mooncrystallize_base_damage = LEVEL_MULTIPLIER[character_level - 1] * base_multiplier * (1.0 + mooncrystallize_base_enhance) * (1.0 + mooncrystallize_enhance + enhance_moon_reaction) * moon_reaction_dmg_mul;
 
             // 固定额外伤害
             let extra_fixed_damage_comp = self.get_mooncrystallize_extra_fixed_composition(attribute);
@@ -560,7 +523,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             let builder_extra_fixed = self.extra_mooncrystallize_fixed.sum();
 
             // 最终伤害 = 反应基础伤害 + 固定额外伤害 + builder层级额外固定伤害
-            let final_damage = moonfall_base_damage + extra_fixed_damage + builder_extra_fixed;
+            let final_damage = mooncrystallize_base_damage + extra_fixed_damage + builder_extra_fixed;
 
             // 月结晶同时受益于通用月曜反应暴击 + 月结晶专属暴击
             let moon_reaction_crit_rate = attribute.get_value(AttributeName::CriticalMoonReaction);
@@ -676,7 +639,6 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             critical_damage: critical_damage_comp.0,
             spread_compose: spread_enhance_comp.0,
             aggravate_compose: aggravate_enhance_comp.0,
-            moonfall_compose: moonfall_enhance_comp.0,
             moonelectro_compose: moonelectro_enhance_comp.0,
             moonelectro_base_compose: moonelectro_base_enhance_comp.0,
             direct_moonelectro_compose: direct_moonelectro_enhance_comp.0,
@@ -731,12 +693,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             vaporize: damage_vaporize,
             spread: damage_spread,
             aggravate: damage_aggravate,
-            moonfall: damage_moonfall,
             moonelectro: damage_moonelectro,
             mooncrystallize: damage_mooncrystallize,
             direct_moonelectro: damage_direct_moonelectro,
             direct_mooncrystallize: damage_direct_mooncrystallize,
-            moonbloom: damage_moonfall,
             direct_moonbloom: damage_direct_moonbloom,
         }
     }
@@ -777,7 +737,6 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             extra_damage: self.extra_damage.0.clone(),
             spread_compose: HashMap::new(),
             aggravate_compose: HashMap::new(),
-            moonfall_compose: HashMap::new(),
             moonelectro_compose: HashMap::new(),
             moonelectro_base_compose: HashMap::new(),
             direct_moonelectro_compose: HashMap::new(),
@@ -836,12 +795,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             vaporize: None,
             spread: None,
             aggravate: None,
-            moonfall: None,
             moonelectro: None,
             mooncrystallize: None,
             direct_moonelectro: None,
             direct_mooncrystallize: None,
-            moonbloom: None,
             direct_moonbloom: None,
         }
     }
@@ -886,7 +843,6 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             extra_damage: self.extra_damage.0.clone(),
             spread_compose: HashMap::new(),
             aggravate_compose: HashMap::new(),
-            moonfall_compose: HashMap::new(),
             moonelectro_compose: HashMap::new(),
             moonelectro_base_compose: HashMap::new(),
             direct_moonelectro_compose: HashMap::new(),
@@ -945,12 +901,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             vaporize: None,
             spread: None,
             aggravate: None,
-            moonfall: None,
             moonelectro: None,
             mooncrystallize: None,
             direct_moonelectro: None,
             direct_mooncrystallize: None,
-            moonbloom: None,
             direct_moonbloom: None,
         }
     }
@@ -1055,16 +1009,6 @@ impl ComplicatedDamageBuilder {
         let em = &self.extra_em.sum() + attribute.get_em_all();
         if em > 0.0 {
             comp.add_value("精通", Reaction::catalyze(em));
-        }
-        comp
-    }
-
-    fn get_enhance_moonfall_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
-        let mut comp = attribute.get_attribute_composition(AttributeName::EnhanceMoonfall);
-        let em = &self.extra_em.sum() + attribute.get_em_all();
-        if em > 0.0 {
-            // 月绽放反应精通加成公式: (6×元素精通)/(元素精通+2000)
-            comp.add_value("精通", 6.0 * em / (em + 2000.0));
         }
         comp
     }

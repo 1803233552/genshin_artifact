@@ -23,7 +23,6 @@ pub struct DamageAnalysis {
     pub shield_strength: HashMap<String, f64>,
     pub spread_compose: HashMap<String, f64>,
     pub aggravate_compose: HashMap<String, f64>,
-    pub moonfall_compose: HashMap<String, f64>,
     pub moonelectro_compose: HashMap<String, f64>,
     pub moonelectro_base_compose: HashMap<String, f64>, // 月感电基础伤害提升组成
     pub mooncrystallize_compose: HashMap<String, f64>, // 月结晶增伤组成
@@ -73,12 +72,10 @@ pub struct DamageAnalysis {
     pub vaporize: Option<DamageResult>,
     pub spread: Option<DamageResult>,
     pub aggravate: Option<DamageResult>,
-    pub moonfall: Option<DamageResult>,
     pub moonelectro: Option<DamageResult>,
     pub mooncrystallize: Option<DamageResult>,
     pub direct_moonelectro: Option<DamageResult>, // 直伤月感电
     pub direct_mooncrystallize: Option<DamageResult>, // 直伤月结晶
-    pub moonbloom: Option<DamageResult>, // 月绽放
     pub direct_moonbloom: Option<DamageResult>, // 直伤月绽放
 }
 

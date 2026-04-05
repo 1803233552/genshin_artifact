@@ -36,7 +36,6 @@ pub struct SimpleDamageResult {
     pub spread: Option<DamageResult>,
     pub aggravate: Option<DamageResult>,
     pub moonelectro: Option<DamageResult>,
-    pub moonbloom: Option<DamageResult>,
     pub mooncrystallize: Option<DamageResult>,
     pub direct_moonelectro: Option<DamageResult>,
     pub direct_moonbloom: Option<DamageResult>,

@@ -49,12 +49,12 @@
                 <span>{{ ta(characterLocaleIndex) }}</span>
             </div>
             <div class="detail-div fs-12">
-                <img :src="wData.url" class="w-avatar br-50p">
+                <img :src="wData?.url || FALLBACK_BADGE" class="w-avatar br-50p">
 <!--                <span>{{ wData.chs }}</span>-->
                 <span>{{ ta(weaponNameIndex) }}</span>
             </div>
             <div class="detail-div fs-12">
-                <img :src="tfData.badge" class="tf-avatar br-50p">
+                <img :src="tfData?.badge || FALLBACK_BADGE" class="tf-avatar br-50p">
 <!--                <span>{{ tfData.chs }}</span>-->
                 <span>{{ ta(tfNameIndex) }}</span>
             </div>
@@ -90,22 +90,29 @@ const props = withDefaults(defineProps<Props>(), {
     name: "name",
 })
 
+const FALLBACK_BADGE = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+const UNKNOWN_LABEL = "[无效数据]"
+
 const characterName = computed(() => {
-    return props.item.character.name
+    return props.item?.character?.name ?? ""
+})
+
+const characterMeta = computed(() => {
+    return characterData[characterName.value]
 })
 
 const characterLocaleIndex = computed(() => {
-    return characterData[characterName.value].nameLocale
+    return characterMeta.value?.nameLocale ?? UNKNOWN_LABEL
 })
 
 const characterAvatar = computed(() => {
-    const data = characterData[characterName.value]
-    return data.avatar
+    const data = characterMeta.value
+    return data?.avatar ?? FALLBACK_BADGE
 })
 
 const characterChs = computed(() => {
-    const data = characterData[characterName.value]
-    return data.chs
+    const data = characterMeta.value
+    return data?.chs ?? UNKNOWN_LABEL
 })
 
 // const cData = computed(() => {
@@ -113,19 +120,19 @@ const characterChs = computed(() => {
 // })
 
 const wData = computed(() => {
-    return weaponData[props.item.weapon.name]
+    return weaponData[props.item?.weapon?.name] ?? null
 })
 
 const weaponNameIndex = computed(() => {
-    return wData.value.nameLocale
+    return wData.value?.nameLocale ?? UNKNOWN_LABEL
 })
 
 const tfData = computed(() => {
-    return targetFunctionData[props.item.targetFunction.name]
+    return targetFunctionData[props.item?.targetFunction?.name] ?? null
 })
 
 const tfNameIndex = computed(() => {
-    return tfData.value.nameLocale
+    return tfData.value?.nameLocale ?? UNKNOWN_LABEL
 })
 </script>
 

@@ -67,7 +67,7 @@ impl TargetFunction for LinneaDefaultTargetFunction {
             bonus_geo: 1.0,
             bonus_dendro: 0.0,
             bonus_physical: 0.0,
-            sand_main_stats: vec![StatName::DEFPercentage, StatName::ElementalMastery],
+            sand_main_stats: vec![StatName::DEFPercentage],
             goblet_main_stats: vec![StatName::GeoBonus, StatName::DEFPercentage],
             head_main_stats: vec![StatName::CriticalRate, StatName::CriticalDamage, StatName::DEFPercentage],
             set_names: None,

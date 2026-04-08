@@ -170,6 +170,7 @@ lazy_static! {
             ("Zibai", "6966dc8c/b7ea76f3f77eec4997dad6576c183939"),
             ("Illuga", "6966dc8c/64666707baedabc3e6a7d80738d24730"),
             ("Varka", "699e3449/bd2ad505d700cc342095d8ddd49d0c7b"),
+            ("Linnea", "69d58c7d/d1c44e49e1fcfdf9474ba6c2d2c9369d"),
             // 武器
             ("AThousandBlazingSuns", "67c7f6c8/6e57c13f34e89eae3339461e4f1afe3f"),
             ("FangOfTheMountainKing", "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8"),
@@ -214,6 +215,7 @@ lazy_static! {
             ("EbonyBow", "67c7f6c8/416221f265d0b711d55ad9146bfdb306"),
             ("Quartz", "67c7f6c8/14ff7311040e5d563ef75b28e229a7ae"),
             ("AmberBead", "67c7f6c8/a46be1d86331fa7075c0a968505857d7"),
+            ("GoldenFrostboundOath", "69d58c7d/f2f6618938b4163623b68daf1b165fe0"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),

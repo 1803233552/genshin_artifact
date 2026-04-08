@@ -276,7 +276,7 @@
                     title="月结晶基础伤害加成"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_mooncrystallize'"
+                    v-if="damageType === 'mooncrystallize' || damageType === 'direct_mooncrystallize'"
                     :arr="directMoonCrystallizeExtraFixedState"
                     title="月结晶额外固定伤害"
                 ></damage-analysis-util>
@@ -1173,9 +1173,13 @@ export default {
 
         damageMoonCrystallize() {
             // 月结晶反应伤害计算（与后端一致）
-            // 反应伤害 = 等级倍率 * 基础倍率(0.96) * (1 + 基础提升%) * (1 + 反应伤害加成 + 月曜反应通用增伤) * 抗性区 * 暴击区 * (1 + 擢升)
+            // 最终伤害 = (反应基础伤害 + 固定额外伤害) * 抗性区 * 暴击区 * (1 + 擢升)
             const baseMultiplier = 0.96
-            const reactionDamage = this.levelMultiplier * baseMultiplier * (1.0 + this.mooncrystallizeBaseEnhance) * (1.0 + this.mooncrystallizeEnhance + this.enhanceMoonReaction) * this.moonReactionDmgMul
+            const reactionBaseDamage = this.levelMultiplier * baseMultiplier * (1.0 + this.mooncrystallizeBaseEnhance) * (1.0 + this.mooncrystallizeEnhance + this.enhanceMoonReaction) * this.moonReactionDmgMul
+
+            // 固定额外伤害（与后端 extra_fixed_damage + builder_extra_fixed 对应）
+            const extraFixedDamage = sum(this.directMoonCrystallizeExtraFixedState)
+            const finalDamage = reactionBaseDamage + extraFixedDamage
             
             // 应用抗性 (月结晶使用岩元素抗性)
             const res = this.enemyConfig["geo_res"] - this.resMinus
@@ -1189,11 +1193,12 @@ export default {
             }
             
             // 应用暴击 (期望伤害)
+            // 注：普通月结晶不含 directMoonCrystallizeCriticalDamage（该值仅对直伤月结晶生效）
             const totalCritRate = Math.min(this.critical + this.criticalMoonReaction + this.criticalMoonCrystallize, 1.0)
-            const totalCritDmg = this.criticalDamage + this.criticalDamageMoonReaction + this.directMoonCrystallizeCriticalDamage
+            const totalCritDmg = this.criticalDamage + this.criticalDamageMoonReaction
             const critMultiplier = 1.0 + totalCritRate * totalCritDmg
 
-            return reactionDamage * resRatio * critMultiplier * (1.0 + this.elevateMoonCrystallize + this.elevateMoonReaction)
+            return finalDamage * resRatio * critMultiplier * (1.0 + this.elevateMoonCrystallize + this.elevateMoonReaction)
         },
 
         damageDirectMoonCrystallize() {

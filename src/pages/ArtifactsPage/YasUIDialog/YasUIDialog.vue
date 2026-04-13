@@ -228,8 +228,8 @@ export default {
                     return;
                 }
 
-                importMonaJson(data, this.importDeleteUnseen, this.importBackupKumiDir);
-                ElMessage.success('圣遗物导入成功');
+                const result = importMonaJson(data, this.importDeleteUnseen, this.importBackupKumiDir);
+                ElMessage.success(`导入完成：新增 ${result.add}，更新 ${result.upgrade}，跳过 ${result.skip}，删除 ${result.remove}`);
                 this.$emit('update:visible', false);
             } catch (err) {
                 ElMessage.error(`读取剪贴板失败: ${err.message || err}`);
@@ -313,8 +313,18 @@ export default {
                     });
                     if (res.success && res.data) {
                         const data = JSON.parse(res.data);
-                        importMonaJson(data, this.importDeleteUnseen, this.importBackupKumiDir);
-                        this.output.push('[Irminsul DONE] 圣遗物获取完成。');
+                        const artCount = Array.isArray(data.artifacts) ? data.artifacts.length : 0;
+                        const charCount = Array.isArray(data.characters) ? data.characters.length : 0;
+                        const weapCount = Array.isArray(data.weapons) ? data.weapons.length : 0;
+                        this.output.push(`[Irminsul STAT] GOOD 数据：${artCount} 圣遗物, ${charCount} 角色, ${weapCount} 武器`);
+                        if (artCount === 0 && this.artifactCount > 0) {
+                            this.output.push(`[Irminsul WARN] 抓包监测到 ${this.artifactCount} 个圣遗物，但导出为 0。可能原因：`);
+                            this.output.push(`[Irminsul WARN]   1. Irminsul 的游戏数据库过旧，请尝试更新 Irminsul 后重试`);
+                            this.output.push(`[Irminsul WARN]   2. 检查 Irminsul 日志文件获取详细诊断信息`);
+                            this.output.push(`[Irminsul WARN]   3. Irminsul 暂不可用，您可以尝试使用 YAS 进行扫描`);
+                        }
+                        const result = importMonaJson(data, this.importDeleteUnseen, this.importBackupKumiDir);
+                        this.output.push(`[Irminsul DONE] 导入完成：新增 ${result.add}，更新 ${result.upgrade}，跳过 ${result.skip}，删除 ${result.remove}`);
                         // 任务完成后退出 headless 模式的进程
                         await this.control.exit();
                     } else {
@@ -337,8 +347,8 @@ export default {
                     } else {
                         const yasJson = res.data;
                         try {
-                            importMonaJson(yasJson, this.importDeleteUnseen, this.importBackupKumiDir);
-                            this.output.push(`[YAS DONE] 圣遗物扫描完成，您可以关闭本窗口和辅助插件。`);
+                            const result = importMonaJson(yasJson, this.importDeleteUnseen, this.importBackupKumiDir);
+                            this.output.push(`[YAS DONE] 圣遗物扫描完成：新增 ${result.add}，更新 ${result.upgrade}，跳过 ${result.skip}，删除 ${result.remove}`);
                         } catch (e) {
                             this.output.push(`[YAS ERR!] 导入圣遗物数据失败，错误详情如下：\n${res.message}`);
                         }
@@ -379,8 +389,8 @@ export default {
                 const result = await invoke('run_yas_artifact', {
                     argv: this.buildCliArgs(),
                 });
-                importMonaJson(result, this.importDeleteUnseen, this.importBackupKumiDir);
-                this.output.push(`[YAS DONE] 圣遗物扫描完成，您可以关闭本窗口和辅助插件。`);
+                const importResult = importMonaJson(result, this.importDeleteUnseen, this.importBackupKumiDir);
+                this.output.push(`[YAS DONE] 圣遗物扫描完成：新增 ${importResult.add}，更新 ${importResult.upgrade}，跳过 ${importResult.skip}，删除 ${importResult.remove}`);
             } catch (err) {
                 const message = err?.message || err;
                 this.output.push(`[YAS ERR!] ${message}`);

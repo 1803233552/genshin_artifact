@@ -1,10 +1,12 @@
 <template>
-    <div v-if="isTauri" class="title-bar" data-tauri-drag-region @dblclick="handleToggleMaximize">
-        <div class="logo-area" data-tauri-drag-region>
-            <div class="logo-box" v-if="hasLogo">
-                <img src="@/assets/logo.png" style="width: 16px; height: 16px;" />
+    <div v-if="isTauri" class="title-bar">
+        <div class="drag-region" data-tauri-drag-region @dblclick="handleToggleMaximize">
+            <div class="logo-area" data-tauri-drag-region>
+                <div class="logo-box" v-if="hasLogo">
+                    <img src="@/assets/logo.png" style="width: 16px; height: 16px;" />
+                </div>
+                <span class="window-title" data-tauri-drag-region>{{ windowTitle }}</span>
             </div>
-            <span class="window-title" data-tauri-drag-region>{{ windowTitle }}</span>
         </div>
         <div class="window-controls">
             <!-- Always on Top Toggle -->
@@ -94,10 +96,11 @@ const handleClose = async () => {
 
 <style scoped lang="scss">
 .title-bar {
-    height: 32px;
+    height: 36px;
+    padding: 4px 0 0 4px;
     background-color: var(--theme-background-color, #f5f7fa);
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-between;
     user-select: none;
     transition: background-color 0.3s;
@@ -106,8 +109,15 @@ const handleClose = async () => {
     border-bottom: 1px solid var(--theme-border-color, rgba(0, 0, 0, 0.05));
     z-index: 10001;
 
+    .drag-region {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
     .logo-area {
-        margin-left: 12px;
+        margin-left: 8px;
         display: flex;
         align-items: center;
         flex: 1;

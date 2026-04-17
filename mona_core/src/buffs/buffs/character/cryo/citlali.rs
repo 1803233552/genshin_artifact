@@ -81,7 +81,12 @@ pub struct BuffCitlaliC1 {
 
 impl<A: Attribute> Buff<A> for BuffCitlaliC1 {
     fn change_attribute(&self, attribute: &mut A) {
-        attribute.set_value_by(AttributeName::ExtraDmgBase, "茜特菈莉C1", 2.0 * self.em);
+        let value = 2.0 * self.em;
+        attribute.set_value_by(AttributeName::ExtraDmgNormalAttack, "茜特菈莉C1", value);
+        attribute.set_value_by(AttributeName::ExtraDmgChargedAttack, "茜特菈莉C1", value);
+        attribute.set_value_by(AttributeName::ExtraDmgPlungingAttack, "茜特菈莉C1", value);
+        attribute.set_value_by(AttributeName::ExtraDmgElementalSkill, "茜特菈莉C1", value);
+        attribute.set_value_by(AttributeName::ExtraDmgElementalBurst, "茜特菈莉C1", value);
     }
 }
 

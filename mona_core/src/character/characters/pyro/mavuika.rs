@@ -106,6 +106,8 @@ damage_enum!(
     ECharged2
     EPlunging
     Q1
+    C6Ring          // C6 焚曜之环撞击伤害 200% ATK
+    C6Aura          // C6 焚曜之环·灼象伤害 500% ATK
 );
 
 impl MavuikaDamageEnum {
@@ -117,10 +119,12 @@ impl MavuikaDamageEnum {
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             E1 | E2 => SkillType::ElementalSkill,
-            ENormal1 | ENormal2 | ENormal3 | ENormal4 | ENormal5 | ENormal6 => SkillType::NormalAttack,
+            ENormal1 | ENormal2 | ENormal3 | ENormal4 | ENormal5 => SkillType::NormalAttack,
+            ENormal6 => SkillType::NoneType,
             ECharged1 | ECharged2 => SkillType::ChargedAttack,
             EPlunging => SkillType::PlungingAttackOnGround,
-            Q1 => SkillType::ElementalBurst
+            Q1 => SkillType::ElementalBurst,
+            C6Ring | C6Aura => SkillType::NoneType
         }
     }
 
@@ -129,7 +133,7 @@ impl MavuikaDamageEnum {
         match *self {
             Normal1 | Normal2 | Normal3 | Normal4 | Charged | Plunging1 | Plunging2 | Plunging3 => Element::Physical,
             E1 | E2 | ENormal1 | ENormal2 | ENormal3 | ENormal4 | ENormal5 | ENormal6 | ECharged1 | ECharged2
-                | EPlunging | Q1 => Element::Pyro,
+                | EPlunging | Q1 | C6Ring | C6Aura => Element::Pyro,
         }
     }
 
@@ -184,7 +188,7 @@ impl CharacterTrait for Mavuika {
         ),
         element: Element::Pyro,
         hp: [977.0, 2535.0, 3373.0, 5046.0, 5642.0, 6491.0, 7285.0, 8143.0, 8738.0, 9604.0, 10199.0, 11074.0, 11670.0, 12552.0, 13444.0],
-        atk: [27.93, 72.45, 96.4, 144.24, 161.25, 185.53, 208.21, 232.73, 249.75, 274.49, 291.51, 316.53, 333.55, 358.77, 439.49],
+        atk: [27.93, 72.45, 96.4, 144.24, 161.25, 185.53, 208.21, 232.73, 249.75, 274.49, 291.51, 316.53, 333.55, 359.0, 439.0],
         def: [61.62, 159.85, 212.69, 318.26, 355.8, 409.35, 459.41, 513.52, 551.06, 605.66, 643.2, 698.42, 735.96, 791.61, 847.87],
         sub_stat: CharacterSubStatFamily::CriticalDamage384,
         weapon_type: WeaponType::Claymore,
@@ -233,6 +237,8 @@ impl CharacterTrait for Mavuika {
             ECharged1 locale!(zh_cn: "驰轮车重击循环伤害", en: "Flamestrider Charged Attack Cyclic DMG")
             ECharged2 locale!(zh_cn: "驰轮车重击终结伤害", en: "Flamestrider Charged Attack Final DMG")
             EPlunging locale!(zh_cn: "驰轮车坠地冲击伤害", en: "Flamestrider Plunge DMG")
+            C6Ring locale!(zh_cn: "C6焚曜之环撞击伤害", en: "C6 Ring of Searing Radiance Ram DMG")
+            C6Aura locale!(zh_cn: "C6焚曜之环·灼象伤害", en: "C6 Blazing Icon DMG")
         ),
         skill3: skill_map!(
             MavuikaDamageEnum
@@ -324,6 +330,8 @@ impl CharacterTrait for Mavuika {
             ECharged2 => MAVUIKA_SKILL.e_dmg_charged_2[s2],
             EPlunging => MAVUIKA_SKILL.e_dmg_plunging[s2],
             Q1 => MAVUIKA_SKILL.q_dmg1[s3],
+            C6Ring => 2.0,
+            C6Aura => 5.0,
         };
 
         builder.add_atk_ratio("技能倍率", ratio);

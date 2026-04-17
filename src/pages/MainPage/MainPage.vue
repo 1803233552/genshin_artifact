@@ -3,7 +3,10 @@
     <!-- Custom Title Bar for Tauri Desktop -->
     <title-bar v-if="geSmall && tauriStore.isTauri" class="desktop-title-bar" />
 
-    <aside class="nav-bar mona-scroll-hidden theme-card" v-if="geSmall" :class="{ 'with-title-bar': tauriStore.isTauri }">
+    <aside class="nav-bar mona-scroll-hidden theme-card" v-if="geSmall"
+        :class="{ 'with-title-bar': tauriStore.isTauri, 'glass-sidebar': hasBgImage, 'glass-dark': hasBgImage && isDarkTheme }"
+        :style="hasBgImage ? { '--theme-card-background': isDarkTheme ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.3)' } : {}"
+    >
         <side-bar></side-bar>
     </aside>
 
@@ -36,7 +39,7 @@
 
     <div 
         class="main mona-scroll mona-scroll-auto-hide" 
-        :class="{ mobile: !geSmall, notMobile: geSmall, 'with-title-bar': geSmall && tauriStore.isTauri, scrolling: isScrolling }"
+        :class="{ mobile: !geSmall, notMobile: geSmall, 'with-title-bar': geSmall && tauriStore.isTauri, scrolling: isScrolling, 'glass-content': hasBgImage, 'glass-dark': hasBgImage && isDarkTheme }"
         @scroll="handleScroll"
     >
         <div class="main-view">
@@ -84,9 +87,14 @@ import {useRouter} from "vue-router"
 import {useI18n} from "@/i18n/i18n"
 import {useScreen} from "@/composables/screen"
 import {useTauriStore} from "@/store/pinia/tauri"
+import {useThemeStore} from "@/store/pinia/theme"
+import {storeToRefs} from "pinia"
 
 const { geSmall } = useScreen()
 const tauriStore = useTauriStore()
+const themeStore = useThemeStore()
+const { backgroundImage, isDarkTheme } = storeToRefs(themeStore)
+const hasBgImage = computed(() => !!backgroundImage.value)
 
 const drawerVisible = ref(false)
 const isScrolling = ref(false)
@@ -124,20 +132,6 @@ $title-bar-height: 32px;
     z-index: 10001;
 }
 
-.nav-bar {
-    width: $side-bar-width;
-    height: 100vh;
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-
-    &.with-title-bar {
-        top: $title-bar-height;
-        height: calc(100vh - #{$title-bar-height});
-    }
-}
-
 .header {
     height: $header-height;
     background-color: #409EFF;
@@ -155,11 +149,21 @@ $title-bar-height: 32px;
 
 .main {
     padding: $contentPadding;
-    background-color: var(--theme-background-color, #f5f7fa) !important;
+    background-color: transparent !important;
     color: var(--theme-text-color, #606266) !important;
     min-height: 100vh;
     transition: background-color 0.3s ease, color 0.3s ease;
     box-sizing: border-box;
+
+    &.glass-content {
+        background-color: rgba(255, 255, 255, 0.3) !important;
+        backdrop-filter: blur(var(--theme-glass-blur)) saturate(1.5);
+        -webkit-backdrop-filter: blur(var(--theme-glass-blur)) saturate(1.5);
+
+        &.glass-dark {
+            background-color: rgba(0, 0, 0, 0.35) !important;
+        }
+    }
 
     &.mobile {
         margin-top: 48px;
@@ -193,6 +197,16 @@ $title-bar-height: 32px;
     border-right: 1px solid var(--theme-border-color, #EBEEF5);
     background-color: var(--theme-card-background, #fff);
     z-index: 101;
+
+    &.glass-sidebar {
+        background-color: rgba(255, 255, 255, 0.3) !important;
+        backdrop-filter: blur(var(--theme-glass-blur)) saturate(1.5);
+        -webkit-backdrop-filter: blur(var(--theme-glass-blur)) saturate(1.5);
+
+        &.glass-dark {
+            background-color: rgba(0, 0, 0, 0.35) !important;
+        }
+    }
 
     &.with-title-bar {
         top: $title-bar-height;

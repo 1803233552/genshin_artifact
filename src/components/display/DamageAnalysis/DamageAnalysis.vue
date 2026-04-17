@@ -97,55 +97,55 @@
                     title="造成原本伤害%"
                 ></damage-analysis-util>
                 <div v-if="damageType === 'spread'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">蔓激化基础伤害</div>
+                    <div class="big-title quicken-region">蔓激化基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(baseDamageQuicken * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'aggravate'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">超激化基础伤害</div>
+                    <div class="big-title quicken-region">超激化基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(baseDamageQuicken * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'moonelectro'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">月感电基础伤害</div>
+                    <div class="big-title quicken-region">月感电基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(baseDamageMoonQuicken * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_moonelectro'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">直伤月感电基础伤害</div>
+                    <div class="big-title quicken-region">直伤月感电基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(baseDamageMoonQuicken * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_moonbloom'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">直伤月绽放基础伤害</div>
+                    <div class="big-title quicken-region">直伤月绽放基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(baseDamageMoonbloom * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'mooncrystallize'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">月结晶基础伤害</div>
+                    <div class="big-title quicken-region">月结晶基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(baseDamageMoonCrystallize * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_mooncrystallize'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">直伤月结晶基础伤害</div>
+                    <div class="big-title quicken-region">直伤月结晶基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(baseDamageMoonCrystallize * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_moonelectro'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">直伤月感电基础</div>
+                    <div class="big-title quicken-region">直伤月感电基础</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(3.0 * 100000) / 100000 }}倍</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_mooncrystallize'" style="min-width: 100px">
-                    <div class="big-title" style="background: rgb(236, 245, 255)">直伤月结晶基础</div>
+                    <div class="big-title quicken-region">直伤月结晶基础</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(1.6 * 100000) / 100000 }}倍</span>
                     </div>
@@ -1272,6 +1272,7 @@ export default {
     justify-content: center;
     align-items: center;
     min-width: 100px;
+    color: #303133 !important;
 
     &.base-damage-region {
         background-color: rgb(217, 236, 255);
@@ -1309,6 +1310,10 @@ export default {
     }
     &.elevate-region {
         background-color: rgb(255, 229, 217);
+    }
+
+    &.quicken-region {
+        background-color: rgb(236, 245, 255);
     }
 }
 </style>

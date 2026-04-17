@@ -7,6 +7,8 @@
     --theme-border-color: #EBEEF5;
     --theme-background-image: none;
     --theme-background-type: color;
+    --theme-background-opacity: 0.35;
+    --theme-glass-blur: 18px;
 }
 
 // 强制所有页面元素应用主题
@@ -20,14 +22,6 @@ body {
     background-color: var(--theme-background-color) !important;
     color: var(--theme-text-color) !important;
     transition: background-color 0.3s ease, color 0.3s ease;
-    
-    // 确保背景图片设置能够正确应用
-    &[style*="background-image"] {
-        background-size: cover !important;
-        background-position: center !important;
-        background-attachment: fixed !important;
-        background-repeat: no-repeat !important;
-    }
 }
 
 // 应用容器强制主题
@@ -35,17 +29,267 @@ body {
     background-color: var(--theme-background-color) !important;
     color: var(--theme-text-color) !important;
     min-height: 100vh;
+    position: relative;
+    z-index: 0; // 创建层叠上下文，让 ::after 正确叠在 #app 背景之上、子元素之下
+
+    // 背景图片伪元素层：在 #app 背景色之上、页面内容之下
+    &::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+        background-image: var(--theme-background-image, none);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: var(--theme-background-opacity, 0);
+        transition: opacity 0.3s ease;
+    }
 }
 
 // 主要容器的主题支持
+// .main 使用透明背景，让 #app::after 的背景图片可以透过来
+// #app 已有相同的 background-color，无背景图时视觉完全一致
 .main {
-    background-color: var(--theme-background-color) !important;
+    background-color: transparent !important;
     color: var(--theme-text-color) !important;
 }
 
 .main-view {
     background-color: transparent !important;
     color: var(--theme-text-color) !important;
+}
+
+// === 背景图片激活时的毛玻璃效果 ===
+// 当 #app.has-bg-image 时，侧边栏使用 backdrop-filter 毛玻璃
+#app.has-bg-image .nav-bar {
+    background-color: rgba(255, 255, 255, 0.3) !important;
+    backdrop-filter: blur(var(--theme-glass-blur)) saturate(1.5) !important;
+    -webkit-backdrop-filter: blur(var(--theme-glass-blur)) saturate(1.5) !important;
+}
+
+// 暗色主题的侧边栏毛玻璃
+#app.has-bg-image .nav-bar[class*="dark"],
+html[style*="--theme-background-color: #1"] #app.has-bg-image .nav-bar,
+html[style*="--theme-background-color: #0"] #app.has-bg-image .nav-bar {
+    background-color: rgba(0, 0, 0, 0.35) !important;
+}
+
+// 背景图片激活时，全局 UI 元素半透明
+#app.has-bg-image {
+    // 卡片容器
+    .el-card,
+    .el-card__body {
+        background-color: rgba(255, 255, 255, 0.55) !important;
+        -webkit-backdrop-filter: blur(var(--theme-glass-blur));
+        backdrop-filter: blur(var(--theme-glass-blur));
+    }
+
+    // 伤害分析区域的标题栏
+    .big-title {
+        background-color: rgb(236, 245, 255) !important;
+    }
+    .big-title.base-damage-region,
+    .big-title.bonus-region,
+    .big-title.vaporize-region,
+    .big-title.melt-region,
+    .big-title.def-minus,
+    .big-title.independent-multiplier {
+        background-color: rgb(217, 236, 255) !important;
+    }
+    .big-title.critical-region,
+    .big-title.reaction-ratio-region,
+    .big-title.res-minus {
+        background-color: rgb(179, 216, 255) !important;
+    }
+    .big-title.elevate-region {
+        background-color: rgb(255, 229, 217) !important;
+    }
+
+    // DamageAnalysisUtil 标题
+    .header {
+        background-color: rgb(236, 245, 255) !important;
+    }
+
+    // BUFF 配置组标签
+    .config-group-item {
+        background-color: var(--theme-primary-color) !important;
+        -webkit-backdrop-filter: blur(var(--theme-glass-blur));
+        backdrop-filter: blur(var(--theme-glass-blur));
+
+        &:hover {
+            background-color: rgba(236, 245, 255, 0.7) !important;
+        }
+    }
+
+    // 等级选择器
+    .special {
+        background-color: rgba(18, 52, 86, 0.75) !important;
+    }
+
+    // 伤害面板 hover
+    .pyro {
+        background-color: rgba(255, 224, 224, 0.6) !important;
+    }
+    .physical {
+        background-color: rgba(218, 218, 218, 0.6) !important;
+    }
+
+    // Element Plus 组件透明化
+    .el-input__wrapper,
+    .el-select .el-input__wrapper,
+    .el-cascader .el-input__wrapper {
+        background-color: transparent !important;
+    }
+
+    .el-textarea__inner {
+        background-color: transparent !important;
+    }
+
+    // InputNumber 控件
+    .el-input-number {
+        .el-input__wrapper {
+            background-color: transparent !important;
+        }
+    }
+    .el-input-number__decrease,
+    .el-input-number__increase {
+        background-color: transparent !important;
+    }
+
+    // 下拉菜单、弹出层
+    .el-popper,
+    .el-select-dropdown {
+        background-color: rgba(255, 255, 255, 0.85) !important;
+        -webkit-backdrop-filter: blur(var(--theme-glass-blur));
+        backdrop-filter: blur(var(--theme-glass-blur));
+    }
+
+    // 分割线
+    .el-divider {
+        border-color: rgba(235, 238, 245, 0.5) !important;
+    }
+
+    // Element Plus 表格 — 通过 CSS 变量覆盖
+    .el-table {
+        --el-table-bg-color: transparent;
+        --el-table-tr-bg-color: transparent;
+        --el-table-header-bg-color: transparent;
+        --el-fill-color-lighter: rgba(255, 255, 255, 0.15);
+        --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.2);
+        --el-table-border-color: rgba(235, 238, 245, 0.5);
+    }
+    .el-table,
+    .el-table__body-wrapper,
+    .el-table__header-wrapper,
+    .el-table__inner-wrapper,
+    .el-table tr,
+    .el-table th.el-table__cell {
+        background-color: transparent !important;
+        background: transparent !important;
+    }
+    .el-table td.el-table__cell {
+        background-color: transparent !important;
+    }
+
+    // ValueDisplay 进度条背景
+    .back {
+        background-color: rgba(217, 236, 255, 0.4) !important;
+    }
+
+    // 角色/武器配置区域 — 全透明
+    .character-extra-config,
+    .weapon-extra-config,
+    .config-root {
+        background-color: transparent !important;
+    }
+
+    // theme-card 通用覆盖（除导航栏外的卡片背景）
+    .theme-card:not(.nav-bar) {
+        background-color: transparent !important;
+    }
+
+    // 按钮透明化
+    .el-button--default {
+        background-color: transparent !important;
+    }
+
+    .el-button--primary {
+        background-color: var(--theme-primary-color) !important;
+    }
+
+    // 下拉菜单按钮
+    .el-dropdown__caret-button {
+        background-color: transparent !important;
+    }
+
+    // Radio 按钮组（附魔元素选择等）
+    .el-radio-button__inner {
+        background-color: transparent !important;
+    }
+    .el-radio-button__original-radio:checked + .el-radio-button__inner {
+        background-color: var(--theme-primary-color) !important;
+        border-color: var(--theme-primary-color) !important;
+    }
+}
+
+// 暗色主题下背景图片激活的 UI 元素
+html[style*="--theme-background-color: #1"] #app.has-bg-image,
+html[style*="--theme-background-color: #0"] #app.has-bg-image {
+    .el-card,
+    .el-card__body {
+        background-color: transparent !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .big-title,
+    .header {
+        background-color: rgba(80, 140, 220, 0.5) !important;
+        color: #fff !important;
+    }
+    .big-title.base-damage-region,
+    .big-title.bonus-region,
+    .big-title.vaporize-region,
+    .big-title.melt-region,
+    .big-title.def-minus,
+    .big-title.independent-multiplier {
+        background-color: rgba(126, 174, 255, 0.65) !important;
+    }
+    .big-title.critical-region,
+    .big-title.reaction-ratio-region,
+    .big-title.res-minus {
+        background-color: rgba(50, 100, 230, 0.75) !important;
+    }
+    .big-title.elevate-region {
+        background-color: rgba(220, 120, 50, 0.6) !important;
+    }
+
+    .config-group-item {
+        &:hover {
+            background-color: rgba(60, 80, 120, 0.6) !important;
+        }
+    }
+
+    .el-popper,
+    .el-select-dropdown {
+        background-color: rgba(30, 30, 30, 0.85) !important;
+        -webkit-backdrop-filter: blur(var(--theme-glass-blur));
+        backdrop-filter: blur(var(--theme-glass-blur));
+    }
+
+    .el-table {
+        --el-fill-color-lighter: rgba(0, 0, 0, 0.15);
+        --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .back {
+        background-color: rgba(50, 80, 130, 0.4) !important;
+    }
 }
 
 // 页面内容区域主题支持
@@ -56,17 +300,18 @@ body {
 
 // 主题相关的全局样式
 .theme-card {
-    background-color: var(--theme-card-background) !important;
-    border-color: var(--theme-border-color) !important;
-    color: var(--theme-text-color) !important;
+    background-color: var(--theme-card-background, #ffffff) !important;
+    border: 1px solid var(--theme-border-color, #EBEEF5);
+    color: var(--theme-text-color, #606266) !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .theme-primary {
-    color: var(--theme-primary-color) !important;
+    color: var(--theme-primary-color, #409EFF) !important;
 }
 
 .theme-background {
-    background-color: var(--theme-background-color) !important;
+    background-color: var(--theme-background-color, #f5f7fa) !important;
 }
 
 .theme-text {
@@ -192,6 +437,21 @@ body {
             border-color: var(--theme-primary-color) !important;
             color: #ffffff !important;
         }
+    }
+}
+
+// Checkbox Button 组件主题支持（元素选择器等）
+.el-checkbox-button {
+    .el-checkbox-button__inner {
+        background-color: transparent !important;
+        border-color: var(--theme-border-color) !important;
+        color: var(--theme-text-color) !important;
+    }
+
+    &.is-checked .el-checkbox-button__inner {
+        background-color: var(--theme-primary-color) !important;
+        border-color: var(--theme-primary-color) !important;
+        color: #ffffff !important;
     }
 }
 
@@ -354,7 +614,7 @@ body {
 }
 
 .el-dialog {
-    background-color: var(--theme-card-background) !important;
+    background-color: var(--theme-background-color) !important;
     color: var(--theme-text-color) !important;
 }
 
@@ -393,8 +653,8 @@ body {
 // Loading 组件主题支持
 .el-loading-mask {
     background-color: rgba(0, 0, 0, 0.3) !important;
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(var(--theme-glass-blur));
+    backdrop-filter: blur(var(--theme-glass-blur));
     
     .el-loading-spinner {
         .circular {
@@ -414,49 +674,48 @@ body {
     border-color: var(--theme-border-color) !important;
 }
 
+// Tooltip 深色气泡强制使用暗色背景（防止 --el-text-color-primary 覆盖导致白底白字）
+.el-popper.is-dark {
+    background: #303133 !important;
+    color: #fff !important;
+    
+    .el-popper__arrow::before {
+        background: #303133 !important;
+    }
+}
+
+// 内容区域弹窗偏移（append-to-body 弹窗居中于右侧内容区域）
+.content-area-dialog {
+    padding-left: 15%;
+}
+
 // Table 组件主题支持
 .el-table {
     background-color: var(--theme-card-background) !important;
     color: var(--theme-text-color) !important;
     
+    tr {
+        background-color: var(--theme-card-background) !important;
+    }
+    
+    th {
+        background-color: var(--theme-card-background) !important;
+        color: var(--theme-text-color) !important;
+        border-color: var(--theme-border-color) !important;
+    }
+    
+    td {
+        background-color: var(--theme-card-background) !important;
+        color: var(--theme-text-color) !important;
+        border-color: var(--theme-border-color) !important;
+    }
+    
     .el-table__inner-wrapper {
         background-color: var(--theme-card-background) !important;
     }
     
-    .el-table__header-wrapper {
-        background-color: var(--theme-card-background) !important;
-        
-        th {
-            background-color: var(--theme-card-background) !important;
-            color: var(--theme-text-color) !important;
-            border-color: var(--theme-border-color) !important;
-        }
-    }
-    
-    .el-table__body-wrapper {
-        background-color: var(--theme-card-background) !important;
-        
-        td {
-            background-color: var(--theme-card-background) !important;
-            color: var(--theme-text-color) !important;
-            border-color: var(--theme-border-color) !important;
-        }
-        
-        .el-table__row {
-            background-color: var(--theme-card-background) !important;
-            
-            &:hover {
-                background-color: rgba(64, 158, 255, 0.1) !important;
-            }
-        }
-    }
-    
-    .el-table__fixed {
-        background-color: var(--theme-card-background) !important;
-    }
-    
-    .el-table__fixed-right {
-        background-color: var(--theme-card-background) !important;
+    .el-table__body-wrapper .el-table__row:hover {
+        background-color: rgba(64, 158, 255, 0.1) !important;
     }
 }
 
@@ -464,12 +723,12 @@ body {
     color: var(--theme-text-color) !important;
     
     &:hover {
-        background-color: rgba(var(--theme-primary-color), 0.1) !important;
+        background-color: rgba(64, 158, 255, 0.1) !important;
     }
     
     &.is-active {
         color: var(--theme-primary-color) !important;
-        background-color: rgba(var(--theme-primary-color), 0.1) !important;
+        background-color: rgba(64, 158, 255, 0.1) !important;
     }
 }
 
@@ -516,20 +775,7 @@ body {
     color: var(--theme-text-color, #606266);
 }
 
-.theme-card {
-    background: var(--theme-card-background, #ffffff);
-    border: 1px solid var(--theme-border-color, #EBEEF5);
-    color: var(--theme-text-color, #606266);
-    transition: all 0.3s ease;
-}
 
-.theme-primary {
-    color: var(--theme-primary-color, #409EFF);
-}
-
-.theme-background {
-    background: var(--theme-background-color, #f5f7fa);
-}
 
 .br-3 {
     border-radius: 3px;
@@ -555,12 +801,12 @@ body {
 
 .single-item {
     font-size: 12px;
-    color: #606266;
+    color: var(--theme-text-color, #606266);
     /* background: #eee; */
     padding: 8px 0;
     padding-left: 10px;
     border-radius: 3px;
-    border-bottom: 1px solid #EBEEF5;
+    border-bottom: 1px solid var(--theme-border-color, #EBEEF5);
     margin: 0;
 }
 
@@ -570,7 +816,7 @@ body {
 
 .title3 {
     font-size: 14px;
-    color: #555555;
+    color: var(--theme-text-color, #555555);
     /* color: white; */
     /* box-shadow: 0 0 10px 1px #00000022; */
     /* padding: 8px; */
@@ -689,11 +935,12 @@ body {
 }
 
 .el-select-dropdown {
-    background-color: var(--theme-card-background) !important;
+    background-color: var(--theme-background-color) !important;
     border-color: var(--theme-border-color) !important;
     
     .el-select-dropdown__item {
         color: var(--theme-text-color) !important;
+        background-color: transparent !important;
         
         &:hover {
             background-color: rgba(64, 158, 255, 0.1) !important;
@@ -704,10 +951,14 @@ body {
             color: #ffffff !important;
         }
     }
+
+    .el-select-group__title {
+        color: var(--theme-text-color) !important;
+    }
 }
 
 .el-message-box {
-    background-color: var(--theme-card-background) !important;
+    background-color: var(--theme-background-color) !important;
     border-color: var(--theme-border-color) !important;
     
     .el-message-box__title {
@@ -720,7 +971,7 @@ body {
 }
 
 .el-drawer {
-    background-color: var(--theme-card-background) !important;
+    background-color: var(--theme-background-color) !important;
     color: var(--theme-text-color) !important;
     
     .el-drawer__header {
@@ -730,11 +981,11 @@ body {
 
 // Cascader Panel 组件主题支持
 .el-cascader-panel {
-    background-color: var(--theme-card-background) !important;
+    background-color: var(--theme-background-color) !important;
     border-color: var(--theme-border-color) !important;
     
     .el-cascader-menu {
-        background-color: var(--theme-card-background) !important;
+        background-color: var(--theme-background-color) !important;
         border-color: var(--theme-border-color) !important;
         
         .el-cascader-node {
@@ -770,7 +1021,7 @@ body {
 
 // Cascader 下拉框主题支持
 .el-cascader__dropdown {
-    background-color: var(--theme-card-background) !important;
+    background-color: var(--theme-background-color) !important;
     border-color: var(--theme-border-color) !important;
     box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1) !important;
 }

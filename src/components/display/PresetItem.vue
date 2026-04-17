@@ -154,7 +154,7 @@ const tfNameIndex = computed(() => {
         span {
             line-height: 32px;
             padding: 4px 8px;
-            color: #123456;
+            color: var(--theme-text-color, #123456);
         }
 
         .buttons {

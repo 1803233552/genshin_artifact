@@ -9,6 +9,8 @@ export interface ThemeConfig {
   textColor: string
   cardBackground: string
   borderColor: string
+  backgroundImage?: string   // 自定义背景图片 (base64 data URL 或普通 URL)
+  backgroundOpacity?: number // 背景图片不透明度 0~1
 }
 
 const defaultThemes: ThemeConfig[] = [
@@ -207,11 +209,25 @@ export const useThemeStore = defineStore('theme', () => {
   const currentThemeId = ref(localStorage.getItem('mona-theme') || 'default')
   const customThemes = ref<ThemeConfig[]>(JSON.parse(localStorage.getItem('mona-custom-themes') || '[]'))
   const defaultThemesRef = ref(defaultThemes)
+
+  // === 背景图片 ===
+  const backgroundImage = ref(localStorage.getItem('mona-bg-image') || '')
+  const backgroundOpacity = ref(parseFloat(localStorage.getItem('mona-bg-opacity') || '0.35'))
+  const glassBlur = ref(parseFloat(localStorage.getItem('mona-glass-blur') || '18'))
   
   const allThemes = computed(() => [...defaultThemesRef.value, ...customThemes.value])
   
   const currentTheme = computed(() => {
     return allThemes.value.find(theme => theme.id === currentThemeId.value) || defaultThemesRef.value[0]
+  })
+
+  const isDarkTheme = computed(() => {
+    const bg = currentTheme.value.backgroundColor
+    // Parse hex color and check luminance
+    const m = bg.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i)
+    if (!m) return false
+    const r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16)
+    return (r * 299 + g * 587 + b * 114) / 1000 < 128
   })
   
   const cssVariables = computed(() => {
@@ -259,14 +275,50 @@ export const useThemeStore = defineStore('theme', () => {
       }
     }
   }
+
+  /** 设置背景图片 (接受 data URL 或普通 URL) */
+  function setBackgroundImage(dataUrl: string) {
+    backgroundImage.value = dataUrl
+    localStorage.setItem('mona-bg-image', dataUrl)
+    applyTheme()
+  }
+
+  /** 清除背景图片 */
+  function clearBackgroundImage() {
+    backgroundImage.value = ''
+    localStorage.removeItem('mona-bg-image')
+    applyTheme()
+  }
+
+  /** 设置背景图片不透明度 (0~1)，完整持久化 */
+  function setBackgroundOpacity(val: number) {
+    backgroundOpacity.value = Math.max(0, Math.min(1, val))
+    localStorage.setItem('mona-bg-opacity', String(backgroundOpacity.value))
+    applyTheme()
+  }
+
+  /** 拖动时仅更新背景不透明度 CSS 变量（轻量） */
+  function previewBackgroundOpacity(val: number) {
+    backgroundOpacity.value = Math.max(0, Math.min(1, val))
+    document.documentElement.style.setProperty('--theme-background-opacity', String(backgroundOpacity.value))
+  }
+
+  /** 设置毛玻璃模糊度 (0~50 px)，完整持久化 */
+  function setGlassBlur(val: number) {
+    glassBlur.value = Math.max(0, Math.min(50, val))
+    localStorage.setItem('mona-glass-blur', String(glassBlur.value))
+    applyTheme()
+  }
+
+  /** 拖动时仅更新毛玻璃模糊度 CSS 变量（轻量） */
+  function previewGlassBlur(val: number) {
+    glassBlur.value = Math.max(0, Math.min(50, val))
+    document.documentElement.style.setProperty('--theme-glass-blur', `${glassBlur.value}px`)
+  }
   
   function applyTheme() {
     const theme = currentTheme.value
     const root = document.documentElement
-    
-    // 清除现有的主题样式
-    document.body.style.backgroundImage = ''
-    document.body.style.backgroundColor = ''
     
     // 应用CSS变量
     Object.entries(cssVariables.value).forEach(([key, value]) => {
@@ -278,8 +330,29 @@ export const useThemeStore = defineStore('theme', () => {
     
     // 强制更新文字颜色
     document.body.style.setProperty('color', theme.textColor, 'important')
-    
-    console.log('Applied theme:', theme.name, 'Background:', theme.backgroundColor)
+
+    // 应用背景图片（通过 CSS 变量，由 global.scss 的 #app::after 渲染）
+    const appEl = document.getElementById('app')
+    if (backgroundImage.value) {
+      root.style.setProperty('--theme-background-image', `url(${backgroundImage.value})`)
+      root.style.setProperty('--theme-background-opacity', String(backgroundOpacity.value))
+      root.style.setProperty('--theme-glass-blur', `${glassBlur.value}px`)
+      appEl?.classList.add('has-bg-image')
+    } else {
+      root.style.setProperty('--theme-background-image', 'none')
+      root.style.setProperty('--theme-background-opacity', '0')
+      root.style.setProperty('--theme-glass-blur', '0px')
+      appEl?.classList.remove('has-bg-image')
+    }
+
+    // 覆盖 Element Plus CSS 变量，使 Teleport 组件（对话框、下拉框等）也跟随主题
+    root.style.setProperty('--el-text-color-primary', theme.textColor)
+    root.style.setProperty('--el-text-color-regular', theme.textColor)
+    root.style.setProperty('--el-border-color', theme.borderColor)
+    root.style.setProperty('--el-border-color-light', theme.borderColor)
+    root.style.setProperty('--el-bg-color-overlay', theme.backgroundColor)
+    root.style.setProperty('--el-fill-color-light', 'transparent')
+    root.style.setProperty('--el-fill-color-blank', theme.cardBackground)
   }
   
   // Initialize theme on store creation
@@ -297,10 +370,20 @@ export const useThemeStore = defineStore('theme', () => {
     defaultThemes: defaultThemesRef,
     customThemes,
     cssVariables,
+    isDarkTheme,
+    backgroundImage,
+    backgroundOpacity,
+    glassBlur,
     setTheme,
     addCustomTheme,
     updateCustomTheme,
     deleteCustomTheme,
+    setBackgroundImage,
+    clearBackgroundImage,
+    setBackgroundOpacity,
+    previewBackgroundOpacity,
+    setGlassBlur,
+    previewGlassBlur,
     applyTheme
   }
 })

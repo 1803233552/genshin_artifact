@@ -50,6 +50,7 @@ export default {
     justify-content: center;
     align-items: center;
     background: rgb(236, 245, 255);
+    color: #303133 !important;
 }
 
 .item {

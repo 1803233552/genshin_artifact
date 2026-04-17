@@ -2079,8 +2079,8 @@ watch(() => accountStore.currentAccountId.value, () => {
             }
             
             &.active {
-                background-color: #409eff;
-                border-color: #409eff;
+                background-color: var(--theme-primary-color, #409eff);
+                border-color: var(--theme-primary-color, #409eff);
                 color: white;
                 
                 .close-icon {

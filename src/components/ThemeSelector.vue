@@ -10,10 +10,6 @@
       <!-- 预设主题选择 -->
       <div class="theme-section">
         <h4>{{ t('theme', 'presets') }}</h4>
-        <!-- 调试信息 -->
-        <!-- <div style="margin: 10px 0; padding: 10px; background: #f0f0f0; border-radius: 4px;">
-          <small>调试信息: defaultThemes数量: {{ defaultThemes?.length || 0 }}</small>
-        </div> -->
         <div class="theme-grid">
           <div
             v-for="theme in defaultThemes"
@@ -83,6 +79,79 @@
         
         <el-empty v-else :description="t('theme', 'noCustom')" />
       </div>
+
+      <!-- 自定义背景图片 -->
+      <div class="theme-section">
+        <h4>{{ t('theme', 'backgroundImage') }}</h4>
+
+        <!-- 当前背景预览 -->
+        <div v-if="backgroundImage" class="image-upload-container">
+          <div class="image-preview">
+            <img :src="backgroundImage" alt="背景预览" />
+            <div class="preview-actions">
+              <el-button size="small" @click="pickImage">{{ t('theme', 'changeBg') || '更换图片' }}</el-button>
+              <el-button size="small" type="danger" @click="clearBg">{{ t('theme', 'removeBg') || '移除背景' }}</el-button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 上传区域 -->
+        <div v-else class="image-upload-container">
+          <div class="upload-area" @click="pickImage">
+            <el-icon class="upload-icon"><IconPlus /></el-icon>
+            <div class="upload-text">
+              <p>{{ t('theme', 'uploadHint') || '点击选择背景图片' }}</p>
+              <p class="upload-hint">{{ t('theme', 'uploadLimit') || '支持 JPG / PNG，建议不超过 2MB' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 不透明度调节 -->
+        <div v-if="backgroundImage" style="margin-top: 15px;">
+          <span style="font-size: 13px; color: var(--theme-text-color, #606266);">
+            {{ t('theme', 'bgOpacity') || '背景不透明度' }}: {{ Math.round(backgroundOpacity * 100) }}%
+          </span>
+          <el-slider
+            :model-value="backgroundOpacity * 100"
+            :min="5"
+            :max="100"
+            :step="5"
+            @input="(v: number) => themeStore.previewBackgroundOpacity(v / 100)"
+            @change="(v: number) => themeStore.setBackgroundOpacity(v / 100)"
+          />
+        </div>
+
+        <!-- 毛玻璃模糊度调节 -->
+        <div v-if="backgroundImage" style="margin-top: 15px;">
+          <span style="font-size: 13px; color: var(--theme-text-color, #606266);">
+            {{ t('theme', 'glassBlur') || '毛玻璃模糊度' }}: {{ Math.round(glassBlur) }}px
+          </span>
+          <el-slider
+            :model-value="glassBlur"
+            :min="0"
+            :max="50"
+            :step="1"
+            @input="(v: number) => themeStore.previewGlassBlur(v)"
+            @change="(v: number) => themeStore.setGlassBlur(v)"
+          />
+        </div>
+
+        <!-- 恢复默认值 -->
+        <div v-if="backgroundImage" style="margin-top: 10px; text-align: right;">
+          <el-button size="small" text @click="resetBgDefaults">
+            {{ t('theme', 'resetDefaults') || '恢复默认' }}
+          </el-button>
+        </div>
+
+        <!-- 隐藏的文件选择器 -->
+        <input
+          ref="fileInputRef"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          style="display: none;"
+          @change="onFileChange"
+        />
+      </div>
     </el-card>
     
     <!-- 自定义主题创建/编辑对话框 -->
@@ -90,6 +159,8 @@
       v-model="showCustomDialog"
       :title="editingTheme ? t('theme', 'editTitle') : t('theme', 'createTitle')"
       width="600px"
+      append-to-body
+      modal-class="content-area-dialog"
     >
       <el-form :model="themeForm" label-width="120px">
         <el-form-item :label="t('theme', 'name')">
@@ -143,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, nextTick, onMounted } from 'vue'
+import { ref, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus as IconPlus } from '@element-plus/icons-vue'
 import { useThemeStore, type ThemeConfig } from '@/store/pinia/theme'
@@ -152,25 +223,12 @@ import { useI18n } from "@/i18n/i18n"
 
 const { t } = useI18n()
 const themeStore = useThemeStore()
-const { currentThemeId, defaultThemes, customThemes } = storeToRefs(themeStore)
-const { setTheme: setStoreTheme, addCustomTheme, updateCustomTheme, deleteCustomTheme, applyTheme } = themeStore
+const { currentThemeId, defaultThemes, customThemes, backgroundImage, backgroundOpacity, glassBlur } = storeToRefs(themeStore)
+const { setTheme: setStoreTheme, addCustomTheme, updateCustomTheme, deleteCustomTheme } = themeStore
 
-// 调试信息
-onMounted(() => {
-  console.log('ThemeSelector mounted')
-  console.log('defaultThemes:', defaultThemes.value)
-  console.log('defaultThemes length:', defaultThemes.value?.length)
-  console.log('customThemes:', customThemes.value)
-  console.log('currentThemeId:', currentThemeId.value)
-})
-
-// 包装setTheme函数，确保立即应用主题
+// 包装setTheme函数
 function setTheme(themeId: string) {
   setStoreTheme(themeId)
-  // 延迟一帧确保DOM更新
-  nextTick(() => {
-    applyTheme()
-  })
 }
 
 const showCustomDialog = ref(false)
@@ -263,6 +321,49 @@ async function deleteTheme(themeId: string) {
   } catch {
     // 用户取消删除
   }
+}
+
+// === 背景图片相关 ===
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2MB
+
+function pickImage() {
+  fileInputRef.value?.click()
+}
+
+function onFileChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  // 清空 input 以便同一文件可再次选择
+  input.value = ''
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    ElMessage.warning(t('theme', 'fileTooLarge') || '图片过大，请选择 2MB 以内的图片')
+    return
+  }
+
+  const reader = new FileReader()
+  reader.onload = () => {
+    const dataUrl = reader.result as string
+    themeStore.setBackgroundImage(dataUrl)
+    ElMessage.success(t('theme', 'bgSetSuccess') || '背景图片已设置')
+  }
+  reader.onerror = () => {
+    ElMessage.error(t('theme', 'bgSetFail') || '读取图片失败')
+  }
+  reader.readAsDataURL(file)
+}
+
+function clearBg() {
+  themeStore.clearBackgroundImage()
+  ElMessage.success(t('theme', 'bgRemoved') || '背景图片已移除')
+}
+
+function resetBgDefaults() {
+  themeStore.setBackgroundOpacity(0.35)
+  themeStore.setGlassBlur(0)
 }
 </script>
 

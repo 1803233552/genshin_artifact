@@ -1,5 +1,5 @@
 <template>
-    <div class="config-root" :style="styleRoot">
+    <div class="config-root">
 <!--        {{ configs }}-->
         <ConfigItem
             class="config"
@@ -82,7 +82,7 @@ export default {
 .config-root {
     padding: 12px;
     border-radius: 3px;
-    // background-color: rgb(239, 246, 253);
+    background-color: rgb(239, 246, 253);
 
     .config {
         margin-bottom: 8px;

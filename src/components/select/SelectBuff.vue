@@ -214,7 +214,7 @@ function handleClickCharacter(buffNames: string[]) {
             border-radius: 4px;
 
             &:hover {
-                background: rgb(236, 245, 255);
+                background: rgba(64, 158, 255, 0.15);
             }
 
             .character-sidebar-image {
@@ -247,7 +247,7 @@ function handleClickCharacter(buffNames: string[]) {
     cursor: pointer;
 
     &:hover {
-        background: rgb(243, 243, 243);
+        background: rgba(64, 158, 255, 0.15);
     }
 
     .buff-image {

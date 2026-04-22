@@ -1,5 +1,6 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
+# Build & Deploy main site to GitHub Pages
+# Repo is private; requires GitHub Pro/Team/Enterprise for Pages.
+# Original workflow deployed via SSH to upstream author's server (not applicable here).
 
 name: Build main site
 
@@ -8,6 +9,16 @@ on:
     branches: [ main ]
 #  pull_request:
 #    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -21,51 +32,49 @@ jobs:
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
       with:
         submodules: recursive
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v4
       with:
         node-version: 18
 #        cache: 'npm'
     - name: Setup Rust
       uses: actions-rust-lang/setup-rust-toolchain@v1
-      # with:
+      with:
+        target: wasm32-unknown-unknown
         # toolchain: nightly-2024-10-8
-        # target: wasm32-unknown-unknown
     - name: Setup wasm-pack
       run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
     - name: Build wasm dependency
-      run: yarn build:wasm
+      run: npm run build:wasm
     - name: Generate meta
-      run: yarn gen_meta
-  
+      run: |
+        cargo run --release --bin gen_meta --manifest-path mona_generate/Cargo.toml -- --dir src/assets --i18n-dir src/i18n/generated
+        node script/extract_damage_enums.js
+
     - name: Install node packages
-      run: yarn install --immutable --immutable-cache --check-cache
+      run: npm install --no-audit --no-fund
     - name: Build
-      run: yarn build
-    # - name: Upload artifacts
-    #   uses: actions/upload-artifact@v3
-    #   with:
-    #     name: dist
-    #     path: dist/
-    
-    - name: Deploy
-      uses: easingthemes/ssh-deploy@main
       env:
-        SSH_PRIVATE_KEY: ${{ secrets.MONA_SSH_KEY }}
-        SOURCE: dist/
-        REMOTE_HOST: ${{ secrets.MONA_REMOTE_HOST }}
-        REMOTE_USER: ${{ secrets.MONA_REMOTE_USER }}
-        TARGET: ${{ secrets.MONA_TARGET }}
-    
-#     - name: Rename dist folder
-#       run: mv dist dist_no_ignore
-#     - name: Commit dist
-#       uses: stefanzweifel/git-auto-commit-action@v4
-#       with:
-#         commit_message: "ci: Update build result"
-#         branch: dist_main
-#         create_branch: true
-#         push_options: "--force"
+        PublicPath: /genshin_artifact_private/
+      run: npm run build
+
+    - name: Setup Pages
+      uses: actions/configure-pages@v5
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4

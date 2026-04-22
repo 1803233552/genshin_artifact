@@ -1,6 +1,6 @@
 {
   "name": "genshin_artifacts",
-  "version": "5.33.41",
+  "version": "5.33.51",
   "private": true,
   "scripts": {
     "serve": "cross-env ENV_FILE=.env.development.yaml vue-cli-service serve",
@@ -8,9 +8,10 @@
     "lint": "vue-cli-service lint",
     "build:1": "cross-env MONA_TITLE=原神圣遗物工具 MONA_NEED_BEIAN=true MONA_BEIAN_NUMBER=1 MONA_NEED_MIGRATE=true MONA_ROUTE_MODE=hash vue-cli-service build",
     "build:2": "cross-env MONA_TITLE=莫娜占卜铺 MONA_NEED_BEIAN=true MONA_BEIAN_NUMBER=2 MONA_NEED_MIGRATE=false MONA_ROUTE_MODE=history vue-cli-service build",
+    "build:3": "cross-env ENV_FILE=.env.production.hash.yaml vue-cli-service build --report",
     "build:wasm": "wasm-pack build mona_wasm",
     "download-artifact": "node ./script/download_artifact.js",
-    "gen_meta": "cargo run --release --bin gen_meta --manifest-path mona_generate/Cargo.toml -- --dir src/assets --i18n-dir src/i18n/generated",
+    "gen_meta": "cargo run --release --bin gen_meta --manifest-path mona_generate/Cargo.toml -- --dir src/assets --i18n-dir src/i18n/generated && node script/extract_damage_enums.js",
     "inspect": "vue inspect > inspect.js",
     "myserve": "serve ./dist",
     "pack": "tar -czvf dist.tar.gz ./dist",
@@ -28,6 +29,7 @@
     "core-js": "^3.20.3",
     "echarts": "^5.3.3",
     "element-plus": "^2.2.6",
+    "form-data": "^4.0.5",
     "fuse.js": "^6.5.3",
     "is-electron": "^2.2.0",
     "localforage": "^1.10.0",

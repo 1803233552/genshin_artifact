@@ -37,9 +37,7 @@ jobs:
       - name: Build wasm dependency
         run: npm run build:wasm
       - name: Generate meta
-        run: |
-          cargo run --release --bin gen_meta --manifest-path mona_generate/Cargo.toml -- --dir src/assets --i18n-dir src/i18n/generated
-          node script/extract_damage_enums.js
+        run: npm run gen_meta
 
       - name: Install node packages
         run: npm install --no-audit --no-fund

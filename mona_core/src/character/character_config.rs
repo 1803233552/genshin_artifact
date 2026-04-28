@@ -9,7 +9,7 @@ pub enum CharacterConfig {
     KukiShinobu { hp_le_50: bool, use_c6: bool },
     Ningguang { talent2_rate: f64 },
     Rosaria { e_from_behind: bool },
-    Razor { e_stack: f64, talent2_ratio: f64 },
+    Razor { e_stack: f64, talent2_ratio: f64, magus: bool, c1_rate: f64, c2_rate: f64, c4_rate: f64, c6_buff: bool },
     Yelan { team_element_count: usize },
     Yoimiya { talent1_level: f64 },
     Collei { background: bool },

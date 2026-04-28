@@ -6,7 +6,8 @@ use crate::character::character_common_data::CharacterCommonData;
 use crate::character::characters::Fischl;
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::CharacterTrait;
-use crate::common::item_config_type::ItemConfig;
+use crate::common::i18n::locale;
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::common::StatName;
 use crate::damage::{DamageContext, SimpleDamageBuilder};
 use crate::enemies::Enemy;
@@ -18,7 +19,10 @@ use crate::team::TeamQuantization;
 use crate::weapon::Weapon;
 use crate::weapon::weapon_common_data::WeaponCommonData;
 
-pub struct FischlDefaultTargetFunction;
+pub struct FischlDefaultTargetFunction {
+    pub aggravate_rate: f64,
+    pub hyperbloom_rate: f64,
+}
 
 impl TargetFunctionMetaTrait for FischlDefaultTargetFunction {
     #[cfg(not(target_family = "wasm"))]
@@ -29,16 +33,44 @@ impl TargetFunctionMetaTrait for FischlDefaultTargetFunction {
             en: "Fischl-Prinzessin der Verurteilung"
         ),
         description: crate::common::i18n::locale!(
-            zh_cn: "普通元素输出菲谢尔",
-            en: "Elemental DPS Fischl"
+            zh_cn: "普通元素输出菲谢尔；可配置超激化与超绽放比例（0~1 表示每次 E 触发反应的概率）",
+            en: "Elemental DPS Fischl with configurable Aggravate / Hyperbloom ratios (0-1 = trigger probability per E hit)"
         ),
         tags: "输出",
         four: TargetFunctionFor::SomeWho(CharacterName::Fischl),
         image: TargetFunctionMetaImage::Avatar
     };
 
-    fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, _config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
-        Box::new(FischlDefaultTargetFunction)
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "aggravate_rate",
+            title: locale!(
+                zh_cn: "超激化比例",
+                en: "Aggravate Ratio",
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
+        },
+        ItemConfig {
+            name: "hyperbloom_rate",
+            title: locale!(
+                zh_cn: "超绽放比例",
+                en: "Hyperbloom Ratio",
+            ),
+            // 每次 E 伴随一次超绽放的概率（0~1）
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        }
+    ]);
+
+    fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
+        let (aggravate_rate, hyperbloom_rate) = match *config {
+            TargetFunctionConfig::FischlDefault { aggravate_rate, hyperbloom_rate } => (aggravate_rate, hyperbloom_rate),
+            _ => (1.0, 0.0),
+        };
+        Box::new(FischlDefaultTargetFunction {
+            aggravate_rate: aggravate_rate.clamp(0.0, 1.0),
+            hyperbloom_rate: hyperbloom_rate.clamp(0.0, 1.0),
+        })
     }
 }
 
@@ -104,10 +136,26 @@ impl TargetFunction for FischlDefaultTargetFunction {
         };
 
         type S = <Fischl as CharacterTrait>::DamageEnumType;
-        let damage_e = Fischl::damage::<SimpleDamageBuilder>(
+        let damage = Fischl::damage::<SimpleDamageBuilder>(
             &context, S::E1, &CharacterSkillConfig::NoConfig, None
-        ).aggravate.unwrap().expectation;
+        );
 
-        damage_e
+        let normal = damage.normal.expectation;
+        let r = self.aggravate_rate;
+        // 奥兹啾击主伤：fast-path 跳过反应字段取值与权重计算
+        let direct = if r == 0.0 {
+            normal
+        } else {
+            let aggravate = damage.aggravate.map(|x| x.expectation).unwrap_or(normal);
+            if r == 1.0 { aggravate } else { normal * (1.0 - r) + aggravate * r }
+        };
+
+        // 超绽放部分：每次 E 伴随 hyperbloom_rate 概率触发一次超绽放
+        let hr = self.hyperbloom_rate;
+        if hr == 0.0 {
+            return direct;
+        }
+        let transformative = context.transformative();
+        direct + transformative.hyperbloom * hr
     }
 }

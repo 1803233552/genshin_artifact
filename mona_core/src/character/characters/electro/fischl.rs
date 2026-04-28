@@ -262,7 +262,7 @@ impl CharacterTrait for Fischl {
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
         let role: FischlRoleEnum = num::FromPrimitive::from_usize(role_index).unwrap();
         match role {
-            FischlRoleEnum::Damage => Box::new(FischlDefaultTargetFunction)
+            FischlRoleEnum::Damage => Box::new(FischlDefaultTargetFunction { aggravate_rate: 1.0, hyperbloom_rate: 0.0 })
         }
     }
 }

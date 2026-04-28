@@ -193,7 +193,7 @@ impl CharacterTrait for Kaeya {
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
         let role: KaeyaRoleEnum = num::FromPrimitive::from_usize(role_index).unwrap();
         match role {
-            KaeyaRoleEnum::MainCryo => Box::new(KaeyaDefaultTargetFunction)
+            KaeyaRoleEnum::MainCryo => Box::new(KaeyaDefaultTargetFunction { melt_rate: 0.0 })
         }
     }
 }

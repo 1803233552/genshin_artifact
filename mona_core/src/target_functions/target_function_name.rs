@@ -134,4 +134,5 @@ pub enum TargetFunctionName {
     IllugaDefault,
     OroronDefault,
     VarkaDefault,
+    AetherDendroDefault,
 }

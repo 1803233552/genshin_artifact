@@ -18,7 +18,9 @@ use crate::team::TeamQuantization;
 use crate::weapon::Weapon;
 use crate::weapon::weapon_common_data::WeaponCommonData;
 
-pub struct TighnariDefaultTargetFunction;
+pub struct TighnariDefaultTargetFunction {
+    pub spread_rate: f64,
+}
 
 impl TargetFunction for TighnariDefaultTargetFunction {
     fn get_target_function_opt_config(&self) -> TargetFunctionOptConfig {
@@ -39,17 +41,34 @@ impl TargetFunction for TighnariDefaultTargetFunction {
         type S = <Tighnari as CharacterTrait>::DamageEnumType;
         let dmg_c3 = Tighnari::damage::<SimpleDamageBuilder>(&&context, S::Charged3, &CharacterSkillConfig::NoConfig, None);
         let dmg_c4 = Tighnari::damage::<SimpleDamageBuilder>(&&context, S::Charged4, &CharacterSkillConfig::NoConfig, None);
-        let dmg_cc6: f64 = if character.common_data.constellation == 6 { Tighnari::damage::<SimpleDamageBuilder>(&&context, S::ChargedC6, &CharacterSkillConfig::NoConfig, None).spread.unwrap().expectation } else { 0.0 };
         let dmg_q1 = Tighnari::damage::<SimpleDamageBuilder>(&&context, S::Q1, &CharacterSkillConfig::NoConfig, None);
         let dmg_q2 = Tighnari::damage::<SimpleDamageBuilder>(&&context, S::Q2, &CharacterSkillConfig::NoConfig, None);
         let dmg_e = Tighnari::damage::<SimpleDamageBuilder>(&&context, S::E1, &CharacterSkillConfig::NoConfig, None);
+
+        let r = self.spread_rate;
+        // fast-path 内嵌于 mix：r=0/r=1 跳过 spread 字段取值与权重计算
+        let mix = |normal: f64, spread: Option<f64>| -> f64 {
+            if r == 0.0 { return normal; }
+            let s = spread.unwrap_or(normal);
+            if r == 1.0 { return s; }
+            normal * (1.0 - r) + s * r
+        };
+
+        let c3_hit = mix(dmg_c3.normal.expectation, dmg_c3.spread.map(|x| x.expectation));
+        let c4_hit = mix(dmg_c4.normal.expectation, dmg_c4.spread.map(|x| x.expectation));
+        let q1_hit = mix(dmg_q1.normal.expectation, dmg_q1.spread.map(|x| x.expectation));
+        let q2_hit = mix(dmg_q2.normal.expectation, dmg_q2.spread.map(|x| x.expectation));
+        let e_hit = mix(dmg_e.normal.expectation, dmg_e.spread.map(|x| x.expectation));
+        let cc6_hit: f64 = if character.common_data.constellation == 6 {
+            let dmg_cc6 = Tighnari::damage::<SimpleDamageBuilder>(&&context, S::ChargedC6, &CharacterSkillConfig::NoConfig, None);
+            mix(dmg_cc6.normal.expectation, dmg_cc6.spread.map(|x| x.expectation))
+        } else { 0.0 };
+
         let dmg =
-            (dmg_c3.spread.unwrap().expectation +
-                dmg_c4.spread.unwrap().expectation +
-                dmg_c4.normal.expectation * 3.0 + dmg_cc6) * 3.0 +
-                (dmg_q1.spread.unwrap().expectation + dmg_q2.spread.unwrap().expectation) * 2.0 +
+            (c3_hit + c4_hit + dmg_c4.normal.expectation * 3.0 + cc6_hit) * 3.0 +
+                (q1_hit + q2_hit) * 2.0 +
                 (dmg_q1.normal.expectation + dmg_q2.normal.expectation) * 4.0 +
-                dmg_e.spread.unwrap().expectation;
+                e_hit;
 
         dmg
     }
@@ -72,8 +91,20 @@ impl TargetFunctionMetaTrait for TighnariDefaultTargetFunction {
         image: TargetFunctionMetaImage::Avatar,
     };
 
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "spread_rate",
+            title: locale!(zh_cn: "蔓激化比例", en: "Spread Ratio"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 },
+        }
+    ]);
 
     fn create(character: &CharacterCommonData, weapon: &WeaponCommonData, config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
-        Box::new(TighnariDefaultTargetFunction)
+        let spread_rate = match *config {
+            TargetFunctionConfig::TighnariDefault { spread_rate } => spread_rate,
+            _ => 1.0,
+        }.clamp(0.0, 1.0);
+        Box::new(TighnariDefaultTargetFunction { spread_rate })
     }
 }

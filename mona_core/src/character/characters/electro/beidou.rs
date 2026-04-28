@@ -216,7 +216,7 @@ impl CharacterTrait for Beidou {
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
         let role: BeidouRoleEnum = num::FromPrimitive::from_usize(role_index).unwrap();
         match role {
-            BeidouRoleEnum::EMain => Box::new(BeidouDefaultTargetFunction)
+            BeidouRoleEnum::EMain => Box::new(BeidouDefaultTargetFunction { aggravate_rate: 0.0 })
         }
     }
 }

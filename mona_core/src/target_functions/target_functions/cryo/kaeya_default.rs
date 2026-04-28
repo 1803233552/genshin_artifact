@@ -6,7 +6,8 @@ use crate::character::character_common_data::CharacterCommonData;
 use crate::character::characters::cryo::kaeya::Kaeya;
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::CharacterTrait;
-use crate::common::item_config_type::ItemConfig;
+use crate::common::i18n::locale;
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::common::StatName;
 use crate::damage::{DamageContext, SimpleDamageBuilder};
 use crate::enemies::Enemy;
@@ -18,7 +19,9 @@ use crate::team::TeamQuantization;
 use crate::weapon::Weapon;
 use crate::weapon::weapon_common_data::WeaponCommonData;
 
-pub struct KaeyaDefaultTargetFunction;
+pub struct KaeyaDefaultTargetFunction {
+    pub melt_rate: f64,
+}
 
 impl TargetFunctionMetaTrait for KaeyaDefaultTargetFunction {
     #[cfg(not(target_family = "wasm"))]
@@ -37,8 +40,21 @@ impl TargetFunctionMetaTrait for KaeyaDefaultTargetFunction {
         image: TargetFunctionMetaImage::Avatar
     };
 
-    fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, _config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
-        Box::new(KaeyaDefaultTargetFunction)
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "melt_rate",
+            title: locale!(zh_cn: "融化比例", en: "Melt Ratio"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 },
+        }
+    ]);
+
+    fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
+        let melt_rate = match *config {
+            TargetFunctionConfig::KaeyaDefault { melt_rate } => melt_rate,
+            _ => 0.0,
+        }.clamp(0.0, 1.0);
+        Box::new(KaeyaDefaultTargetFunction { melt_rate })
     }
 }
 
@@ -103,7 +119,16 @@ impl TargetFunction for KaeyaDefaultTargetFunction {
         };
 
         type S = <Kaeya as CharacterTrait>::DamageEnumType;
-        let dmg_q = Kaeya::damage::<SimpleDamageBuilder>(&context, S::Q1, &CharacterSkillConfig::NoConfig, None).normal.expectation;
+        let dmg_q_full = Kaeya::damage::<SimpleDamageBuilder>(&context, S::Q1, &CharacterSkillConfig::NoConfig, None);
+        let normal = dmg_q_full.normal.expectation;
+        let r = self.melt_rate;
+        // fast-path：纯直伤或纯融化时跳过反应字段取值与权重计算
+        let dmg_q = if r == 0.0 {
+            normal
+        } else {
+            let melt = dmg_q_full.melt.map(|x| x.expectation).unwrap_or(normal);
+            if r == 1.0 { melt } else { normal * (1.0 - r) + melt * r }
+        };
 
         let recharge = attribute.get_value(AttributeName::Recharge);
         let recharge_ratio = recharge.min(1.4);

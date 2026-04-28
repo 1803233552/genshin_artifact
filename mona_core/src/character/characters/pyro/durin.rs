@@ -383,6 +383,6 @@ impl CharacterTrait for Durin {
         _c: &CharacterCommonData,
         _w: &WeaponCommonData
     ) -> Box<dyn TargetFunction> {
-        Box::new(DurinDefaultTargetFunction)
+        Box::new(DurinDefaultTargetFunction { vaporize_rate: 0.0, melt_rate: 0.0 })
     }
 }

@@ -7,7 +7,8 @@ use crate::character::character_common_data::CharacterCommonData;
 use crate::character::characters::cryo::rosaria::Rosaria;
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::CharacterTrait;
-use crate::common::item_config_type::ItemConfig;
+use crate::common::i18n::locale;
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::common::StatName;
 use crate::damage::{DamageContext, SimpleDamageBuilder};
 use crate::enemies::Enemy;
@@ -23,13 +24,25 @@ pub struct RosariaDefaultTargetFunction {
     pub other_atk_bonus_percentage: f64,
     pub other_critical: f64,
     pub other_critical_damage: f64,
+    pub melt_rate: f64,
 }
 
 #[derive(Serialize, Deserialize)]
 pub struct RosariaDefaultTFConfig {
+    #[serde(default = "RosariaDefaultTFConfig::default_other_atk")]
     pub other_atk_bonus_percentage: f64,
+    #[serde(default = "RosariaDefaultTFConfig::default_other_crit")]
     pub other_critical: f64,
+    #[serde(default = "RosariaDefaultTFConfig::default_other_crit_dmg")]
     pub other_critical_damage: f64,
+    #[serde(default)]
+    pub melt_rate: f64,
+}
+
+impl RosariaDefaultTFConfig {
+    fn default_other_atk() -> f64 { 2.5 }
+    fn default_other_crit() -> f64 { 0.7 }
+    fn default_other_crit_dmg() -> f64 { 1.8 }
 }
 
 impl Default for RosariaDefaultTargetFunction {
@@ -37,7 +50,8 @@ impl Default for RosariaDefaultTargetFunction {
         RosariaDefaultTargetFunction {
             other_critical: 0.7,
             other_atk_bonus_percentage: 2.5,
-            other_critical_damage: 1.8
+            other_critical_damage: 1.8,
+            melt_rate: 0.0,
         }
     }
 }
@@ -49,7 +63,8 @@ impl RosariaDefaultTargetFunction {
                 RosariaDefaultTargetFunction {
                     other_critical: cfg.other_critical,
                     other_critical_damage: cfg.other_critical_damage,
-                    other_atk_bonus_percentage: cfg.other_atk_bonus_percentage
+                    other_atk_bonus_percentage: cfg.other_atk_bonus_percentage,
+                    melt_rate: cfg.melt_rate.clamp(0.0, 1.0),
                 }
             },
             _ => {
@@ -75,6 +90,15 @@ impl TargetFunctionMetaTrait for RosariaDefaultTargetFunction {
         four: TargetFunctionFor::SomeWho(CharacterName::Rosaria),
         image: TargetFunctionMetaImage::Avatar
     };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "melt_rate",
+            title: locale!(zh_cn: "融化比例", en: "Melt Ratio"),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 },
+        }
+    ]);
 
     fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
         Box::new(RosariaDefaultTargetFunction::new(config))
@@ -145,7 +169,16 @@ impl TargetFunction for RosariaDefaultTargetFunction {
         let atk_for_other = attribute.get_value(AttributeName::ATKBonusForOther);
         let bonus_crit = attribute.get_value(AttributeName::ATKBase).min(1.0) * 0.15;
 
-        let dmg_q = Rosaria::damage::<SimpleDamageBuilder>(&context, S::Q11, &CharacterSkillConfig::NoConfig, None).normal.expectation;
+        let dmg_q_full = Rosaria::damage::<SimpleDamageBuilder>(&context, S::Q11, &CharacterSkillConfig::NoConfig, None);
+        let normal = dmg_q_full.normal.expectation;
+        let r = self.melt_rate;
+        // fast-path：纯直伤或纯融化时跳过反应字段取值与权重计算
+        let dmg_q = if r == 0.0 {
+            normal
+        } else {
+            let melt = dmg_q_full.melt.map(|x| x.expectation).unwrap_or(normal);
+            if r == 1.0 { melt } else { normal * (1.0 - r) + melt * r }
+        };
 
         let other_damage_times = (1.0 + atk_for_other / (1.0 + self.other_atk_bonus_percentage)) * (1.0 + bonus_crit * self.other_critical_damage / (1.0 + self.other_critical * self.other_critical_damage));
         other_damage_times * dmg_q.ln()

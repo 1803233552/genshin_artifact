@@ -283,7 +283,7 @@ impl CharacterTrait for AetherDendro {
         Some(Box::new(AetherDendroEffect::new(common_data, config)))
     }
 
-    fn get_target_function_by_role(role_index: usize, team: &TeamQuantization, c: &CharacterCommonData, w: &WeaponCommonData) -> Box<dyn TargetFunction> {
-        unimplemented!()
+    fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
+        Box::new(crate::target_functions::target_functions::dendro::AetherDendroDefaultTargetFunction { spread_rate: 0.0 })
     }
 }

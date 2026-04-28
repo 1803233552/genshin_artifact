@@ -85,18 +85,31 @@ pub struct RazorEffect {
     pub stack: f64,
     pub talent2_ratio: f64,
     pub has_talent2: bool,
+    pub magus: bool,
+    pub c1_rate: f64,
+    pub c2_rate: f64,
+    pub c4_rate: f64,
+    pub c6_buff: bool,
+    pub constellation: usize,
 }
 
 impl RazorEffect {
     pub fn new(common_data: &CharacterCommonData, config: &CharacterConfig) -> RazorEffect {
-        let (stack, talent2_ratio) = match *config {
-            CharacterConfig::Razor { e_stack, talent2_ratio } => (e_stack, talent2_ratio),
-            _ => (0.0, 0.0)
+        let (stack, talent2_ratio, magus, c1_rate, c2_rate, c4_rate, c6_buff) = match *config {
+            CharacterConfig::Razor { e_stack, talent2_ratio, magus, c1_rate, c2_rate, c4_rate, c6_buff } =>
+                (e_stack, talent2_ratio, magus, c1_rate, c2_rate, c4_rate, c6_buff),
+            _ => (0.0, 0.0, false, 0.0, 0.0, 0.0, false),
         };
         RazorEffect {
             stack,
             talent2_ratio,
-            has_talent2: common_data.has_talent2
+            has_talent2: common_data.has_talent2,
+            magus,
+            c1_rate: c1_rate.clamp(0.0, 1.0),
+            c2_rate: c2_rate.clamp(0.0, 1.0),
+            c4_rate: c4_rate.clamp(0.0, 1.0),
+            c6_buff,
+            constellation: common_data.constellation as usize,
         }
     }
 }
@@ -107,6 +120,23 @@ impl<A: Attribute> ChangeAttribute<A> for RazorEffect {
         attribute.set_value_by(AttributeName::Recharge, "雷泽：雷之印加成", recharge_bonus);
         if self.has_talent2 {
             attribute.set_value_by(AttributeName::Recharge, "雷泽天赋：饥饿", self.talent2_ratio * 0.3);
+        }
+        if self.constellation >= 1 {
+            attribute.set_value_by(AttributeName::BonusBase, "雷泽1命：造成的伤害提高", 0.10 * self.c1_rate);
+        }
+        if self.constellation >= 2 {
+            attribute.set_value_by(AttributeName::CriticalBase, "雷泽2命：暴击率提高", 0.10 * self.c2_rate);
+        }
+        if self.constellation >= 4 {
+            attribute.set_value_by(AttributeName::DefMinus, "雷泽4命：敌人防御力降低", 0.15 * self.c4_rate);
+        }
+        if self.magus {
+            // USER1 用作魔导开关标志位，由 damage_internal 在狼魂段检测
+            attribute.set_value_by(AttributeName::USER1, "雷泽：魔导·秘仪", 1.0);
+        }
+        if self.magus && self.c6_buff && self.constellation >= 6 {
+            attribute.set_value_by(AttributeName::CriticalBase, "雷泽6命：魔导+六命暴击率", 0.10);
+            attribute.set_value_by(AttributeName::CriticalDamageBase, "雷泽6命：魔导+六命暴击伤害", 0.50);
         }
     }
 }
@@ -216,6 +246,46 @@ impl CharacterTrait for Razor {
                 en: "Talent「Hunger」Apply Ratio",
             ),
             config: ItemConfig::RATE01_TYPE
+        },
+        ItemConfig {
+            name: "magus",
+            title: locale!(
+                zh_cn: "魔导·秘仪",
+                en: "Magus Switch",
+            ),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "c1_rate",
+            title: locale!(
+                zh_cn: "1命应用比例",
+                en: "C1 Apply Ratio",
+            ),
+            config: ItemConfig::RATE01_TYPE
+        },
+        ItemConfig {
+            name: "c2_rate",
+            title: locale!(
+                zh_cn: "2命应用比例",
+                en: "C2 Apply Ratio",
+            ),
+            config: ItemConfig::RATE01_TYPE
+        },
+        ItemConfig {
+            name: "c4_rate",
+            title: locale!(
+                zh_cn: "4命应用比例",
+                en: "C4 Apply Ratio",
+            ),
+            config: ItemConfig::RATE01_TYPE
+        },
+        ItemConfig {
+            name: "c6_buff",
+            title: locale!(
+                zh_cn: "6命暴击爆伤",
+                en: "C6 Magus Buff",
+            ),
+            config: ItemConfigType::Bool { default: false }
         }
     ]);
 
@@ -244,6 +314,11 @@ impl CharacterTrait for Razor {
         };
         let mut builder = D::new();
         builder.add_atk_ratio("技能倍率", ratio);
+        // 魔导开关：开启后狼魂(QNormal*)伤害额外加 ATK*70%
+        let is_wolf_soul = matches!(s, QNormal1 | QNormal2 | QNormal3 | QNormal4);
+        if is_wolf_soul && context.attribute.get_value(AttributeName::USER1) >= 0.5 {
+            builder.add_atk_ratio("魔导·秘仪：狼魂额外伤害", 0.7);
+        }
         builder.damage(
             &context.attribute,
             &context.enemy,

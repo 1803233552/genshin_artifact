@@ -6,7 +6,8 @@ use crate::character::character_common_data::CharacterCommonData;
 use crate::character::characters::Beidou;
 use crate::character::prelude::CharacterTrait;
 use crate::character::skill_config::CharacterSkillConfig;
-use crate::common::item_config_type::ItemConfig;
+use crate::common::i18n::locale;
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::common::StatName;
 use crate::damage::{DamageContext, SimpleDamageBuilder};
 use crate::enemies::Enemy;
@@ -18,7 +19,9 @@ use crate::team::TeamQuantization;
 use crate::weapon::Weapon;
 use crate::weapon::weapon_common_data::WeaponCommonData;
 
-pub struct BeidouDefaultTargetFunction;
+pub struct BeidouDefaultTargetFunction {
+    pub aggravate_rate: f64,
+}
 
 impl TargetFunctionMetaTrait for BeidouDefaultTargetFunction {
     #[cfg(not(target_family = "wasm"))]
@@ -37,8 +40,26 @@ impl TargetFunctionMetaTrait for BeidouDefaultTargetFunction {
         image: TargetFunctionMetaImage::Avatar
     };
 
-    fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, _config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
-        Box::new(BeidouDefaultTargetFunction)
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "aggravate_rate",
+            title: locale!(
+                zh_cn: "超激化比例",
+                en: "Aggravate Ratio",
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        }
+    ]);
+
+    fn create(_character: &CharacterCommonData, _weapon: &WeaponCommonData, config: &TargetFunctionConfig) -> Box<dyn TargetFunction> {
+        let rate = match *config {
+            TargetFunctionConfig::BeidouDefault { aggravate_rate } => aggravate_rate,
+            _ => 0.0,
+        };
+        Box::new(BeidouDefaultTargetFunction {
+            aggravate_rate: rate.clamp(0.0, 1.0),
+        })
     }
 }
 
@@ -109,6 +130,16 @@ impl TargetFunction for BeidouDefaultTargetFunction {
         const T: f64 = 1.6;
         let recharge_decay = (Z + (1.0 - Z) * (recharge - 1.0) / (T - 1.0)).min(1.0);
 
-        damage_e.normal.expectation * recharge_decay
+        let normal = damage_e.normal.expectation;
+        let r = self.aggravate_rate;
+        // fast-path：纯直伤或纯激化时跳过反应字段取值与权重计算
+        let weighted = if r == 0.0 {
+            normal
+        } else {
+            let aggravate = damage_e.aggravate.map(|x| x.expectation).unwrap_or(normal);
+            if r == 1.0 { aggravate } else { normal * (1.0 - r) + aggravate * r }
+        };
+
+        weighted * recharge_decay
     }
 }

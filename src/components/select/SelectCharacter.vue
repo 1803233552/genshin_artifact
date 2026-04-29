@@ -1,7 +1,9 @@
 <template>
     <el-cascader
+        ref="characterCascader"
         :model-value="modelValue"
         @update:modelValue="handleInput"
+        @visible-change="handleVisibleChange"
         :placeholder="t('misc.character')"
         :options="options"
     >
@@ -41,8 +43,40 @@ export default {
         },
 
         handleInput(value) {
-            const name = value[1] ?? "Amber"
+            this.blurCascaderDropdownFocus()
+            const name = Array.isArray(value) ? (value[1] ?? "Amber") : "Amber"
             this.$emit("update:modelValue", name)
+        },
+
+        handleVisibleChange(visible) {
+            if (!visible) {
+                this.blurCascaderDropdownFocus()
+            }
+        },
+
+        blurCascaderDropdownFocus() {
+            if (typeof document === "undefined") return
+
+            const active = document.activeElement
+            if (active instanceof HTMLElement && active.closest(".el-cascader__dropdown")) {
+                active.blur()
+            }
+
+            this.$nextTick(() => {
+                const cascader = this.$refs.characterCascader
+                cascader?.blur?.()
+
+                const root = cascader?.$el
+                const input = root?.querySelector?.("input")
+                if (input instanceof HTMLElement) {
+                    input.blur()
+                }
+
+                const nextActive = document.activeElement
+                if (nextActive instanceof HTMLElement && root?.contains?.(nextActive)) {
+                    nextActive.blur()
+                }
+            })
         }
     },
     setup() {

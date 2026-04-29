@@ -497,6 +497,14 @@
                             <el-alert type="warning" :title="t('calcPage.beta')" :closable="false" style="margin-bottom: 8px"></el-alert>
                             <el-input type="textarea" :rows="10" :placeholder="t('misc.code')" v-model="targetFunctionDSLSource" class="code-input"></el-input>
                         </el-tab-pane>
+                        <el-tab-pane label="DSL 生成器" name="dsl-gui">
+                            <el-alert type="warning" :title="t('calcPage.beta')" :closable="false" style="margin-bottom: 8px"></el-alert>
+                            <DslTargetFunctionBuilder
+                                v-model="targetFunctionDSLSource"
+                                :character-name="characterName"
+                                :get-damage-analysis="getDslBuilderDamageAnalysis"
+                            ></DslTargetFunctionBuilder>
+                        </el-tab-pane>
                     </el-tabs>
 
 
@@ -777,6 +785,7 @@ import SelectBuff from "@/components/select/SelectBuff.vue"
 import ArtifactDisplay from "@c/display/ArtifactDisplay"
 import AddButton from "@c/misc/AddButton"
 import DamagePanel from "./DamagePanel"
+import DslTargetFunctionBuilder from "./DSLTargetFunctionBuilder.vue"
 import AttributePanel from "@c/display/AttributePanel"
 import ItemConfig from "@c/config/ItemConfig"
 import BuffItem from "./BuffItem"
@@ -822,7 +831,7 @@ import {useI18n} from "@/i18n/i18n"
 import {useAccountStore} from "@/store/pinia/account"
 import {artifactsData} from "@/assets/artifacts"
 
-import {ElMessage} from "element-plus"
+import {ElMessage, ElTree} from "element-plus"
 import "element-plus/es/components/message/style/css"
 import SelectElementType from "@/components/select/SelectElementType.vue";
 
@@ -930,10 +939,13 @@ const {
     targetFunctionConfigConfig,
     targetFunctionInterface
 } = useTargetFunction(characterName)
-const miscTargetFunctionTab = ref<"normal" | "dsl">("normal")
+const miscTargetFunctionTab = ref<"normal" | "dsl" | "dsl-gui">("normal")
 
 watch(() => miscTargetFunctionTab.value, v => {
-    targetFunctionUseDSL.value = v === "dsl"
+    targetFunctionUseDSL.value = v === "dsl" || v === "dsl-gui"
+    if (v === "dsl-gui" && !targetFunctionDSLSource.value.trim()) {
+        targetFunctionDSLSource.value = "result = 0"
+    }
 })
 
 
@@ -1061,7 +1073,7 @@ function handleCommandPreset(cmd: string) {
     }
 }
 
-function handleSavePreset(name: string) {
+function handleSavePreset(name: string | null) {
     if (!name) {
         handleClickSaveOptimizeConfig()
     } else {
@@ -1096,6 +1108,7 @@ function handleClickSaveOptimizeConfig() {
 
 function getPresetItem() {
     type BuffType = Omit<BuffEntry, "id">
+    const presetUsesDSL = miscTargetFunctionTab.value === "dsl" || miscTargetFunctionTab.value === "dsl-gui"
     let buffsToBeSaved: BuffType[] = []
     for (let buff of buffs.value) {
         const buffToSave: BuffType = {
@@ -1134,7 +1147,7 @@ function getPresetItem() {
         artifactConfig: deepCopy(artifactConfig.value),
         algorithm: algorithm.value,
         artifactEffectMode: artifactEffectMode.value,
-        useDSL: miscTargetFunctionTab.value === "dsl",
+        useDSL: presetUsesDSL,
         dslSource: targetFunctionDSLSource.value,
         name: ""
     } as IPreset
@@ -1213,10 +1226,14 @@ function usePreset(name: string) {
     }
 
     // is DSL?
-    const use_dsl = !!item.useDSL
+    const savedDslSource = item.dslSource ?? item.targetFunction?.dsl_source ?? ""
+    const hasSavedDslSource = savedDslSource.trim().length > 0
+    const hasExplicitUseDsl = item.useDSL !== undefined || item.targetFunction?.use_dsl !== undefined
+    const isBuilderDslSource = isDslBuilderSource(savedDslSource, item.character?.name)
+    const use_dsl = !!item.useDSL || !!item.targetFunction?.use_dsl || (!hasExplicitUseDsl && hasSavedDslSource && isBuilderDslSource)
+    targetFunctionDSLSource.value = savedDslSource
     if (use_dsl) {
-        miscTargetFunctionTab.value = "dsl"
-        targetFunctionDSLSource.value = item.dslSource ?? ""
+        miscTargetFunctionTab.value = isBuilderDslSource ? "dsl-gui" : "dsl"
     } else {
         miscTargetFunctionTab.value = "normal"
     }
@@ -1262,6 +1279,28 @@ function usePreset(name: string) {
     }
 
     miscCurrentPresetName.value = name
+}
+
+function isDslBuilderSource(source: string, characterNameValue?: string) {
+    const lines = source.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+    if (lines.length === 0) {
+        return false
+    }
+
+    if (lines.join("\n") === "result = 0") {
+        return true
+    }
+
+    const characterPattern = characterNameValue ? escapeRegExp(characterNameValue) : "[A-Za-z_]\\w*"
+    const declarationPattern = new RegExp(`^(?:\\/\\/\\s*)?dmg\\s+[A-Za-z_]\\w*\\s*=\\s*${characterPattern}\\.[A-Za-z_]\\w*(?:\\s*\\(\\{.*\\}\\))?$`)
+    return lines.some(rawLine => {
+        return declarationPattern.test(rawLine)
+    })
+        && lines.some(line => /^result\s*=/.test(line))
+}
+
+function escapeRegExp(value: string) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
 
@@ -1425,6 +1464,24 @@ const characterDamageAnalysis = computed(() => {
     // console.log(temp)
     return temp
 })
+
+function getDslBuilderDamageAnalysis(skillIndex: number, skillConfig: Record<string, any>, fumoValue: string) {
+    const fumo2 = fumoValue && fumoValue !== "None" ? fumoValue : null
+    const cleanSkillConfig = JSON.parse(JSON.stringify(skillConfig || {}))
+    const config = Object.keys(cleanSkillConfig).length > 0
+        ? { [characterName.value]: cleanSkillConfig }
+        : "NoConfig"
+
+    const analysisInterface = {
+        ...damageAnalysisWasmInterface.value,
+        skill: {
+            index: skillIndex,
+            config,
+        },
+    }
+
+    return (mona as any).CalculatorInterface.get_damage_analysis(JSON.parse(JSON.stringify(analysisInterface)), fumo2)
+}
 
 const characterTransformativeDamage = computed(() => {
     // return  {
@@ -1626,13 +1683,19 @@ interface ResultEntry {
     sand: null | number,
     goblet: null | number,
     head: null | number,
+    ratio: number,
+    value: number,
 }
 
 const optimizationResults = ref<ResultEntry[]>([])
 const optimizationResultIndex = ref(0)
 
-function handleUseNthOptimizationResult(n: number) {
+function handleUseNthOptimizationResult(n: number | undefined) {
+    if (!n) return
+
     const result = optimizationResults.value[n - 1]
+    if (!result) return
+
     const m = (x: null | number) => {
         if (x !== null) {
             return x

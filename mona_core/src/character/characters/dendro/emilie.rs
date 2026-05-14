@@ -238,7 +238,7 @@ impl CharacterTrait for Emilie {
 
         if enemy_burn && context.character_common_data.has_talent2 {
             let atk = context.attribute.get_value(AttributeName::ATK);
-            let bonus = ((atk / 1000.0).floor() * 0.15).min(0.36);
+            let bonus = (atk / 1000.0 * 0.15).min(0.36);
             builder.add_extra_bonus("天赋「精馏」", bonus);
         }
 

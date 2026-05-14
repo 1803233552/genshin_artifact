@@ -312,11 +312,10 @@ impl CharacterTrait for Durin {
         builder.add_atk_ratio("技能倍率", ratio);
 
         // 天赋 2: 混沌如黑夜构成 (肇象熔炼)
-        let auspice_smelting = context.attribute.get_value(AttributeName::DurinAuspiceSmeltingRatio);
         if auspice_smelting > 0.0 && matches!(damage_enum, DurinDamageEnum::QWhiteDragon | DurinDamageEnum::QBlackDragon) {
             let atk = context.attribute.get_value(AttributeName::ATK);
             let bonus = (atk / 100.0 * 0.03).min(0.75) * auspice_smelting;
-            builder.add_extra_independent_multiplier("肇象熔炼", bonus);
+            builder.add_atk_ratio("肇象熔炼额外倍率", ratio * bonus);
         }
 
         // C1 轮变启迪

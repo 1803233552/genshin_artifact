@@ -82,6 +82,8 @@ pub struct MavuikaEffect {
     pub constellation: usize,
     pub c1_rate: f64,
     pub c2_rate: f64,
+    pub c2_def_minus_rate: f64,
+    pub c6_def_minus_rate: f64,
 }
 
 damage_enum!(
@@ -170,6 +172,11 @@ impl<A: Attribute> ChangeAttribute<A> for MavuikaEffect {
         if self.constellation >= 2 {
             attribute.set_value_by(AttributeName::ATKBase, "C2「灰烬的代价」", 200.0 * self.c2_rate);
             attribute.set_value_by(AttributeName::USER1, "C2「灰烬的代价」", self.c2_rate);
+            attribute.set_value_by(AttributeName::DefMinus, "C2「灰烬的代价」·焚曜之环", 0.2 * self.c2_def_minus_rate);
+        }
+
+        if self.constellation >= 6 {
+            attribute.set_value_by(AttributeName::DefMinus, "C6「「人之名」解放」·焚曜之环·灼象", 0.2 * self.c6_def_minus_rate);
         }
 
         attribute.set_value_by(AttributeName::USER2, "战意", self.fighting_spirit);
@@ -254,7 +261,7 @@ impl CharacterTrait for Mavuika {
                 zh_cn: "天赋1「炎花献礼」比例",
                 en: "Talent1 Rate"
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         },
         ItemConfig {
             name: "talent2_rate",
@@ -262,7 +269,7 @@ impl CharacterTrait for Mavuika {
                 zh_cn: "天赋2「「基扬戈兹」」比例",
                 en: "Talent2 Rate"
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         },
         ItemConfig {
             name: "fighting_spirit",
@@ -270,7 +277,7 @@ impl CharacterTrait for Mavuika {
                 zh_cn: "战意",
                 en: "Fighting Spirit",
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 200.0, default: 100.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 200.0, default: 200.0 }
         },
         ItemConfig {
             name: "c1_rate",
@@ -278,7 +285,7 @@ impl CharacterTrait for Mavuika {
                 zh_cn: "C1「夜主的授记」比例",
                 en: "C1 Rate"
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         },
         ItemConfig {
             name: "c2_rate",
@@ -286,7 +293,23 @@ impl CharacterTrait for Mavuika {
                 zh_cn: "C2「灰烬的代价」比例",
                 en: "C2 Rate"
             ),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
+        },
+        ItemConfig {
+            name: "c2_def_minus_rate",
+            title: locale!(
+                zh_cn: "C2「灰烬的代价」·焚曜之环减防比例",
+                en: "C2 Ring of Searing Radiance DEF Reduction Rate"
+            ),
             config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "c6_def_minus_rate",
+            title: locale!(
+                zh_cn: "C6「「人之名」解放」·灼象减防比例",
+                en: "C6 Blazing Icon DEF Reduction Rate"
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         }
     ]);
 
@@ -380,8 +403,8 @@ impl CharacterTrait for Mavuika {
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
         match *config {
-            CharacterConfig::Mavuika { c1_rate, c2_rate, talent1_rate, talent2_rate, fighting_spirit } => Some(Box::new(MavuikaEffect {
-                talent1_rate, talent2_rate, fighting_spirit, c1_rate, c2_rate,
+            CharacterConfig::Mavuika { c1_rate, c2_rate, c2_def_minus_rate, c6_def_minus_rate, talent1_rate, talent2_rate, fighting_spirit } => Some(Box::new(MavuikaEffect {
+                talent1_rate, talent2_rate, fighting_spirit, c1_rate, c2_rate, c2_def_minus_rate, c6_def_minus_rate,
                 has_talent1: common_data.has_talent1,
                 has_talent2: common_data.has_talent2,
                 constellation: common_data.constellation as usize,

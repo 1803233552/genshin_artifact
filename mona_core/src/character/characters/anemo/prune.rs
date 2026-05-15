@@ -131,25 +131,25 @@ impl<A: Attribute> ChangeAttribute<A> for PruneEffect {
                 AttributeName::BonusBase,
                 Box::new(|atk, _| ((atk - 2000.0).max(0.0) * 0.00025).min(0.50)),
                 Box::new(|_x, _y, _z| (0.0, 0.0)),
-                "天赋 振铃同心"
+                "天赋「振铃同心」"
             );
         }
 
         // C2 寻猎魔女 基础 +10%
         if self.constellation >= 2 && self.c2_hunt_active {
-            attribute.add_atk_percentage("C2 寻猎魔女", 0.10);
+            attribute.add_atk_percentage("C2「寻猎魔女」", 0.10);
         }
         // C2 寻猎魔女 命中层数 (最多 6 层 × 5% = +30%)
         if self.constellation >= 2 {
             let stacks = self.c2_hit_stack.min(6);
             if stacks > 0 {
-                attribute.add_atk_percentage("C2 寻猎魔女 命中层数", 0.05 * stacks as f64);
+                attribute.add_atk_percentage("C2「寻猎魔女」命中层数", 0.05 * stacks as f64);
             }
         }
 
         // C6 振铃同心 +350 攻击力
         if self.constellation >= 6 && self.c6_buff_active {
-            attribute.set_value_by(AttributeName::ATKFixed, "C6 故事结尾在这儿", 350.0);
+            attribute.set_value_by(AttributeName::ATKFixed, "C6「故事结尾在这儿」", 350.0);
         }
     }
 }
@@ -229,7 +229,7 @@ impl CharacterTrait for Prune {
         ItemConfig {
             name: "arcane_atk_active",
             title: locale!(
-                zh_cn: "魔导·秘仪 攻击力 +60%",
+                zh_cn: "魔导·秘仪：攻击力 +60%",
                 en: "Arcane Mystery: ATK +60%"
             ),
             config: ItemConfigType::Bool { default: true }
@@ -237,7 +237,7 @@ impl CharacterTrait for Prune {
         ItemConfig {
             name: "arcane_swirl_atk_active",
             title: locale!(
-                zh_cn: "魔导·秘仪 扩散反应 额外 +30%",
+                zh_cn: "魔导·秘仪：扩散反应额外 +30% 攻击力",
                 en: "Arcane Mystery Swirl: Extra ATK +30%"
             ),
             config: ItemConfigType::Bool { default: true }
@@ -246,14 +246,14 @@ impl CharacterTrait for Prune {
             name: "a4_active",
             title: locale!(
                 zh_cn: "天赋「振铃同心」",
-                en: "A4 Bell-Ringing Heart Self Bonus (uses live total ATK)"
+                en: "A4 Bell-Ringing Heart: +0.025% DMG per ATK above 2000 (cap +50%)"
             ),
             config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "c2_hunt_active",
             title: locale!(
-                zh_cn: "C2「寻猎魔女」寻猎模式 +10% 攻击力",
+                zh_cn: "二命：寻猎模式 +10% 攻击力",
                 en: "C2 Witch Hunter Hunt Mode +10% ATK"
             ),
             config: ItemConfigType::Bool { default: true }
@@ -261,16 +261,16 @@ impl CharacterTrait for Prune {
         ItemConfig {
             name: "c2_hit_stack",
             title: locale!(
-                zh_cn: "C2「寻猎魔女」命中层数 (0-6, 每层 +5% 攻击力)",
-                en: "C2 Witch Hunter Hit Stacks"
+                zh_cn: "二命：命中层数（0~6，每层 +5% 攻击力）",
+                en: "C2 Witch Hunter Hit Stacks (0~6, +5% ATK each)"
             ),
             config: ItemConfigType::Int { min: 0, max: 6, default: 6 }
         },
         ItemConfig {
             name: "c6_buff_active",
             title: locale!(
-                zh_cn: "C6「故事结尾」+350 攻击力",
-                en: "C6 +350 Flat ATK"
+                zh_cn: "六命：+350 攻击力",
+                en: "C6: +350 Flat ATK"
             ),
             config: ItemConfigType::Bool { default: true }
         },

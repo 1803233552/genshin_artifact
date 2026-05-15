@@ -38,6 +38,7 @@ pub use symphonist_of_scents::SymphonistOfScents;
 pub use bloodsoaked_ruins::BloodsoakedRuins;
 pub use sacrificers_staff::SacrificersStaff;
 pub use prospectors_shovel::ProspectorsShovel;
+pub use disaster_and_remorse::DisasterAndRemorse;
 
 pub mod engulfing_lightning;
 pub mod skyward_spine;
@@ -79,3 +80,4 @@ mod symphonist_of_scents;
 mod bloodsoaked_ruins;
 mod sacrificers_staff;
 mod prospectors_shovel;
+mod disaster_and_remorse;

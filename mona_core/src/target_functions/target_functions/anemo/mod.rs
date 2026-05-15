@@ -12,6 +12,7 @@ pub mod xianyun_default;
 mod chasca_default;
 mod chasca_simple;
 mod lanyan_default;
+mod prune_default;
 pub mod yumemizuki_mizuki_default;
 pub mod varka_default;
 
@@ -28,6 +29,7 @@ pub use faruzan_damage::FaruzanDamageTargetFunction;
 pub use xianyun_default::XianyunDefaultTargetFunction;
 pub use chasca_default::ChascaDefaultTargetFunction;
 pub use chasca_simple::ChascaSimpleTargetFunction;
+pub use prune_default::PruneDefaultTargetFunction;
 pub use lanyan_default::LanyanDefaultTargetFunction;
 pub use yumemizuki_mizuki_default::YumemizukiMizukiDefaultTargetFunction;
 pub use varka_default::VarkaDefaultTargetFunction;

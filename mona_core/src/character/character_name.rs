@@ -152,4 +152,5 @@ pub enum CharacterName {
     Zibai,
     Linnea,
     Illuga,
+    Prune,
 }

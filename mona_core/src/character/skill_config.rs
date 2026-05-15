@@ -86,5 +86,6 @@ pub enum CharacterSkillConfig {
     Illuga,
     Ororon { #[serde(default)] c1_nightming: bool },
     Varka,
+    Prune,
     NoConfig,
 }

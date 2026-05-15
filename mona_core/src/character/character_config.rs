@@ -150,4 +150,12 @@ pub enum CharacterConfig {
         #[serde(default)]
         talent1_stack: f64,
     },
+    Prune {
+        #[serde(default)] arcane_atk_active: bool,
+        #[serde(default)] arcane_swirl_atk_active: bool,
+        #[serde(default)] a4_active: bool,
+        #[serde(default)] c2_hunt_active: bool,
+        #[serde(default)] c2_hit_stack: usize,
+        #[serde(default)] c6_buff_active: bool,
+    },
 }

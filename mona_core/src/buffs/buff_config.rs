@@ -137,6 +137,9 @@ pub enum BuffConfig {
     PruneTalent2 { prune_atk: f64 },
     PruneC6,
 
+    LohenTalent2,
+    LohenC2,
+
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },
     WolfsGravestone { refine: usize },

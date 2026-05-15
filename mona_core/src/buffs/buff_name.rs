@@ -181,6 +181,9 @@ pub enum BuffName {
     PruneTalent2,
     PruneC6,
 
+    LohenTalent2,
+    LohenC2,
+
     // weapon
     FreedomSworn,
     AthameArtis,

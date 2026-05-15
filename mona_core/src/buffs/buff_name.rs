@@ -178,6 +178,9 @@ pub enum BuffName {
     IllugaQ,
     IllugaC4,
 
+    PruneTalent2,
+    PruneC6,
+
     // weapon
     FreedomSworn,
     AthameArtis,
@@ -198,6 +201,7 @@ pub enum BuffName {
     GoldenFrostboundOath,
     WanderingEvenstar,
     CranesEchoingCall,
+    AngelosHeptades,
 
 
     ResonancePyro2,
@@ -220,4 +224,5 @@ pub enum BuffName {
     RealmMirrorNight,
     SymphonistOfScents,
     FracturedHalo,
+    HeavensGift4,
 }

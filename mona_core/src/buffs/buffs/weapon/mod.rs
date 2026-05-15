@@ -25,3 +25,4 @@ pub use polearm::fractured_halo::BuffFracturedHalo;
 pub use bow::golden_frostbound_oath::BuffGoldenFrostboundOath;
 pub use catalyst::wandering_evenstar::BuffWanderingEvenstar;
 pub use catalyst::cranes_echoing_call::BuffCranesEchoingCall;
+pub use catalyst::angelos_heptades::BuffAngelosHeptades;

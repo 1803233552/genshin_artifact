@@ -122,7 +122,7 @@ pub enum BuffConfig {
     LinneaTalent2 { mode: usize },
     LinneaTalent3 { def: f64 },
     LinneaC1 { def: f64, c6: bool },
-    LinneaC2,
+    LinneaC2 { is_hydro_or_geo: bool },
     LinneaC4 { mode: usize },
     LinneaC6,
 
@@ -133,6 +133,9 @@ pub enum BuffConfig {
     IllugaP2 { is_c6: bool, full_moon: bool },
     IllugaQ { em: f64, skill_level: usize, team_hydro_geo_count: usize },
     IllugaC4,
+
+    PruneTalent2 { prune_atk: f64 },
+    PruneC6,
 
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },
@@ -153,6 +156,7 @@ pub enum BuffConfig {
     GoldenFrostboundOath { refine: usize, rate: f64 },
     WanderingEvenstar { refine: usize, em: f64 },
     CranesEchoingCall { refine: usize, rate: f64 },
+    AngelosHeptades { refine: usize, atk: f64, secret_arts_offfield: bool },
 
     AlbedoWitchEve { isotoma_team_rate: f64, fumo_team_rate: f64, def: f64 },
     AlbedoC4 { rate_plunging: f64, rate_impact: f64 },
@@ -172,6 +176,7 @@ pub enum BuffConfig {
     RealmMirrorNight { rate: f64 },
     SymphonistOfScents { refine: usize, rate: f64 },
     FracturedHalo { refine: usize, rate: f64 },
+    HeavensGift4 { element1: Element, element2: Element, is_secret_arts: bool, rate: f64 },
 
     NoConfig,
 }

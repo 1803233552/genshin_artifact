@@ -5,3 +5,4 @@ pub mod nightweavers_looking_glass;
 pub mod starcallers_watch;
 pub mod wandering_evenstar;
 pub mod cranes_echoing_call;
+pub mod angelos_heptades;

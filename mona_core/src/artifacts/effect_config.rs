@@ -225,6 +225,18 @@ pub struct ConfigADayCarvedFromRisingWinds {
     pub is_completed_witch_homework: bool,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct ConfigHeavensGift {
+    pub rate: f64,
+    pub is_completed_witch_homework: bool,
+    pub is_secret_arts: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct ConfigDisenchantmentInDeepShadow {
+    pub rate: f64,
+}
+
 #[derive(Default, Debug, Clone)]
 #[derive(Serialize, Deserialize)]
 pub struct ArtifactEffectConfig {
@@ -267,6 +279,8 @@ pub struct ArtifactEffectConfig {
     pub config_obsidian_codex: ConfigObsidianCodex,
     pub config_long_nights_oath: ConfigLevel,
     pub config_finale_of_the_deep_galleries: ConfigFinaleOfTheDeepGalleries,
+    pub config_heavens_gift: ConfigHeavensGift,
+    pub config_disenchantment_in_deep_shadow: ConfigDisenchantmentInDeepShadow,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -311,6 +325,8 @@ pub struct ArtifactConfigInterface {
     pub config_obsidian_codex: Option<ConfigObsidianCodex>,
     pub config_long_nights_oath: Option<ConfigLevel>,
     pub config_finale_of_the_deep_galleries: Option<ConfigFinaleOfTheDeepGalleries>,
+    pub config_heavens_gift: Option<ConfigHeavensGift>,
+    pub config_disenchantment_in_deep_shadow: Option<ConfigDisenchantmentInDeepShadow>,
 }
 
 impl ArtifactConfigInterface {
@@ -355,6 +371,8 @@ impl ArtifactConfigInterface {
             config_finale_of_the_deep_galleries: self.config_finale_of_the_deep_galleries.unwrap_or_default(),
             config_spin_moon_serenade: self.config_spin_moon_serenade.unwrap_or_default(),
             config_realm_mirror_night: self.config_realm_mirror_night.unwrap_or_default(),
+            config_heavens_gift: self.config_heavens_gift.unwrap_or_default(),
+            config_disenchantment_in_deep_shadow: self.config_disenchantment_in_deep_shadow.unwrap_or_default(),
         }
     }
 }
@@ -379,6 +397,18 @@ impl ArtifactEffectConfigBuilder {
     pub fn a_day_carved_from_rising_winds(&mut self, rate: f64, is_completed_witch_homework: bool) -> &mut Self {
         self.config.config_a_day_carved_from_rising_winds.rate = rate;
         self.config.config_a_day_carved_from_rising_winds.is_completed_witch_homework = is_completed_witch_homework;
+        self
+    }
+
+    pub fn heavens_gift(&mut self, rate: f64, is_completed_witch_homework: bool, is_secret_arts: bool) -> &mut Self {
+        self.config.config_heavens_gift.rate = rate;
+        self.config.config_heavens_gift.is_completed_witch_homework = is_completed_witch_homework;
+        self.config.config_heavens_gift.is_secret_arts = is_secret_arts;
+        self
+    }
+
+    pub fn disenchantment_in_deep_shadow(&mut self, rate: f64) -> &mut Self {
+        self.config.config_disenchantment_in_deep_shadow.rate = rate;
         self
     }
 

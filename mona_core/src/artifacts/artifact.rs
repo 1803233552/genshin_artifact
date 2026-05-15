@@ -83,6 +83,8 @@ pub enum ArtifactSetName {
     FinaleOfTheDeepGalleries,
     AubadeOfMorningstarAndMoon,
     ADayCarvedFromRisingWinds,
+    HeavensGift,
+    DisenchantmentInDeepShadow,
 }
 
 impl ArtifactSetName {

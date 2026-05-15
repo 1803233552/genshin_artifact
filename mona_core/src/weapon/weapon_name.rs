@@ -153,7 +153,7 @@ pub enum WeaponName {
     BloodsoakedRuins,
     SacrificersStaff,
     ProspectorsShovel,
-
+    DisasterAndRemorse,
     // catalyst
     LostPrayerToTheSacredWinds,
     SkywardAtlas,
@@ -206,6 +206,7 @@ pub enum WeaponName {
     EtherlightSpindlelute,
     BlackmarrowLantern,
     NocturnesCurtainCall,
+    AngelosHeptades,
 
     // bows
     PolarStar,

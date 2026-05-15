@@ -103,7 +103,7 @@ pub enum WeaponConfig {
     BloodsoakedRuins { after_burst_rate: f64, elegy_active: bool },
     SacrificersStaff { stack: f64 },
     ProspectorsShovel { moon_state: u8 },
-
+    DisasterAndRemorse { rate_wushe: f64, rate_wuyu: f64, is_secret_arts: bool },
     // Catalyst
     LostPrayerToTheSacredWinds { stack: f64 },
     MemoryOfDust { stack: f64, shield_rate: f64 },
@@ -142,6 +142,7 @@ pub enum WeaponConfig {
     EtherlightSpindlelute { rate: f64 },
     BlackmarrowLantern { moon_state: u8 },
     NocturnesCurtainCall { sacred_wine_uptime: f64 },
+    AngelosHeptades { shield_rate: f64 },
 
     // bow
     PolarStar { stack: usize },

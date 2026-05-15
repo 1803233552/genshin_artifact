@@ -49,6 +49,7 @@ pub use dawning_frost::DawningFrost;
 pub use etherlight_spindlelute::EtherlightSpindlelute;
 pub use blackmarrow_lantern::BlackmarrowLantern;
 pub use nocturnes_curtain_call::NocturnesCurtainCall;
+pub use angelos_heptades::AngelosHeptades;
 
 pub mod lost_prayer_to_the_sacred_winds;
 pub mod skyward_atlas;
@@ -101,3 +102,4 @@ mod dawning_frost;
 mod etherlight_spindlelute;
 mod blackmarrow_lantern;
 pub mod nocturnes_curtain_call;
+mod angelos_heptades;

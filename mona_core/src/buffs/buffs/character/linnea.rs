@@ -205,13 +205,16 @@ impl BuffMeta for BuffLinneaC1 {
     }
 }
 
-// 二命：喜或悲的谕告 - 水/岩元素暴击伤害+40%
-pub struct BuffLinneaC2;
+// 二命：喜或悲的谕告 - 水/岩元素角色暴击伤害+40%
+pub struct BuffLinneaC2 {
+    pub is_hydro_or_geo: bool,
+}
 
 impl<A: Attribute> Buff<A> for BuffLinneaC2 {
     fn change_attribute(&self, attribute: &mut A) {
-        attribute.set_value_by(AttributeName::CriticalDamageGeo, "莉奈娅-「喜或悲的谕告」", 0.4);
-        attribute.set_value_by(AttributeName::CriticalDamageHydro, "莉奈娅-「喜或悲的谕告」", 0.4);
+        if self.is_hydro_or_geo {
+            attribute.set_value_by(AttributeName::CriticalDamageBase, "莉奈娅-「喜或悲的谕告」", 0.4);
+        }
     }
 }
 
@@ -226,14 +229,27 @@ impl BuffMeta for BuffLinneaC2 {
         image: BuffImage::Avatar(CharacterName::Linnea),
         genre: BuffGenre::Character,
         description: Some(locale!(
-            zh_cn: "队伍中角色岩元素和水元素暴击伤害提升40%。",
-            en: "Increases Geo and Hydro CRIT DMG of party members by 40%."
+            zh_cn: "触发月笼谐奏后8秒内，队伍中所有元素类型为水元素与岩元素的角色暴击伤害提升40%。",
+            en: "Hydro/Geo party members gain +40% CRIT DMG. (Implementation grants +40% general CRIT DMG to selected character, covering all damage types they deal)"
         )),
         from: BuffFrom::Character(CharacterName::Linnea),
     };
 
-    fn create<A: Attribute>(_b: &BuffConfig) -> Box<dyn Buff<A>> {
-        Box::new(BuffLinneaC2)
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "is_hydro_or_geo",
+            title: locale!(zh_cn: "角色为水/岩元素", en: "Affected character is Hydro/Geo"),
+            config: ItemConfigType::Bool { default: true }
+        }
+    ]);
+
+    fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
+        let is_hydro_or_geo = match *b {
+            BuffConfig::LinneaC2 { is_hydro_or_geo } => is_hydro_or_geo,
+            _ => false
+        };
+        Box::new(BuffLinneaC2 { is_hydro_or_geo })
     }
 }
 

@@ -1447,6 +1447,55 @@ interface TargetFunctionDSLInfo {
 
 const targetFunctionDSLs = ref<TargetFunctionDSLInfo[]>([
     {
+        charName: 'Lohen',
+        charChs: '洛恩',
+        title: '洛恩-奇谋诡道一轮循环',
+        description: '洛恩一轮奇谋循环：裁罚遂成(Q) ×6 + 镂骨彻心(E) ×4×3 + 一套奇谋普攻(N1-N5)。',
+        code: `// 1. 取技能伤害
+dmg q       = Lohen.Q1            // 裁罚遂成 (Q 主伤)
+dmg e_carve = Lohen.ECarve        // 镂骨彻心 (特殊E)
+
+// 奇谋 (Covert) 形态下普攻：N1-N4 + N5 两段 (Normal51 / Normal52)
+dmg n1  = Lohen.CovertNormal1
+dmg n2  = Lohen.CovertNormal2
+dmg n3  = Lohen.CovertNormal3
+dmg n4  = Lohen.CovertNormal4
+dmg n5a = Lohen.CovertNormal51
+dmg n5b = Lohen.CovertNormal52
+
+// 2. 一轮循环：Q ×6 段 + 镂骨彻心 ×4×3 + 一套普攻
+q_total      = q.normal.e * 6
+ecarve_total = e_carve.normal.e * 4 * 3
+na_total     = n1.normal.e + n2.normal.e + n3.normal.e + n4.normal.e + n5a.normal.e + n5b.normal.e
+
+// 3. 总伤害
+result = q_total + ecarve_total + na_total`
+    },
+    {
+        charName: 'Prune',
+        charChs: '布伦妮',
+        title: '布伦妮-默认（4000 攻击力优先）',
+        description: '辅助型角色：优先堆满 4000 攻击力（拉满「振铃同心」加成），然后最大化期望伤害：E1 + Q1 + Q2 + 四元素裁魔锤(火/水/冰/雷各 1 次)',
+        code: `// 技能伤害定义：E1 + Q1 + Q2 + 四元素裁魔锤
+dmg e1 = Prune.E1
+dmg q1 = Prune.Q1
+dmg q2 = Prune.Q2
+dmg h1 = Prune.A1HammerPyro
+dmg h2 = Prune.A1HammerHydro
+dmg h3 = Prune.A1HammerCryo
+dmg h4 = Prune.A1HammerElectro
+
+// 总伤害
+dmg_total = e1.normal.e + q1.normal.e + q2.normal.e
+          + h1.normal.e + h2.normal.e + h3.normal.e + h4.normal.e
+
+// 4000 攻击力优先：低于 4000 时按 (atk/4000)^2 折扣伤害
+//                 atk 线性项作为梯度引导，伤害低时也能感知 ATK 提升
+prop atk = Prune.atk
+atk_factor = min(atk / 4000, 1)
+result = dmg_total * atk_factor * atk_factor + atk`
+    },
+    {
         charName: 'Linnea',
         charChs: '莉奈娅',
         title: '莉奈娅-默认',
@@ -1490,33 +1539,6 @@ result = e.normal.e + (
     m5_1.normal.e + m5_2.normal.e + 
     se1.normal.e + se2.normal.e
 ) * 2 + q1.normal.e + q2.normal.e`
-    },
-    {
-        charName: 'Prune',
-        charChs: '布伦妮',
-        title: '布伦妮-默认（4000 攻击力优先）',
-        description: '辅助型角色：优先堆满 4000 攻击力（拉满「振铃同心」加成），然后最大化期望伤害：E1 + Q1 + Q2 + 四元素裁魔锤(火/水/冰/雷各 1 次)',
-        code: `// ========== 布伦妮 (Prune) 默认目标函数 ==========
-// 策略：先把攻击力堆到 4000 拉满 A4「振铃同心」，再追求伤害
-
-// 技能伤害定义：E1 + Q1 + Q2 + 四元素裁魔锤
-dmg e1 = Prune.E1
-dmg q1 = Prune.Q1
-dmg q2 = Prune.Q2
-dmg h1 = Prune.A1HammerPyro
-dmg h2 = Prune.A1HammerHydro
-dmg h3 = Prune.A1HammerCryo
-dmg h4 = Prune.A1HammerElectro
-
-// 总伤害
-dmg_total = e1.normal.e + q1.normal.e + q2.normal.e
-          + h1.normal.e + h2.normal.e + h3.normal.e + h4.normal.e
-
-// 4000 攻击力优先：低于 4000 时按 (atk/4000)^2 折扣伤害
-//                 atk 线性项作为梯度引导，伤害低时也能感知 ATK 提升
-prop atk = Prune.atk
-atk_factor = min(atk / 4000, 1)
-result = dmg_total * atk_factor * atk_factor + atk`
     },
     {
         charName: 'Zibai',

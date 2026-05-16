@@ -173,12 +173,12 @@ impl CharacterTrait for Zibai {
         ItemConfig {
             name: "other_geo",
             title: locale!(zh_cn: "队伍中其他岩元素角色数量", en: "Other Geo Characters"),
-            config: ItemConfigType::Int { min: 0, max: 3, default: 0 }
+            config: ItemConfigType::Int { min: 0, max: 4, default: 2 }
         },
         ItemConfig {
             name: "hydro",
             title: locale!(zh_cn: "队伍中水元素角色数量", en: "Hydro Characters"),
-            config: ItemConfigType::Int { min: 0, max: 4, default: 0 }
+            config: ItemConfigType::Int { min: 0, max: 4, default: 1 }
         },
         ItemConfig {
             name: "kick2_rate",
@@ -188,22 +188,22 @@ impl CharacterTrait for Zibai {
                 ItemConfig {
             name: "c1_rate",
             title: locale!(zh_cn: "一命：初次灵驹飞踏应用比例", en: "C1: First Kick Rate"),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         },
         ItemConfig {
             name: "c2_talent2_rate",
             title: locale!(zh_cn: "二命：月下素娥降仙强化应用比例", en: "C2: Enhanced Talent2 Rate"),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         },
         ItemConfig {
             name: "c4_rate",
             title: locale!(zh_cn: "四命：月涣华效果应用比例", en: "C4: Moon Dispersion Rate"),
-            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 1.0 }
         },
                 ItemConfig {
             name: "c6_light_excess",
             title: locale!(zh_cn: "六命：额外消耗时隙浮光", en: "C6: Extra Stacks"),
-            config: ItemConfigType::Float { min: 0.0, max: 30.0, default: 0.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 30.0, default: 30.0 }
         },
     ]);
 
@@ -360,8 +360,12 @@ impl<A: Attribute> ChangeAttribute<A> for ZibaiEffect {
     fn change_attribute(&self, attribute: &mut A) {
         // 将比例存储在属性中
         attribute.set_value_by(AttributeName::ZibaiLunarDescentRate, "兹白：太阴降应用比例", self.kick2_rate);
-        attribute.set_value_by(AttributeName::ZibaiC2Talent2Rate, "兹白：二命强化应用比例", self.c2_talent2_rate);
-        attribute.set_value_by(AttributeName::ZibaiC1Rate, "兹白：一命应用比例", self.c1_rate);
+        if self.constellation >= 2 {
+            attribute.set_value_by(AttributeName::ZibaiC2Talent2Rate, "兹白：二命强化应用比例", self.c2_talent2_rate);
+        }
+        if self.constellation >= 1 {
+            attribute.set_value_by(AttributeName::ZibaiC1Rate, "兹白：一命应用比例", self.c1_rate);
+        }
         if self.constellation >= 4 {
             attribute.set_value_by(AttributeName::ZibaiC4Rate, "兹白：四命应用比例", self.c4_rate);
         }

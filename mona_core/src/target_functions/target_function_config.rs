@@ -84,6 +84,8 @@ pub enum TargetFunctionConfig {
     IllugaDefault { recharge_requirement: f64 },
     VarkaDefault { recharge_demand: f64 },
     PruneDefault,
+    LohenDefault,
+    NicoleDefault { recharge_demand: f64 },
     ArlecchinoDefault { vaporize_rate: f64, melt_rate: f64 },
     BeidouDefault { aggravate_rate: f64 },
     FischlDefault { aggravate_rate: f64, hyperbloom_rate: f64 },

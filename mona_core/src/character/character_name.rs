@@ -153,4 +153,6 @@ pub enum CharacterName {
     Linnea,
     Illuga,
     Prune,
+    Lohen,
+    Nicole,
 }

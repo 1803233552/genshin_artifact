@@ -135,5 +135,7 @@ pub enum TargetFunctionName {
     OroronDefault,
     VarkaDefault,
     PruneDefault,
+    LohenDefault,
+    NicoleDefault,
     AetherDendroDefault,
 }

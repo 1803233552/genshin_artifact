@@ -16,6 +16,7 @@ pub mod arlecchino_default;
 mod mavuika_default;
 pub mod durin_default;pub mod gaming_default;
 pub mod manekina_default;
+pub mod nicole_default;
 
 pub use amber_default::AmberDefaultTargetFunction;
 pub use bennett_damage::BennettDamageTargetFunction;
@@ -36,3 +37,4 @@ pub use mavuika_default::MavuikaDefaultTargetFunction;
 pub use durin_default::DurinDefaultTargetFunction;
 pub use gaming_default::GamingDefaultTargetFunction;
 pub use manekina_default::ManekinaPyroDefaultTargetFunction;
+pub use nicole_default::NicoleDefaultTargetFunction;

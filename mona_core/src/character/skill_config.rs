@@ -87,5 +87,6 @@ pub enum CharacterSkillConfig {
     Ororon { #[serde(default)] c1_nightming: bool },
     Varka,
     Prune,
+    Nicole { #[serde(default)] c4_atk_buff_ratio: f64 },
     NoConfig,
 }

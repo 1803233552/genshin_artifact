@@ -158,4 +158,19 @@ pub enum CharacterConfig {
         #[serde(default)] c2_hit_stack: usize,
         #[serde(default)] c6_buff_active: bool,
     },
+    Lohen {
+        #[serde(default)] talent_atk_buff_active: bool,
+        #[serde(default)] arcane_active: bool,
+        #[serde(default)] vie_count: f64,
+        #[serde(default)] c6_buff_active: bool,
+    },
+    Nicole {
+        #[serde(default)] divine_blessing_active: bool,
+        #[serde(default)] ascended_blessing_active: bool,
+        #[serde(default)] c2_extra_atk_active: bool,
+        #[serde(default)] c2_res_minus_active: bool,
+        #[serde(default)] magus_arcane_active: bool,
+        #[serde(default)] c4_atk_buff_ratio: f64,
+        #[serde(default)] c6_def_ignore_active: bool,
+    },
 }

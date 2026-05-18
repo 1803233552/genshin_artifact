@@ -16,6 +16,7 @@ pub mod arlecchino;
 pub mod durin;
 mod mavuika;
 pub mod manekina_pyro;
+pub mod nicole;
 
 pub use amber::Amber;
 pub use bennett::Bennett;
@@ -35,3 +36,4 @@ pub use arlecchino::Arlecchino;
 pub use durin::Durin;
 pub use mavuika::Mavuika;
 pub use manekina_pyro::ManekinaPyro;
+pub use nicole::Nicole;

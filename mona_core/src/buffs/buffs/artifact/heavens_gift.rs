@@ -4,12 +4,11 @@ use crate::buffs::{Buff, BuffConfig};
 use crate::buffs::buff::BuffMeta;
 use crate::buffs::buff_meta::{BuffFrom, BuffGenre, BuffImage, BuffMetaData};
 use crate::buffs::buff_name::BuffName;
-use crate::common::Element;
-use crate::common::item_config_type::{ItemConfig, ItemConfigType};
+use crate::common::item_config_type::{ConfigElements8Multi, ItemConfig, ItemConfigType};
 
 pub struct BuffHeavensGift4 {
-    pub element1: Element,
-    pub element2: Element,
+    pub elements1: ConfigElements8Multi,
+    pub elements2: ConfigElements8Multi,
     pub is_secret_arts: bool,
     pub rate: f64,
 }
@@ -18,11 +17,19 @@ impl<A: Attribute> Buff<A> for BuffHeavensGift4 {
     fn change_attribute(&self, attribute: &mut A) {
         let bonus = if self.is_secret_arts { 0.40 } else { 0.20 };
         let value = bonus * self.rate;
-        let attr1 = AttributeName::bonus_name_by_element(self.element1);
-        attribute.set_value_by(attr1, "buff「天之美赐4」", value);
-        if self.is_secret_arts && self.element2 != self.element1 {
-            let attr2 = AttributeName::bonus_name_by_element(self.element2);
-            attribute.set_value_by(attr2, "buff「天之美赐4」", value);
+        let elements1 = self.elements1.collect_elements();
+        for &element in elements1.iter() {
+            let attr = AttributeName::bonus_name_by_element(element);
+            attribute.set_value_by(attr, "buff「天之美赐4」", value);
+        }
+        if self.is_secret_arts {
+            for &element in self.elements2.collect_elements().iter() {
+                if elements1.contains(&element) {
+                    continue;
+                }
+                let attr = AttributeName::bonus_name_by_element(element);
+                attribute.set_value_by(attr, "buff「天之美赐4」", value);
+            }
         }
     }
 }
@@ -48,20 +55,24 @@ impl BuffMeta for BuffHeavensGift4 {
     #[cfg(not(target_family = "wasm"))]
     const CONFIG: Option<&'static [ItemConfig]> = Some(&[
         ItemConfig {
-            name: "element1",
+            name: "elements1",
             title: crate::common::i18n::locale!(
                 zh_cn: "装备者元素",
                 en: "Equipping Character Element",
             ),
-            config: ItemConfigType::Element8 { default: Element::Pyro },
+            config: ItemConfigType::Element8Multi {
+                default: ConfigElements8Multi { pyro: true, hydro: true, cryo: true, electro: true, anemo: true, geo: true, dendro: true, physical: false }
+            },
         },
         ItemConfig {
-            name: "element2",
+            name: "elements2",
             title: crate::common::i18n::locale!(
                 zh_cn: "当前场上角色元素（仅凡世颂歌）",
                 en: "On-Field Character Element (Hymn only)",
             ),
-            config: ItemConfigType::Element8 { default: Element::Pyro },
+            config: ItemConfigType::Element8Multi {
+                default: ConfigElements8Multi { pyro: true, hydro: true, cryo: true, electro: true, anemo: true, geo: true, dendro: true, physical: false }
+            },
         },
         ItemConfig {
             name: "is_secret_arts",
@@ -82,10 +93,13 @@ impl BuffMeta for BuffHeavensGift4 {
     ]);
 
     fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
-        let (element1, element2, is_secret_arts, rate) = match *b {
-            BuffConfig::HeavensGift4 { element1, element2, is_secret_arts, rate } => (element1, element2, is_secret_arts, rate),
-            _ => (Element::Pyro, Element::Pyro, true, 1.0),
+        let (elements1, elements2, is_secret_arts, rate) = match *b {
+            BuffConfig::HeavensGift4 { ref elements1, ref elements2, is_secret_arts, rate } => (elements1.clone(), elements2.clone(), is_secret_arts, rate),
+            _ => {
+                let d = ConfigElements8Multi { pyro: true, hydro: true, cryo: true, electro: true, anemo: true, geo: true, dendro: true, physical: false };
+                (d.clone(), d, true, 1.0)
+            }
         };
-        Box::new(BuffHeavensGift4 { element1, element2, is_secret_arts, rate })
+        Box::new(BuffHeavensGift4 { elements1, elements2, is_secret_arts, rate })
     }
 }

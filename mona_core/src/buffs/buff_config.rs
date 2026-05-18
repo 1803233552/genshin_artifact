@@ -134,11 +134,17 @@ pub enum BuffConfig {
     IllugaQ { em: f64, skill_level: usize, team_hydro_geo_count: usize },
     IllugaC4,
 
-    PruneTalent2 { prune_atk: f64 },
-    PruneC6,
+    PruneTalent1 { rate: f64 },
+    PruneTalent2 { prune_atk: f64, rate: f64 },
+    PruneC6 { rate: f64 },
 
-    LohenTalent2,
-    LohenC2,
+    LohenTalent2 { rate: f64 },
+    LohenC2 { rate: f64 },
+
+    NicoleE { nicole_atk: f64, e_level: usize, ascended: bool, c2: bool },
+    NicoleC2 { elements: ConfigElements8Multi },
+    NicoleC4 { nicole_atk: f64, rate: f64 },
+    NicoleC6 { rate: f64 },
 
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },
@@ -179,7 +185,7 @@ pub enum BuffConfig {
     RealmMirrorNight { rate: f64 },
     SymphonistOfScents { refine: usize, rate: f64 },
     FracturedHalo { refine: usize, rate: f64 },
-    HeavensGift4 { element1: Element, element2: Element, is_secret_arts: bool, rate: f64 },
+    HeavensGift4 { elements1: ConfigElements8Multi, elements2: ConfigElements8Multi, is_secret_arts: bool, rate: f64 },
 
     NoConfig,
 }

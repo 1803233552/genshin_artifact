@@ -178,11 +178,17 @@ pub enum BuffName {
     IllugaQ,
     IllugaC4,
 
+    PruneTalent1,
     PruneTalent2,
     PruneC6,
 
     LohenTalent2,
     LohenC2,
+
+    NicoleE,
+    NicoleC2,
+    NicoleC4,
+    NicoleC6,
 
     // weapon
     FreedomSworn,

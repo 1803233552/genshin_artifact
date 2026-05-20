@@ -93,7 +93,7 @@ impl TargetFunctionMetaTrait for NicoleDefaultTargetFunction {
         ItemConfig {
             name: "recharge_demand",
             title: ItemConfig::DEFAULT_RECHARGE_TITLE,
-            config: ItemConfigType::Float { min: 100.0, max: 300.0, default: 160.0 },
+            config: ItemConfigType::Float { min: 100.0, max: 300.0, default: 100.0 },
         },
         ItemConfig {
             name: "field_atk",

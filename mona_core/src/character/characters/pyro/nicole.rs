@@ -413,6 +413,15 @@ impl CharacterTrait for Nicole {
     }
 
     fn get_target_function_by_role(_role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
-        Box::new(crate::target_functions::target_functions::pyro::nicole_default::NicoleDefaultTargetFunction { recharge_demand: 1.6 })
+        Box::new(crate::target_functions::target_functions::pyro::nicole_default::NicoleDefaultTargetFunction {
+            recharge_demand: 1.0,
+            field_atk: 2800.0,
+            field_crit: 0.8,
+            field_crit_dmg: 2.2,
+            field_bonus: 0.5,
+            enemy_def_minus: 0.0,
+            enemy_def_pen: 0.0,
+            enemy_res_minus: 0.0,
+        })
     }
 }

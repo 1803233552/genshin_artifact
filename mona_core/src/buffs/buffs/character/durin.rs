@@ -100,7 +100,7 @@ impl BuffMeta for BuffDurinC1 {
         ItemConfig {
             name: "atk",
             title: locale!(zh_cn: "杜林攻击力", en: "Durin ATK"),
-            config: ItemConfigType::Float { min: 0.0, max: 5000.0, default: 3000.0 }
+            config: ItemConfigType::Float { min: 0.0, max: 20000.0, default: 3000.0 }
         },
         ItemConfig {
             name: "ratio",

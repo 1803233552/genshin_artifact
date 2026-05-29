@@ -48,7 +48,7 @@ impl BuffMeta for BuffAngelosHeptades {
         ItemConfig {
             name: "atk",
             title: locale!(zh_cn: "装备者攻击力", en: "Wielder's ATK"),
-            config: ItemConfigType::Float { min: 0.0, max: 2600.0, default: 2600.0 },
+            config: ItemConfigType::Float { min: 0.0, max: 2700.0, default: 2700.0 },
         },
         ItemConfig {
             name: "secret_arts_offfield",

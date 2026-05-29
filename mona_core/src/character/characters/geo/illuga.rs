@@ -98,7 +98,7 @@ impl CharacterTrait for Illuga {
         def: [68.0, 175.0, 226.0, 339.0, 375.0, 431.0, 480.0, 536.0, 572.0, 628.0, 665.0, 721.0, 757.0, 814.0, 870.0],
         sub_stat: CharacterSubStatFamily::ElementalMastery96,
         weapon_type: WeaponType::Polearm,
-        star: 5,
+        star: 4,
         skill_name1: locale!(zh_cn: "守誓枪术", en: "Oathsworn Spearwork"),
         skill_name2: locale!(zh_cn: "衔莺破晓", en: "Birdsong at Dawn"),
         skill_name3: locale!(zh_cn: "鉴照无影", en: "Shadowless Illumination"),

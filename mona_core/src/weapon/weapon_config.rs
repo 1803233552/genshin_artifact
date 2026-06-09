@@ -74,6 +74,7 @@ pub enum WeaponConfig {
     FlameForgedInsight { uptime: f64 },
     MasterKey { enable: bool, moon_state: u8 },
     GestOfTheMightyWolf { stack: f64, ritual_active: bool },
+    ATeaspoonOfTranscendence { atk_active: bool, transcend_stacks: f64 },
 
     // Polearm
     EngulfingLightning { rate: f64 },

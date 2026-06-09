@@ -41,6 +41,7 @@ pub use a_thousand_blazing_suns::AThousandBlazingSuns;
 pub use master_key::MasterKey;
 pub use gest_of_the_mighty_wolf::GestOfTheMightyWolf;
 pub use flame_forged_insight::FlameForgedInsight;
+pub use a_teaspoon_of_transcendence::ATeaspoonOfTranscendence;
 
 pub mod wolfs_gravestone;
 pub mod skyward_pride;
@@ -85,3 +86,4 @@ mod a_thousand_blazing_suns;
 mod master_key;
 mod gest_of_the_mighty_wolf;
 mod flame_forged_insight;
+mod a_teaspoon_of_transcendence;

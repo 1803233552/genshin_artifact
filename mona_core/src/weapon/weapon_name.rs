@@ -111,6 +111,7 @@ pub enum WeaponName {
     MasterKey,
     GestOfTheMightyWolf,
     FlameForgedInsight,
+    ATeaspoonOfTranscendence,
 
     // polearm
     EngulfingLightning,

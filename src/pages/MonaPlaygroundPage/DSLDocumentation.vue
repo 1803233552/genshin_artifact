@@ -270,13 +270,15 @@ result = trans.overload</code></pre>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr><td><code>atk</code></td><td>攻击力</td></tr>
+                                <tr><td><code>atk</code></td><td>攻击力（完整面板）</td></tr>
+                                <tr><td><code>atk_excl</code></td><td>排除二次转换的攻击力（避免循环依赖）时使用</td></tr>
                                 <tr><td><code>def</code></td><td>防御力</td></tr>
                                 <tr><td><code>hp</code></td><td>生命值</td></tr>
-                                <tr><td><code>em</code></td><td>元素精通</td></tr>
+                                <tr><td><code>em</code></td><td>元素精通（完整面板）</td></tr>
+                                <tr><td><code>em_excl</code></td><td>排除二次转换的元素精通</td></tr>
                                 <tr><td><code>recharge</code></td><td>元素充能效率</td></tr>
-                                <tr><td><code>crit0</code></td><td>暴击率 (面板值)</td></tr>
-                                <tr><td><code>cd0</code></td><td>暴击伤害 (面板值)</td></tr>
+                                <tr><td><code>crit0</code></td><td>暴击率（不含特定技能/天赋临时加成）</td></tr>
+                                <tr><td><code>cd0</code></td><td>暴击伤害（不含特定技能/天赋临时加成）</td></tr>
                                 <tr><td><code>heal</code></td><td>治疗加成</td></tr>
                             </tbody>
                         </table>
@@ -1447,9 +1449,43 @@ interface TargetFunctionDSLInfo {
 
 const targetFunctionDSLs = ref<TargetFunctionDSLInfo[]>([
     {
+        charName: 'Nicole',
+        charChs: '尼可',
+        title: '喧寂于心',
+        description: '辅助型角色：最大化攻击力，同时满足充能需求（默认 1.0）。result = atk_excl × min(recharge, demand)',
+        code: `demand = 1.0        // 充能需求
+
+// 取角色当前属性
+// 注意：使用 atk_excl (不含二次转换) 而非 atk，避免尼可"虚己之赐"自加 60% ATK 双重计入
+prop atk_excl = Nicole.atk_excl
+prop recharge = Nicole.recharge
+
+recharge_eff = min(recharge, demand)
+
+result = atk_excl * recharge_eff`
+    },
+    {
+        charName: 'Sandrone',
+        charChs: '桑多涅',
+        title: '镜水析谬',
+        description: '输出型角色：最大化重击「冷凝射线·星超导」期望伤害。可通过 stellarconduct_hits 调整星超导伤害次数对应的基础倍率。',
+        code: `// 桑多涅 - 镜水析谬
+// 目标：重击冷凝射线·星超导期望伤害
+// 参数说明：
+// c2_ray_stacks       二命冷凝射线暴击伤害层数，范围 0-3
+// stellarconduct_hits 星超导伤害次数，范围 0-12；12 对应最高基础倍率
+
+dmg ray = Sandrone.ChargedRayStellar({
+    c2_ray_stacks: 0.0,
+    stellarconduct_hits: 0.0
+})
+
+result = ray.direct_stellarconduct.e`
+    },
+    {
         charName: 'Lohen',
         charChs: '洛恩',
-        title: '洛恩-奇谋诡道一轮循环',
+        title: '奇谋诡道一轮循环',
         description: '洛恩一轮奇谋循环：裁罚遂成(Q) ×6 + 镂骨彻心(E) ×4×3 + 一套奇谋普攻(N1-N5)。',
         code: `// 1. 取技能伤害
 dmg q       = Lohen.Q1            // 裁罚遂成 (Q 主伤)
@@ -1474,7 +1510,7 @@ result = q_total + ecarve_total + na_total`
     {
         charName: 'Prune',
         charChs: '布伦妮',
-        title: '布伦妮-默认（4000 攻击力优先）',
+        title: '默认（4000 攻击力优先）',
         description: '辅助型角色：优先堆满 4000 攻击力（拉满「振铃同心」加成），然后最大化期望伤害：E1 + Q1 + Q2 + 四元素裁魔锤(火/水/冰/雷各 1 次)',
         code: `// 技能伤害定义：E1 + Q1 + Q2 + 四元素裁魔锤
 dmg e1 = Prune.E1

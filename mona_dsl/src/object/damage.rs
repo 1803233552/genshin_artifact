@@ -14,6 +14,7 @@ pub struct MonaObjectDamage {
     pub direct_moonelectro: Option<DamageResult>,
     pub direct_moonbloom: Option<DamageResult>,
     pub direct_mooncrystallize: Option<DamageResult>,
+    pub direct_stellarconduct: Option<DamageResult>,
     pub moonelectro: Option<DamageResult>,
     pub mooncrystallize: Option<DamageResult>,
     pub is_heal: bool,
@@ -78,6 +79,13 @@ impl MonaObjectTrait for MonaObjectDamage {
                     MonaObjectDamageNumber::from_damage_result(x)
                 } else {
                     return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `direct_mooncrystallize` not exist"));
+                }
+            },
+            "direct_stellarconduct" | "dsc" | "stellarconduct" | "sc" => {
+                if let Some(ref x) = self.direct_stellarconduct {
+                    MonaObjectDamageNumber::from_damage_result(x)
+                } else {
+                    return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `direct_stellarconduct` not exist"));
                 }
             },
             "moonelectro" | "me" => {

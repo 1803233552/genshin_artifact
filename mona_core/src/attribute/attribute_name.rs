@@ -237,6 +237,14 @@ pub enum AttributeName {
     MoonbloomExtraDmg,   // 月绽放反应固定伤害加成（基础伤害提升，乘法区之前）
     MoonbloomExtraFixedDmg, // 月绽放额外固定伤害（乘法区之后，如菈乌玛苍色祷歌）
     MoonelectroExtraFixedDmg, // 月感电额外固定伤害（乘法区之后）
+
+    // 星超导 (Stellar-Conduct) 专属属性
+    EnhanceStellarConduct, // 星超导增伤%
+    EnhanceStellarConductBase, // 星超导基础伤害提升%
+    ElevateStellarConduct, // 星超导擢升（独立乘区，作用于最终伤害）
+    CriticalStellarConduct, // 星超导专属暴击率
+    CriticalDamageStellarConduct, // 星超导专属暴击伤害
+    StellarConductExtraFixedDmg, // 星超导额外固定伤害（乘法区之后）
 }
 
 impl AttributeName {

@@ -386,12 +386,14 @@ const damageTypeOptions: DamageTypeOption[] = [
     { value: "direct_moonbloom", label: "直伤月绽放", elements: ["Dendro", "Hydro"] },
     { value: "mooncrystallize", label: "月结晶", elements: ["Geo"] },
     { value: "direct_mooncrystallize", label: "直伤月结晶", elements: ["Geo"] },
+    { value: "direct_stellarconduct", label: "直伤星超导", elements: ["Cryo", "Electro"] },
 ]
 
-const directMoonDamageTypes = new Set([
+const directSpecialDamageTypes = new Set([
     "direct_moonelectro",
     "direct_moonbloom",
     "direct_mooncrystallize",
+    "direct_stellarconduct",
 ])
 
 const transformativeDamageTypeOptions: DamageTypeOption[] = [
@@ -1155,7 +1157,7 @@ function getFilteredDamageTypeOptions(skillKey: string, skillName: string, skill
 
     const element = getEffectiveDamageElement(skillKey, skillConfig, fumo)
     return damageTypeOptions.filter(option => {
-        if (directMoonDamageTypes.has(option.value)) {
+        if (directSpecialDamageTypes.has(option.value)) {
             return false
         }
 
@@ -1164,9 +1166,9 @@ function getFilteredDamageTypeOptions(skillKey: string, skillName: string, skill
 }
 
 function getRecommendedDamageType(skillKey: string, skillName = "", analyzedOptions: DamageTypeOption[] = []) {
-    const directMoonOption = analyzedOptions.find(option => directMoonDamageTypes.has(option.value))
-    if (directMoonOption) {
-        return directMoonOption.value
+    const directSpecialOption = analyzedOptions.find(option => directSpecialDamageTypes.has(option.value))
+    if (directSpecialOption) {
+        return directSpecialOption.value
     }
 
     const text = `${skillKey} ${skillName}`.toLowerCase()
@@ -1178,6 +1180,9 @@ function getRecommendedDamageType(skillKey: string, skillName = "", analyzedOpti
     }
     if (/mooncrystallize|mooncrystallise|月结晶|lunar[-\s]?crystall/.test(text)) {
         return "direct_mooncrystallize"
+    }
+    if (/stellarconduct|stellar[-\s]?conduct|星超导/.test(text)) {
+        return "direct_stellarconduct"
     }
 
     return ""

@@ -332,6 +332,7 @@ export default {
         direct_moonbloom: "直伤月绽放",
         mooncrystallize: "月结晶",
         direct_mooncrystallize: "直伤月结晶",
+        direct_stellarconduct: "直伤星超导",
         bloom: "绽放",
         hyperbloom: "超绽放",
         burgeon: "烈绽放",

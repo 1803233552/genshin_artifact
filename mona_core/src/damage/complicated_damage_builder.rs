@@ -51,6 +51,12 @@ pub struct ComplicatedDamageBuilder {
     pub extra_mooncrystallize_fixed: EntryType,
     // 直伤月结晶专属暴击伤害（builder层级，仅影响直伤月结晶）
     pub extra_direct_mooncrystallize_critical_damage: EntryType,
+    // 直伤星超导倍率设置
+    pub direct_stellarconduct_ratio: EntryType,
+    // 直伤星超导专属暴击伤害（builder层级，仅影响当前直伤星超导）
+    pub extra_critical_damage_stellarconduct: EntryType,
+    // 星超导基础倍率（hit数相关，默认1.0）
+    pub direct_stellarconduct_base: f64,
     // 草露数（默认1）
     pub grass_count: f64,
 }
@@ -62,6 +68,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
     fn new() -> Self {
         let mut builder = ComplicatedDamageBuilder::default();
         builder.grass_count = 1.0;  // 默认草露数为1
+        builder.direct_stellarconduct_base = 1.0;  // 默认星超导基础倍率为1
         builder
     }
 
@@ -147,6 +154,18 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
     fn add_direct_moonbloom_extra_em_ratio(&mut self, key: &str, value: f64) {
         *self.direct_moonbloom_extra_em_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_direct_stellarconduct_ratio(&mut self, key: &str, value: f64) {
+        *self.direct_stellarconduct_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_extra_critical_damage_stellarconduct(&mut self, key: &str, value: f64) {
+        *self.extra_critical_damage_stellarconduct.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn set_direct_stellarconduct_base(&mut self, value: f64) {
+        self.direct_stellarconduct_base = value;
     }
 
     fn add_direct_mooncrystallize_ratio(&mut self, key: &str, value: f64) {
@@ -287,6 +306,13 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let elevate_mooncrystallize = elevate_mooncrystallize_comp.sum();
         let elevate_moon_reaction_comp = self.get_elevate_moon_reaction_composition(attribute);
         let elevate_moon_reaction = elevate_moon_reaction_comp.sum();
+
+        let stellarconduct_enhance_comp = self.get_enhance_stellarconduct_composition(attribute);
+        let stellarconduct_enhance = stellarconduct_enhance_comp.sum();
+        let stellarconduct_base_enhance_comp = self.get_enhance_stellarconduct_base_composition(attribute);
+        let stellarconduct_base_enhance = stellarconduct_base_enhance_comp.sum();
+        let elevate_stellarconduct_comp = self.get_elevate_stellarconduct_composition(attribute);
+        let elevate_stellarconduct = elevate_stellarconduct_comp.sum();
 
         // 月曜反应-造成原本伤害%
         let moon_reaction_dmg_mul = 1.0 + attribute.get_value(AttributeName::MoonReactionDamageMultiplier);
@@ -624,6 +650,50 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             }
         };
 
+        // 直伤星超导（星超导反应）：无视防御，受益于元素精通，使用专属增伤/暴击/擢升属性
+        // 公式：直伤星超导 = 星超导基础倍率 × 基础数值 × (1+基础提升%) × (1+精通加成+星超导增伤%) + 固定额外伤害] × 抗性区 × 暴击区 × (1+擢升%)
+        // 伤害元素：雷元素技能用雷抗，否则用冰抗（默认冰）
+        let damage_direct_stellarconduct = {
+            let total_ratio = self.direct_stellarconduct_ratio.sum();
+            if total_ratio > 0.0 {
+                let atk_value = atk_comp.sum();
+                let def_value = def_comp.sum();
+                let hp_value = hp_comp.sum();
+                let em_value = em_comp.sum();
+
+                // 基础数值计算：如有显式指定的倍率则优先使用，否则退回攻击力缩放
+                let stat_base = self.ratio_atk.sum() * atk_value + self.ratio_def.sum() * def_value + self.ratio_hp.sum() * hp_value + self.ratio_em.sum() * em_value;
+                let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * atk_value };
+
+                // stellarconduct_enhance 已包含精通加成 (6×EM)/(EM+2000)
+                let direct_stellarconduct_base_damage = self.direct_stellarconduct_base * final_stat_base * (1.0 + stellarconduct_base_enhance) * (1.0 + stellarconduct_enhance);
+
+                let extra_fixed_damage = self.get_stellarconduct_extra_fixed_composition(attribute).sum();
+                let final_damage = direct_stellarconduct_base_damage + extra_fixed_damage;
+
+                // 星超导专属暴击
+                let sc_crit_rate = attribute.get_value(AttributeName::CriticalStellarConduct);
+                let sc_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarConduct);
+                let total_crit_rate = (critical + sc_crit_rate).min(1.0);
+                let total_crit_dmg = critical_damage + sc_crit_dmg + self.extra_critical_damage_stellarconduct.sum();
+
+                // 伤害元素：雷元素技能用雷抗，否则用冰抗
+                let sc_element = if element == Element::Electro { Element::Electro } else { Element::Cryo };
+                let sc_resistance_ratio = enemy.get_resistance_ratio(sc_element, res_minus);
+
+                let dmg = DamageResult {
+                    critical: final_damage * (1.0 + total_crit_dmg),
+                    non_critical: final_damage,
+                    expectation: final_damage * (1.0 + total_crit_rate * total_crit_dmg),
+                    is_heal: false,
+                    is_shield: false
+                } * sc_resistance_ratio * (1.0 + elevate_stellarconduct);
+                Some(dmg)
+            } else {
+                None
+            }
+        };
+
         DamageAnalysis {
             atk: atk_comp.0,
             atk_ratio: atk_ratio_comp.0,
@@ -644,6 +714,18 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonelectro_compose: direct_moonelectro_enhance_comp.0,
             direct_moonelectro_ratio: self.direct_moonelectro_ratio.0.clone(),
             direct_moonelectro_extra_fixed: self.get_moonelectro_extra_fixed_composition(attribute).0,
+            direct_stellarconduct_compose: stellarconduct_enhance_comp.0,
+            direct_stellarconduct_base_compose: stellarconduct_base_enhance_comp.0,
+            direct_stellarconduct_base_multiplier: self.direct_stellarconduct_base,
+            direct_stellarconduct_ratio: self.direct_stellarconduct_ratio.0.clone(),
+            direct_stellarconduct_extra_fixed: self.get_stellarconduct_extra_fixed_composition(attribute).0,
+            critical_stellarconduct: attribute.get_attribute_composition(AttributeName::CriticalStellarConduct).0,
+            critical_damage_stellarconduct: {
+                let mut comp = attribute.get_attribute_composition(AttributeName::CriticalDamageStellarConduct);
+                comp.merge(&self.extra_critical_damage_stellarconduct);
+                comp.0
+            },
+            elevate_stellarconduct_compose: elevate_stellarconduct_comp.0,
             moonbloom_compose: moonbloom_enhance_comp.0,
             moonbloom_base_compose: moonbloom_base_enhance_comp.0,
             moonbloom_veil_compose: moonbloom_veil_enhance_comp.0,
@@ -698,6 +780,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonelectro: damage_direct_moonelectro,
             direct_mooncrystallize: damage_direct_mooncrystallize,
             direct_moonbloom: damage_direct_moonbloom,
+            direct_stellarconduct: damage_direct_stellarconduct,
         }
     }
 
@@ -769,6 +852,14 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize_extra_fixed: HashMap::new(),
             direct_mooncrystallize_critical_damage: HashMap::new(),
             critical_mooncrystallize: HashMap::new(),
+            direct_stellarconduct_compose: HashMap::new(),
+            direct_stellarconduct_base_compose: HashMap::new(),
+            direct_stellarconduct_base_multiplier: 1.0,
+            direct_stellarconduct_ratio: HashMap::new(),
+            direct_stellarconduct_extra_fixed: HashMap::new(),
+            critical_stellarconduct: HashMap::new(),
+            critical_damage_stellarconduct: HashMap::new(),
+            elevate_stellarconduct_compose: HashMap::new(),
             independent_multiplier: HashMap::new(),
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
@@ -800,6 +891,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonelectro: None,
             direct_mooncrystallize: None,
             direct_moonbloom: None,
+            direct_stellarconduct: None,
         }
     }
 
@@ -875,6 +967,14 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize_extra_fixed: HashMap::new(),
             direct_mooncrystallize_critical_damage: HashMap::new(),
             critical_mooncrystallize: HashMap::new(),
+            direct_stellarconduct_compose: HashMap::new(),
+            direct_stellarconduct_base_compose: HashMap::new(),
+            direct_stellarconduct_base_multiplier: 1.0,
+            direct_stellarconduct_ratio: HashMap::new(),
+            direct_stellarconduct_extra_fixed: HashMap::new(),
+            critical_stellarconduct: HashMap::new(),
+            critical_damage_stellarconduct: HashMap::new(),
+            elevate_stellarconduct_compose: HashMap::new(),
             independent_multiplier: independent_multiplier_comp.0,
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
@@ -906,6 +1006,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonelectro: None,
             direct_mooncrystallize: None,
             direct_moonbloom: None,
+            direct_stellarconduct: None,
         }
     }
 }
@@ -914,6 +1015,28 @@ impl ComplicatedDamageBuilder {
 
     fn get_enhance_moon_reaction_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         attribute.get_attribute_composition(AttributeName::EnhanceMoonReaction)
+    }
+
+    /// 星超导增伤组成（包含精通加成 6EM/(EM+2000)）
+    fn get_enhance_stellarconduct_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        let mut comp = attribute.get_attribute_composition(AttributeName::EnhanceStellarConduct);
+        let em = self.extra_em.sum() + attribute.get_em_all();
+        if em > 0.0 {
+            comp.add_value("精通", 6.0 * em / (em + 2000.0));
+        }
+        comp
+    }
+
+    fn get_enhance_stellarconduct_base_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        attribute.get_attribute_composition(AttributeName::EnhanceStellarConductBase)
+    }
+
+    fn get_elevate_stellarconduct_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        attribute.get_attribute_composition(AttributeName::ElevateStellarConduct)
+    }
+
+    fn get_stellarconduct_extra_fixed_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        attribute.get_attribute_composition(AttributeName::StellarConductExtraFixedDmg)
     }
     /// 添加直伤月感电倍率
     /// key: 来源描述，例如 "天赋：频率超限回路" 或 "二命：辅助清理模块"

@@ -41,6 +41,10 @@ pub struct SimpleDamageBuilder {
     pub extra_direct_mooncrystallize_critical_damage: f64, // 直伤月结晶专属暴击伤害
     pub direct_moonbloom_extra_em_ratio: f64,  // 月绽放额外提升：基于EM的百分比（如 2.2224 表示 222.24%）
     pub grass_count: f64,  // 草露数，默认为1，用于直伤月绽放计算
+
+    pub direct_stellarconduct_ratio: f64,  // 直伤星超导技能倍率
+    pub direct_stellarconduct_base: f64,   // 星超导基础倍率（hit数相关，默认1.0）
+    pub extra_critical_damage_stellarconduct: f64,
 }
 
 impl DamageBuilder for SimpleDamageBuilder {
@@ -157,6 +161,18 @@ impl DamageBuilder for SimpleDamageBuilder {
 
     fn add_direct_moonbloom_extra_em_ratio(&mut self, _key: &str, value: f64) {
         self.direct_moonbloom_extra_em_ratio += value
+    }
+
+    fn add_direct_stellarconduct_ratio(&mut self, _key: &str, value: f64) {
+        self.direct_stellarconduct_ratio += value
+    }
+
+    fn add_extra_critical_damage_stellarconduct(&mut self, _key: &str, value: f64) {
+        self.extra_critical_damage_stellarconduct += value
+    }
+
+    fn set_direct_stellarconduct_base(&mut self, value: f64) {
+        self.direct_stellarconduct_base = value
     }
 
     fn set_grass_count(&mut self, count: f64) {
@@ -518,6 +534,47 @@ impl DamageBuilder for SimpleDamageBuilder {
             Some(dmg)
         };
 
+        // 直伤星超导（星超导反应）
+        // 公式：直伤星超导 = 星超导基础倍率 × 基础数值 × (1+基础提升%) × [1 + (6×EM/(EM+2000)) + 星超导增伤%] × 抗性系数 × 暴击区 × (1+擢升%)
+        // 伤害元素由触发技能决定：雷元素技能用雷抗，否则用冰抗（默认冰）
+        let direct_stellarconduct_damage = if self.direct_stellarconduct_ratio > 0.0 {
+            let sc_base_enhance = attribute.get_value(AttributeName::EnhanceStellarConductBase);
+            let sc_enhance = attribute.get_value(AttributeName::EnhanceStellarConduct);
+            let elevate_sc = attribute.get_value(AttributeName::ElevateStellarConduct);
+            let sc_extra_fixed_damage = attribute.get_value(AttributeName::StellarConductExtraFixedDmg);
+            let sc_crit_rate = attribute.get_value(AttributeName::CriticalStellarConduct);
+            let sc_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarConduct);
+
+            // EM公式: (6×EM)/(EM+2000)
+            let em_multiplier = if em > 0.0 { 6.0 * em / (em + 2000.0) } else { 0.0 };
+
+            // 基础数值计算：如有显式指定的攻击力/生命/防御/精通倍率则优先使用，否则退回攻击力缩放
+            let stat_base = self.ratio_atk * atk + self.ratio_def * def + self.ratio_hp * hp + self.ratio_em * em;
+            let final_stat_base = if stat_base > 0.0 { stat_base } else { self.direct_stellarconduct_ratio * atk };
+
+            let base_damage = self.direct_stellarconduct_base * final_stat_base * (1.0 + sc_base_enhance) * (1.0 + em_multiplier + sc_enhance);
+            let final_damage = base_damage + sc_extra_fixed_damage;
+
+            // 伤害元素：雷元素技能用雷抗，否则用冰抗（默认冰）
+            let sc_element = if element == Element::Electro { Element::Electro } else { Element::Cryo };
+            let sc_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(sc_element, skill);
+            let sc_resistance = enemy.get_resistance_ratio(sc_element, sc_res_minus);
+
+            let total_crit_rate = (critical_rate + sc_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + sc_crit_dmg + self.extra_critical_damage_stellarconduct;
+
+            let dmg = DamageResult {
+                critical: final_damage * (1.0 + total_crit_dmg),
+                non_critical: final_damage,
+                expectation: final_damage * (1.0 + total_crit_dmg * total_crit_rate),
+                is_heal: false,
+                is_shield: false
+            } * sc_resistance * (1.0 + elevate_sc);
+            Some(dmg)
+        } else {
+            None
+        };
+
         SimpleDamageResult {
             normal: normal_damage,
             melt: melt_damage,
@@ -527,6 +584,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             direct_moonelectro: direct_moonelectro_damage,
             direct_moonbloom: direct_moonbloom_damage,
             direct_mooncrystallize: direct_mooncrystallize_damage,
+            direct_stellarconduct: direct_stellarconduct_damage,
             moonelectro: moonelectro_damage,
             mooncrystallize: mooncrystallize_damage,
             is_shield: false,
@@ -561,6 +619,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             direct_moonelectro: None,
             direct_moonbloom: None,
             direct_mooncrystallize: None,
+            direct_stellarconduct: None,
             moonelectro: None,
             mooncrystallize: None,
             is_heal: true,
@@ -596,6 +655,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             direct_moonelectro: None,
             direct_moonbloom: None,
             direct_mooncrystallize: None,
+            direct_stellarconduct: None,
             moonelectro: None,
             mooncrystallize: None,
             is_shield: true,
@@ -640,6 +700,10 @@ impl SimpleDamageBuilder {
             extra_direct_mooncrystallize_critical_damage: 0.0,
             direct_moonbloom_extra_em_ratio: 0.0,
             grass_count: 1.0,  // 默认草露数为1
+
+            direct_stellarconduct_ratio: 0.0,
+            direct_stellarconduct_base: 1.0,
+            extra_critical_damage_stellarconduct: 0.0,
         }
     }
 

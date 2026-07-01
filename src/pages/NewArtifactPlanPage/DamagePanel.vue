@@ -127,6 +127,9 @@ export default {
             if (this.analysisFromWasm.direct_mooncrystallize) {
                 push("direct_mooncrystallize", this.t("dmg.direct_mooncrystallize"))
             }
+            if (this.analysisFromWasm.direct_stellarconduct) {
+                push("direct_stellarconduct", this.t("dmg.direct_stellarconduct"))
+            }
 
             return temp
         }

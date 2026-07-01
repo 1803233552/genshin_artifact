@@ -28,6 +28,7 @@ pub struct TransformativeDamage {
     pub direct_moonelectro: f64,
     pub direct_moonbloom: f64,
     pub direct_mooncrystallize: f64,
+    pub direct_stellarconduct: f64,
 }
 
 /// 绽放反应伤害详细构成(用于前端显示)
@@ -128,6 +129,7 @@ pub fn transformative_damage_simple(level: usize, em: f64, enemy: &Enemy) -> Tra
         direct_moonelectro: 0.0,
         direct_moonbloom: 0.0,
         direct_mooncrystallize: 0.0,
+        direct_stellarconduct: 0.0,
     }
 }
 
@@ -281,6 +283,7 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
         direct_moonelectro: 0.0, // Transformative 不处理直伤，设置占位符
         direct_moonbloom: 0.0,
         direct_mooncrystallize: 0.0,
+        direct_stellarconduct: 0.0,
     }
 }
 

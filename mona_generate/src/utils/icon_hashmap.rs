@@ -171,6 +171,10 @@ lazy_static! {
             ("Illuga", "6966dc8c/64666707baedabc3e6a7d80738d24730"),
             ("Varka", "699e3449/bd2ad505d700cc342095d8ddd49d0c7b"),
             ("Linnea", "69d58c7d/d1c44e49e1fcfdf9474ba6c2d2c9369d"),
+            ("Nicole", "6a0cf98d/233e3baf9bd2c030a49b46c31173da9e"),
+            ("Lohen", "6a0cf98d/e3c37d250fc8af7e63992f6bd50a3ee7"),
+            ("Prune", "6a0cf98d/e1a65f12e336519381e38a4068d537d3"),
+            ("Sandrone","6a44588e/417922ce01627959571b3355b9f462ac"),
             // 武器
             ("AThousandBlazingSuns", "67c7f6c8/6e57c13f34e89eae3339461e4f1afe3f"),
             ("FangOfTheMountainKing", "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8"),
@@ -216,6 +220,9 @@ lazy_static! {
             ("Quartz", "67c7f6c8/14ff7311040e5d563ef75b28e229a7ae"),
             ("AmberBead", "67c7f6c8/a46be1d86331fa7075c0a968505857d7"),
             ("GoldenFrostboundOath", "69d58c7d/f2f6618938b4163623b68daf1b165fe0"),
+            ("AngelosHeptades", "6a0cf98d/8bc74e76d3888a46a6279ba1a765978b"),
+            ("DisasterAndRemorse", "6a0cf98d/fce1c32ef5e9cd3bd775dfdf5c0de06c"),
+            ("ATeaspoonOfTranscendence","6a44588e/0ce22fa824865975f716bc620a24a0d8"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),
@@ -253,6 +260,18 @@ lazy_static! {
             ("UI_RelicIcon_20004_3", "6966dc8c/f73208d0551624c45222e1234e0e0946"),
             ("UI_RelicIcon_20004_4", "6966dc8c/f3ce928d25fa416c879c4db18ee546ef"),
             ("UI_RelicIcon_20004_5", "6966dc8c/16c9b0158c4f6090b4eb4db66d6773d7"),
+            // 影中沉凝的幻灭
+            ("UI_RelicIcon_20005_4", "6a0cf98d/06fa300aff19d3a5de4c4ce6048a5404"),
+            ("UI_RelicIcon_20005_2", "6a0cf98d/78cfacac47588a8472a40d5c411b4b6d"),
+            ("UI_RelicIcon_20005_5", "6a0cf98d/fb048f9cd39a2dcec3caf61eeba5da3a"),
+            ("UI_RelicIcon_20005_1", "6a0cf98d/c28506a99c203909248bf259774760c4"),
+            ("UI_RelicIcon_20005_3", "6a0cf98d/96ccb9bdc03619c89825dd424fb8312e"),
+            // 天授之冕
+            ("UI_RelicIcon_20006_4", "6a0cf98d/51da44bd5f3e74ff24f86e1d2461cc81"),
+            ("UI_RelicIcon_20006_2", "6a0cf98d/2c241ea428bb8f744d681cef4a591ca4"),
+            ("UI_RelicIcon_20006_5", "6a0cf98d/565e8c41da8461607ffa137dfcbd6904"),
+            ("UI_RelicIcon_20006_1", "6a0cf98d/c42aae4ce2d630ed9772d26024702554"),
+            ("UI_RelicIcon_20006_3", "6a0cf98d/9ddda9f5ce2a9b32318a2040598cc8f1"),
         ];
 
         data.into_iter().collect()

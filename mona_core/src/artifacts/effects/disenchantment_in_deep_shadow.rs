@@ -16,6 +16,7 @@ impl<A: Attribute> ArtifactEffect<A> for DisenchantmentInDeepShadowEffect {
     }
     fn effect4(&self, attribute: &mut A) {
         attribute.set_value_by(AttributeName::EnhanceSuperconduct, "影中沉凝的幻灭4", 0.80);
+        attribute.set_value_by(AttributeName::EnhanceStellarConduct, "影中沉凝的幻灭4", 0.40);
         attribute.set_value_by(AttributeName::CriticalBase, "影中沉凝的幻灭4", 0.16 * self.rate);
     }
 }
@@ -50,8 +51,8 @@ impl ArtifactTrait for DisenchantmentInDeepShadow {
         )),
         effect3: None,
         effect4: Some(crate::common::i18n::locale!(
-            zh_cn: "装备者造成的超导反应伤害提升80%。装备者攻击受到超导反应影响的敌人时，本次攻击的暴击率提高16%。",
-            en: "The Superconduct DMG dealt by the equipping character is increased by 80%. When the equipping character attacks opponents affected by Superconduct, this attack's CRIT Rate is increased by 16%.",
+            zh_cn: "超导反应造成的伤害提升80%，星超导反应造成的伤害提升40%；装备者攻击受到超导或星超导反应影响的敌人时，本次攻击的暴击率提高16%。",
+            en: "Superconduct DMG is increased by 80%, and Stellar Conduct DMG is increased by 40%. When the equipping character attacks opponents affected by Superconduct or Stellar Conduct, this attack's CRIT Rate is increased by 16%.",
         )),
         effect5: None,
         internal_id: 20005,

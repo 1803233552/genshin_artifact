@@ -40,7 +40,7 @@ impl BuffMeta for BuffHeavensGift4 {
         name: BuffName::HeavensGift4,
         name_locale: crate::common::i18n::locale!(
             zh_cn: "天之美赐4",
-            en: "Heaven's Gift (4)",
+            en: "Celestial Gift (4)",
         ),
         image: BuffImage::Artifact(ArtifactSetName::HeavensGift),
         genre: BuffGenre::Artifact,

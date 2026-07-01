@@ -45,7 +45,7 @@ impl ArtifactTrait for HeavensGift {
         name_mona: "HeavensGift",
         name_locale: crate::common::i18n::locale!(
             zh_cn: "天之美赐",
-            en: "Heaven's Gift",
+            en: "Celestial Gift",
         ),
         flower: Some(crate::common::i18n::locale!(zh_cn: "天授之馨", en: "Fragrance Bestowed by Heaven")),
         feather: Some(crate::common::i18n::locale!(zh_cn: "天授之殁", en: "Demise Bestowed by Heaven")),

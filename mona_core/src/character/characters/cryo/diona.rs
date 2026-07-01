@@ -64,8 +64,8 @@ pub const DIONA_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     internal_name: "Diona",
     element: Element::Cryo,
     hp: [802.0, 2061.0, 2661.0, 3985.0, 4411.0, 5074.0, 5642.0, 6305.0, 6731.0, 7393.0, 7818.0, 8481.0, 8907.0, 9570.0, 10232.0],
-    atk: [18.0, 46.0, 59.0, 88.0, 98.0, 113.0, 125.0, 140.0, 149.0, 164.0, 174.0, 188.0, 198.0, 212.0, 267.0],
-    def: [50.0, 129.0, 167.0, 250.0, 277.0, 318.0, 354.0, 396.0, 422.0, 464.0, 491.0, 532.0, 559.0, 601.0, 642.0],
+    atk: [18.0, 46.0, 59.0, 88.0, 98.0, 113.0, 125.0, 140.0, 149.0, 164.0, 174.0, 188.0, 198.0, 212.0, 266.59],
+    def: [50.0, 129.0, 167.0, 250.0, 277.0, 318.0, 354.0, 396.0, 422.0, 464.0, 491.0, 532.0, 559.0, 601.0, 642.16],
     sub_stat: CharacterSubStatFamily::Bonus240(StatName::CryoBonus),
     weapon_type: WeaponType::Bow,
     star: 4,
@@ -106,7 +106,8 @@ pub enum DionaDamageEnum {
     EShield,
     Q1,
     Q2,
-    QHeal
+    QHeal,
+    CoopPaw
 }
 
 impl DionaDamageEnum {
@@ -121,7 +122,7 @@ impl DionaDamageEnum {
     pub fn get_element(&self) -> Element {
         use DionaDamageEnum::*;
         match *self {
-            Charged2 | E1 | EShield | Q1 | Q2 => Element::Cryo,
+            Charged2 | E1 | EShield | Q1 | Q2 | CoopPaw => Element::Cryo,
             _ => Element::Physical
         }
     }
@@ -133,7 +134,7 @@ impl DionaDamageEnum {
             Charged1 | Charged2 => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
-            E1 | EShield => SkillType::ElementalSkill,
+            E1 | EShield | CoopPaw => SkillType::ElementalSkill,
             Q1 | Q2 | QHeal => SkillType::ElementalBurst
         }
     }
@@ -152,12 +153,23 @@ pub enum DionaRoleEnum {
 
 pub struct DionaEffect {
     pub constellation: i32,
+    pub hp_below_50: bool,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for DionaEffect {
     fn change_attribute(&self, attribute: &mut A) {
         if self.constellation >= 2 {
             attribute.set_value_by(AttributeName::BonusElementalSkill, "迪奥娜二命：猫爪冰摇", 0.15);
+        }
+        // 六命「猫尾打烊之时」Buffed State：迪奥娜生命值上限+25%
+        if self.constellation >= 6 {
+            attribute.set_value_by(AttributeName::HPPercentage, "迪奥娜六命：猫尾打烊之时", 0.25);
+            // 领域内角色：生命值≤50%受治疗加成+30%；高于50%则EM+200
+            if self.hp_below_50 {
+                attribute.set_value_by(AttributeName::IncomingHealingBonus, "迪奥娜六命：猫尾打烊之时", 0.30);
+            } else {
+                attribute.set_value_by(AttributeName::ElementalMastery, "迪奥娜六命：猫尾打烊之时", 200.0);
+            }
         }
     }
 }
@@ -191,8 +203,18 @@ impl CharacterTrait for Diona {
             CharacterSkillMapItem { index: DionaDamageEnum::Q1 as usize, text: locale!(zh_cn: "技能伤害", en: "Skill DMG") },
             CharacterSkillMapItem { index: DionaDamageEnum::Q2 as usize, text: locale!(zh_cn: "领域持续伤害", en: "Continuous Field DMG") },
             CharacterSkillMapItem { index: DionaDamageEnum::QHeal as usize, text: locale!(zh_cn: "持续治疗量", en: "HP Regeneration Over Time") },
+            CharacterSkillMapItem { index: DionaDamageEnum::CoopPaw as usize, text: locale!(zh_cn: "珍选秘藏：协同猫爪（单枚）", en: "Cat's Secret Menu: Co-op Icy Paw (Per Hit)") },
         ])
     };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "hp_below_50",
+            title: locale!(zh_cn: "六命：生命值≤50%（受治疗+30%，否则EM+200）", en: "C6: HP<=50% (Incoming Healing +30%, else EM+200)"),
+            config: ItemConfigType::Bool { default: false }
+        }
+    ]);
 
     #[cfg(not(target_family = "wasm"))]
     const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
@@ -263,6 +285,7 @@ impl CharacterTrait for Diona {
                 Plunging2 => DIONA_SKILL.plunging_dmg2[s1],
                 Plunging3 => DIONA_SKILL.plunging_dmg3[s1],
                 E1 => DIONA_SKILL.elemental_skill_dmg1[s2],
+                CoopPaw => DIONA_SKILL.elemental_skill_dmg1[s2],
                 Q1 => DIONA_SKILL.elemental_burst_dmg1[s3],
                 Q2 => DIONA_SKILL.elemental_burst_dmg2[s3],
                 _ => 0.0
@@ -285,8 +308,13 @@ impl CharacterTrait for Diona {
         }
     }
 
-    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        Some(Box::new(DionaEffect { constellation: common_data.constellation }))
+    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+        let hp_below_50 = if let CharacterConfig::Diona { hp_below_50, .. } = *config {
+            hp_below_50
+        } else {
+            false
+        };
+        Some(Box::new(DionaEffect { constellation: common_data.constellation, hp_below_50 }))
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {

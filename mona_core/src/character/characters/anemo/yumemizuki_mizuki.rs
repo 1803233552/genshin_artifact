@@ -93,6 +93,7 @@ damage_enum!(
     Plunging3
     E1
     E2
+    C1Extra
     Q1
     Q2
     QHeal
@@ -107,6 +108,7 @@ impl YumemizukiMizukiDamageEnum {
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             E1 | E2 => SkillType::ElementalSkill,
+            C1Extra => SkillType::ElementalSkill,
             Q1 | Q2 | QHeal => SkillType::ElementalBurst
         }
     }
@@ -124,8 +126,8 @@ impl CharacterTrait for YumemizukiMizuki {
         ),
         element: Element::Anemo,
         hp: [991.0, 2572.0, 3422.0, 5120.0, 5724.0, 6586.0, 7391.0, 8262.0, 8866.0, 9744.0, 10348.0, 11236.0, 11840.0, 12736.0, 13641.0],
-        atk: [17.0, 43.0, 58.0, 87.0, 97.0, 111.0, 125.0, 140.0, 150.0, 165.0, 175.0, 190.0, 200.0, 215.0, 264.0],
-        def: [59.0, 153.0, 203.0, 304.0, 340.0, 391.0, 439.0, 491.0, 527.0, 579.0, 615.0, 668.0, 704.0, 757.0, 811.0],
+        atk: [17.0, 43.0, 58.0, 87.0, 97.0, 111.0, 125.0, 140.0, 150.0, 165.0, 175.0, 190.0, 200.0, 215.0, 263.69],
+        def: [59.0, 153.0, 203.0, 304.0, 340.0, 391.0, 439.0, 491.0, 527.0, 579.0, 615.0, 668.0, 704.0, 757.0, 810.83],
         sub_stat: CharacterSubStatFamily::ElementalMastery115,
         weapon_type: WeaponType::Catalyst,
         star: 5,
@@ -163,6 +165,7 @@ impl CharacterTrait for YumemizukiMizuki {
             YumemizukiMizukiDamageEnum
             E1 locale!(zh_cn: "技能伤害", en: "Skill DMG")
             E2 locale!(zh_cn: "持续攻击伤害", en: "Continuous Attack DMG")
+            C1Extra locale!(zh_cn: "一命：二十三夜待额外风伤", en: "C1: Extra Anemo DMG")
         ),
         skill3: skill_map!(
             YumemizukiMizukiDamageEnum
@@ -199,6 +202,18 @@ impl CharacterTrait for YumemizukiMizuki {
             builder.add_extra_damage("技能倍率", fixed);
 
             return builder.heal(&context.attribute);
+        }
+
+        if s == C1Extra {
+            builder.add_em_ratio("一命：二十三夜待额外攻击", 10.0);
+            return builder.damage(
+                &context.attribute,
+                &context.enemy,
+                Element::Anemo,
+                SkillType::ElementalSkill,
+                context.character_common_data.level,
+                fumo
+            );
         }
 
         let rate = match s {

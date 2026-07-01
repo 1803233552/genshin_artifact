@@ -36,3 +36,5 @@ pub use wriothesley_default::WriothesleyDefaultTargetFunction;
 pub use citlali_default::CitlaliDefaultTargetFunction;
 pub use super::pyro::manekina_default::ManekinaCryoDefaultTargetFunction;
 pub use lohen_default::LohenDefaultTargetFunction;
+pub mod sandrone_default;
+pub use sandrone_default::SandroneDefaultTargetFunction;

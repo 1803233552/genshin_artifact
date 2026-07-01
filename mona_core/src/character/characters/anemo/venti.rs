@@ -39,6 +39,7 @@ pub struct VentiSkillType {
 
     pub elemental_burst_dmg1: SKILL,
     pub elemental_burst_dmg2: SKILL,
+    pub hurricane_arrow_dmg: SKILL,
 }
 
 pub const VENTI_SKILL: VentiSkillType = VentiSkillType {
@@ -58,7 +59,8 @@ pub const VENTI_SKILL: VentiSkillType = VentiSkillType {
     elemental_skill_dmg1: [2.76, 2.967, 3.174, 3.45, 3.657, 3.864, 4.14, 4.416, 4.692, 4.968, 5.244, 5.52, 5.865, 6.21, 6.555],
     elemental_skill_dmg2: [3.8, 4.085, 4.37, 4.75, 5.035, 5.32, 5.7, 6.08, 6.46, 6.84, 7.22, 7.6, 8.075, 8.55, 9.025],
     elemental_burst_dmg1: [0.376, 0.4042, 0.4324, 0.47, 0.4982, 0.5264, 0.564, 0.6016, 0.6392, 0.6768, 0.7144, 0.752, 0.799, 0.846, 0.893],
-    elemental_burst_dmg2: [0.188, 0.2021, 0.2162, 0.235, 0.2491, 0.2632, 0.282, 0.3008, 0.3196, 0.3384, 0.3572, 0.376, 0.3995, 0.423, 0.4465]
+    elemental_burst_dmg2: [0.188, 0.2021, 0.2162, 0.235, 0.2491, 0.2632, 0.282, 0.3008, 0.3196, 0.3384, 0.3572, 0.376, 0.3995, 0.423, 0.4465],
+    hurricane_arrow_dmg: [1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0]
 };
 
 pub const VENTI_STATIC_DATA: CharacterStaticData = CharacterStaticData {
@@ -66,7 +68,7 @@ pub const VENTI_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     internal_name: "Venti",
     element: Element::Anemo,
     hp: [820.0, 2127.0, 2830.0, 4234.0, 4734.0, 5446.0, 6112.0, 6832.0, 7331.0, 8058.0, 8557.0, 9292.0, 9791.0, 10531.0, 11280.0],
-    atk: [20.0, 53.0, 71.0, 106.0, 118.0, 136.0, 153.0, 171.0, 183.0, 201.0, 214.0, 232.0, 245.0, 263.0, 322.0],
+    atk: [20.0, 53.0, 71.0, 106.0, 118.0, 136.0, 153.0, 171.0, 183.0, 201.0, 214.0, 232.0, 245.0, 263.0, 322.29],
     def: [52.0, 135.0, 180.0, 269.0, 301.0, 346.0, 388.0, 434.0, 465.0, 512.0, 543.0, 590.0, 622.0, 669.0, 716.0],
     sub_stat: CharacterSubStatFamily::Recharge320,
     weapon_type: WeaponType::Bow,
@@ -114,7 +116,8 @@ pub enum VentiDamageEnum {
     Q2Pyro,
     Q2Electro,
     Q2Hydro,
-    Q2Cryo
+    Q2Cryo,
+    HurricaneArrow
 }
 
 impl VentiDamageEnum {
@@ -126,6 +129,7 @@ impl VentiDamageEnum {
             Q2Electro => Element::Electro,
             Q2Hydro => Element::Hydro,
             Q2Cryo => Element::Cryo,
+            HurricaneArrow => Element::Anemo,
             _ => Element::Physical
         }
     }
@@ -133,7 +137,7 @@ impl VentiDamageEnum {
     pub fn get_skill_type(&self) -> SkillType {
         use VentiDamageEnum::*;
         match *self {
-            Normal1 | Normal11 | Normal12 | Normal2 | Normal3 | Normal41 | Normal42 | Normal4 | Normal5 | Normal6 => SkillType::NormalAttack,
+            Normal1 | Normal11 | Normal12 | Normal2 | Normal3 | Normal41 | Normal42 | Normal4 | Normal5 | Normal6 | HurricaneArrow => SkillType::NormalAttack,
             Charged1 | Charged2 => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
@@ -188,6 +192,7 @@ impl CharacterTrait for Venti {
             CharacterSkillMapItem { index: VentiDamageEnum::Q2Hydro as usize, text: locale!(zh_cn: "附加水元素伤害", en: "Additional Hydro DMG") },
             CharacterSkillMapItem { index: VentiDamageEnum::Q2Cryo as usize, text: locale!(zh_cn: "附加冰元素伤害", en: "Additional Cryo DMG") },
             CharacterSkillMapItem { index: VentiDamageEnum::Q2Electro as usize, text: locale!(zh_cn: "附加雷元素伤害", en: "Additional Electro DMG") },
+            CharacterSkillMapItem { index: VentiDamageEnum::HurricaneArrow as usize, text: locale!(zh_cn: "飓风箭伤害（魔导·秘仪）", en: "Hurricane Arrow DMG (Magus)") },
         ])
     };
 
@@ -200,6 +205,14 @@ impl CharacterTrait for Venti {
                 en: "Song of Time Effect Rate"
             ),
             config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "c6_crit_dmg",
+            title: locale!(
+                zh_cn: "6命「抗争的暴风」暴伤（魔导·秘仪）",
+                en: "C6 Crit DMG (Magus)"
+            ),
+            config: ItemConfigType::Bool { default: false }
         }
     ]);
 
@@ -230,7 +243,17 @@ impl CharacterTrait for Venti {
             E1 => VENTI_SKILL.elemental_skill_dmg1[s2],
             E2 => VENTI_SKILL.elemental_skill_dmg2[s2],
             Q1 => VENTI_SKILL.elemental_burst_dmg1[s3],
-            Q2Pyro | Q2Electro | Q2Hydro | Q2Cryo => VENTI_SKILL.elemental_burst_dmg2[s3]
+            Q2Pyro | Q2Electro | Q2Hydro | Q2Cryo => VENTI_SKILL.elemental_burst_dmg2[s3],
+            HurricaneArrow => {
+                // 飓风箭（魔导·秘仪强化态）：按爆发等级缩放
+                let base = VENTI_SKILL.hurricane_arrow_dmg[s3];
+                // 1命「弦发的苍风」（魔导·秘仪）：飓风箭额外发射2枚追踪箭，各原本20%伤害
+                if context.character_common_data.constellation >= 1 {
+                    base * (1.0 + 0.2 * 2.0)
+                } else {
+                    base
+                }
+            }
         };
 
         let mut builder = D::new();
@@ -255,11 +278,12 @@ impl CharacterTrait for Venti {
         )
     }
 
-    fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
         match *config {
-            CharacterConfig::Venti { song_of_time_rate } => {
-                if song_of_time_rate > 0.0 {
-                    Some(Box::new(VentiEffect { song_of_time_rate }))
+            CharacterConfig::Venti { song_of_time_rate, c6_crit_dmg } => {
+                let c6 = c6_crit_dmg && common_data.constellation >= 6;
+                if song_of_time_rate > 0.0 || c6 {
+                    Some(Box::new(VentiEffect { song_of_time_rate, c6_crit_dmg: c6 }))
                 } else {
                     None
                 }
@@ -280,11 +304,16 @@ impl CharacterTrait for Venti {
 
 pub struct VentiEffect {
     pub song_of_time_rate: f64,
+    pub c6_crit_dmg: bool,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for VentiEffect {
     fn change_attribute(&self, attribute: &mut A) {
         attribute.set_value_by(AttributeName::BonusBase, "魔女的前夜礼·颂时风若", 0.5 * self.song_of_time_rate);
         attribute.set_value_by(AttributeName::VentiSongOfTimeRate, "魔女的前夜礼·颂时风若比例", self.song_of_time_rate);
+        if self.c6_crit_dmg {
+            // 6命「抗争的暴风」（魔导·秘仪）：温迪对受风神之诗伤害的敌人造成的伤害获得100%暴击伤害加成
+            attribute.set_value_by(AttributeName::CriticalDamageBase, "6命「抗争的暴风」（魔导·秘仪）", 1.0);
+        }
     }
 }

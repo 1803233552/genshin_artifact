@@ -17,6 +17,7 @@ pub mod charlotte;
 pub mod skirk;
 pub mod manekina_cryo;
 pub mod lohen;
+pub mod sandrone;
 mod citlali;
 
 pub use aloy::Aloy;
@@ -39,3 +40,4 @@ pub use skirk::Skirk;
 pub use citlali::Citlali;
 pub use manekina_cryo::ManekinaCryo;
 pub use lohen::Lohen;
+pub use sandrone::Sandrone;

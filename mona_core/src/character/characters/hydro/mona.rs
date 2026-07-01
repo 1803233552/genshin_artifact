@@ -15,6 +15,7 @@ use crate::weapon::weapon_common_data::WeaponCommonData;
 use strum::EnumCount;
 use strum_macros::{EnumCount as EnumCountMacro, EnumString};
 use crate::common::i18n::{charged_dmg, hit_n_dmg, locale, plunging_dmg};
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 
 pub struct MonaSkillType {
     pub normal_dmg1: [f64; 15],
@@ -53,7 +54,7 @@ pub const MONA_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     internal_name: "Mona",
     element: Element::Hydro,
     hp: [810.0, 2102.0, 2797.0, 4185.0, 4678.0, 5383.0, 6041.0, 6752.0, 7246.0, 7964.0, 8458.0, 9184.0, 9677.0, 10409.0, 11149.0],
-    atk: [22.0, 58.0, 77.0, 115.0, 129.0, 148.0, 167.0, 186.0, 200.0, 220.0, 233.0, 253.0, 267.0, 287.0, 352.0],
+    atk: [22.0, 58.0, 77.0, 115.0, 129.0, 148.0, 167.0, 186.0, 200.0, 220.0, 233.0, 253.0, 267.0, 287.0, 351.59],
     def: [51.0, 132.0, 176.0, 263.0, 294.0, 338.0, 379.0, 424.0, 455.0, 500.0, 531.0, 576.0, 607.0, 653.0, 700.0],
     sub_stat: CharacterSubStatFamily::Recharge320,
     weapon_type: WeaponType::Catalyst,
@@ -174,9 +175,28 @@ impl CharacterTrait for Mona {
         ])
     };
 
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "c6_charged_stack",
+            title: locale!(zh_cn: "6命「厌运的修辞」重击加成层数", en: "C6 Charged Stacks"),
+            config: ItemConfigType::Float { min: 0.0, max: 3.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "c6_omen",
+            title: locale!(zh_cn: "6命：重击星异敌人×2（魔导·秘仪）", en: "C6 Charged vs Omen ×2"),
+            config: ItemConfigType::Bool { default: false }
+        }
+    ]);
+
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: MonaDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
+
+        let (c6_charged_stack, c6_omen) = match *config {
+            CharacterSkillConfig::Mona { c6_charged_stack, c6_omen } => (c6_charged_stack, c6_omen),
+            _ => (0.0, false)
+        };
 
         use MonaDamageEnum::*;
         let ratio = match s {
@@ -184,7 +204,11 @@ impl CharacterTrait for Mona {
             Normal2 => MONA_SKILL.normal_dmg2[s1],
             Normal3 => MONA_SKILL.normal_dmg3[s1],
             Normal4 => MONA_SKILL.normal_dmg4[s1],
-            Charged => MONA_SKILL.charged_dmg1[s1],
+            Charged => {
+                // 6命「厌运的修辞」（魔导·秘仪）：重击对星异敌人造成200%伤害
+                let omen_mult = if c6_omen && context.character_common_data.constellation >= 6 { 2.0 } else { 1.0 };
+                MONA_SKILL.charged_dmg1[s1] * omen_mult
+            },
             Plunging1 => MONA_SKILL.plunging_dmg1[s1],
             Plunging2 => MONA_SKILL.plunging_dmg2[s1],
             Plunging3 => MONA_SKILL.plunging_dmg3[s1],
@@ -194,6 +218,10 @@ impl CharacterTrait for Mona {
         };
         let mut builder = D::new();
         builder.add_atk_ratio("技能倍率", ratio);
+        // 6命「厌运的修辞」：虚实流动重击加成，每层60%，至多180%
+        if matches!(s, Charged) && context.character_common_data.constellation >= 6 && c6_charged_stack > 0.0 {
+            builder.add_extra_bonus("6命「厌运的修辞」重击加成", 0.6 * c6_charged_stack);
+        }
         builder.damage(
             &context.attribute,
             &context.enemy,

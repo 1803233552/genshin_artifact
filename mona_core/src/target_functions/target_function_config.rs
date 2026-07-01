@@ -101,5 +101,6 @@ pub enum TargetFunctionConfig {
     TighnariDefault { spread_rate: f64 },
     KaeyaDefault { melt_rate: f64 },
     AetherDendroDefault { spread_rate: f64 },
+    SandroneDefault,
     NoConfig,
 }

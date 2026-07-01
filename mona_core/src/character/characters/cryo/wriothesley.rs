@@ -60,14 +60,19 @@ damage_enum!(
     Plunging3
     Q1
     Q2
+    Normal3Stellar
+    Normal5Stellar
+    TianhuiVault
+    TianhuiVaultStellar
+    C6IceConeStellar
 );
 
 impl WriothesleyDamageEnum {
     pub fn get_skill_type(&self) -> SkillType {
         use WriothesleyDamageEnum::*;
         match *self {
-            Normal1 | Normal2 | Normal3 | Normal4Div2 | Normal5 => SkillType::NormalAttack,
-            Charged | ChargedTalent1 => SkillType::ChargedAttack,
+            Normal1 | Normal2 | Normal3 | Normal4Div2 | Normal5 | Normal3Stellar | Normal5Stellar => SkillType::NormalAttack,
+            Charged | ChargedTalent1 | TianhuiVault | TianhuiVaultStellar | C6IceConeStellar => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             Q1 | Q2 => SkillType::ElementalBurst
@@ -78,6 +83,8 @@ impl WriothesleyDamageEnum {
 pub struct WriothesleyEffect {
     pub has_talent2: bool,
     pub talent2_stack: f64,
+    pub stellar_conduct_state: bool,
+    pub constellation: usize,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for WriothesleyEffect {
@@ -86,6 +93,15 @@ impl<A: Attribute> ChangeAttribute<A> for WriothesleyEffect {
         if self.has_talent2 {
             attribute.add_atk_percentage("天赋「罪业终有报偿之时」", value);
             attribute.set_value_to(AttributeName::USER1, "", self.talent2_stack);
+        }
+        if self.stellar_conduct_state {
+            // 冤苦终有显明之期（辉映·星超导）：莱欧斯利造成的星超导反应伤害提升30%
+            attribute.set_value_by(AttributeName::EnhanceStellarConduct, "莱欧斯利「冤苦终有显明之期」（辉映·星超导）", 0.3);
+            // 6命「予无罪者以念抚」（辉映·星超导）：星超导专属暴击率+10%、暴击伤害+80%
+            if self.constellation >= 6 {
+                attribute.set_value_by(AttributeName::CriticalStellarConduct, "莱欧斯利6命（辉映·星超导）", 0.1);
+                attribute.set_value_by(AttributeName::CriticalDamageStellarConduct, "莱欧斯利6命（辉映·星超导）", 0.8);
+            }
         }
     }
 }
@@ -102,7 +118,7 @@ impl CharacterTrait for Wriothesley {
         ),
         element: Element::Cryo,
         hp: [1058.0, 2745.0, 3652.0, 5465.0, 6110.0, 7029.0, 7889.0, 8818.0, 9462.0, 10400.0, 11045.0, 11993.0, 12637.0, 13593.0, 14559.0],
-        atk: [24.0, 63.0, 84.0, 125.0, 140.0, 161.0, 180.0, 202.0, 216.0, 238.0, 253.0, 274.0, 289.0, 311.0, 381.0],
+        atk: [24.0, 63.0, 84.0, 125.0, 140.0, 161.0, 180.0, 202.0, 216.0, 238.0, 253.0, 274.0, 289.0, 311.0, 380.89],
         def: [59.0, 154.0, 205.0, 307.0, 343.0, 395.0, 443.0, 495.0, 531.0, 584.0, 620.0, 673.0, 710.0, 763.0, 817.0],
         sub_stat: CharacterSubStatFamily::CriticalDamage384,
         weapon_type: WeaponType::Catalyst,
@@ -139,6 +155,11 @@ impl CharacterTrait for Wriothesley {
             Normal5 hit_n_dmg!(5)
             Charged charged_dmg!()
             ChargedTalent1 locale!(zh_cn: "惩戒·凌跃拳", en: "Rebuke: Vaulting Fist")
+            TianhuiVault locale!(zh_cn: "天辉·凌跃拳", en: "Radiant Vault Fist")
+            Normal3Stellar locale!(zh_cn: "辉映·星超导：第三段斗逐拳", en: "Stellar Conduct: 3rd Repelling Fist")
+            Normal5Stellar locale!(zh_cn: "辉映·星超导：第五段斗逐拳", en: "Stellar Conduct: 5th Repelling Fist")
+            TianhuiVaultStellar locale!(zh_cn: "辉映·星超导：天辉·凌跃拳", en: "Stellar Conduct: Radiant Vault Fist")
+            C6IceConeStellar locale!(zh_cn: "辉映·星超导：六命冰锥", en: "Stellar Conduct: C6 Ice Cone")
             Plunging1 plunging_dmg!(1)
             Plunging2 plunging_dmg!(2)
             Plunging3 plunging_dmg!(3)
@@ -160,6 +181,14 @@ impl CharacterTrait for Wriothesley {
                 en: "「Prosecution Edict」Stack"
             ),
             config: ItemConfigType::Float { min: 0.0, max: 5.0, default: 4.0 }
+        },
+        ItemConfig {
+            name: "stellar_conduct_state",
+            title: locale!(
+                zh_cn: "辉映·星超导状态（处于极星辉域）",
+                en: "Stellar Conduct State (in Polar Star Field)"
+            ),
+            config: ItemConfigType::Bool { default: false }
         }
     ]);
 
@@ -200,11 +229,41 @@ impl CharacterTrait for Wriothesley {
             Plunging3 => WRIOTHESLEY_SKILL.plunging_dmg3[s1],
             Q1 => WRIOTHESLEY_SKILL.q_dmg1[s3],
             Q2 => WRIOTHESLEY_SKILL.q_dmg2[s3],
+            TianhuiVault => WRIOTHESLEY_SKILL.charged_dmg[s1],
+            Normal3Stellar | Normal5Stellar | TianhuiVaultStellar | C6IceConeStellar => 0.0,
         };
 
         let mut builder = D::new();
 
         let skill_type = s.get_skill_type();
+
+        // 辉映·星超导：直伤星超导反应伤害（第三/五段斥逐拳、天辉·凌跃拳、六命冰锥）
+        // C2「予骄暴者以镣锁」（辉映·星超导）：检偿之敕达5层时，星超导倍率提升（40/60/100% → 60/90/150%）
+        let c2_five_stack = context.character_common_data.constellation >= 2
+            && context.attribute.get_value(AttributeName::USER1) >= 5.0;
+        match s {
+            Normal3Stellar => {
+                let mult = if c2_five_stack { 0.6 } else { 0.4 };
+                builder.add_direct_stellarconduct_ratio("第三段斥逐拳·星超导", WRIOTHESLEY_SKILL.normal_dmg3[s1] * WRIOTHESLEY_SKILL.e_bonus[s2] * mult);
+                return builder.damage(&context.attribute, &context.enemy, Element::Cryo, skill_type, context.character_common_data.level, fumo);
+            },
+            Normal5Stellar => {
+                let mult = if c2_five_stack { 0.9 } else { 0.6 };
+                builder.add_direct_stellarconduct_ratio("第五段斥逐拳·星超导", WRIOTHESLEY_SKILL.normal_dmg5[s1] * WRIOTHESLEY_SKILL.e_bonus[s2] * mult);
+                return builder.damage(&context.attribute, &context.enemy, Element::Cryo, skill_type, context.character_common_data.level, fumo);
+            },
+            TianhuiVaultStellar => {
+                let mult = if c2_five_stack { 1.5 } else { 1.0 };
+                builder.add_direct_stellarconduct_ratio("天辉·凌跃拳·星超导", WRIOTHESLEY_SKILL.charged_dmg[s1] * mult);
+                return builder.damage(&context.attribute, &context.enemy, Element::Cryo, skill_type, context.character_common_data.level, fumo);
+            },
+            C6IceConeStellar => {
+                builder.add_direct_stellarconduct_ratio("六命冰锥·星超导", WRIOTHESLEY_SKILL.charged_dmg[s1] * 0.4);
+                return builder.damage(&context.attribute, &context.enemy, Element::Cryo, skill_type, context.character_common_data.level, fumo);
+            },
+            _ => {}
+        }
+
         if skill_type == SkillType::ElementalBurst {
             if context.character_common_data.constellation >= 2 {
                 let talent2_stack = context.attribute.get_value(AttributeName::USER1);
@@ -230,6 +289,12 @@ impl CharacterTrait for Wriothesley {
             }
         }
 
+        // 天辉·凌跃拳本体冰伤：6命（辉映·星超导）暴击率+10%、暴击伤害+80%
+        if s == TianhuiVault && context.character_common_data.constellation >= 6 {
+            builder.add_extra_critical("6命「予无罪者以念抚」（辉映·星超导）", 0.1);
+            builder.add_extra_critical_damage("6命「予无罪者以念抚」（辉映·星超导）", 0.8);
+        }
+
         builder.damage(
             &context.attribute,
             &context.enemy,
@@ -241,13 +306,15 @@ impl CharacterTrait for Wriothesley {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        let talent2_stack = match *config {
-            CharacterConfig::Wriothesley { talent2_stack } => talent2_stack,
-            _ => 0.0
+        let (talent2_stack, stellar_conduct_state) = match *config {
+            CharacterConfig::Wriothesley { talent2_stack, stellar_conduct_state } => (talent2_stack, stellar_conduct_state),
+            _ => (0.0, false)
         };
         Some(Box::new(WriothesleyEffect {
             talent2_stack,
-            has_talent2: common_data.has_talent2
+            has_talent2: common_data.has_talent2,
+            stellar_conduct_state,
+            constellation: common_data.constellation as usize,
         }))
     }
 

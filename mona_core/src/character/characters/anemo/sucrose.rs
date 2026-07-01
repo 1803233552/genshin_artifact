@@ -52,7 +52,7 @@ pub const SUCROSE_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     internal_name: "Sucrose",
     element: Element::Anemo,
     hp: [775.0, 1991.0, 2570.0, 3850.0, 4261.0, 4901.0, 5450.0, 6090.0, 6501.0, 7141.0, 7552.0, 8192.0, 8604.0, 9244.0, 9883.0],
-    atk: [14.0, 37.0, 47.0, 71.0, 78.0, 90.0, 100.0, 112.0, 120.0, 131.0, 139.0, 151.0, 158.0, 170.0, 213.0],
+    atk: [14.0, 37.0, 47.0, 71.0, 78.0, 90.0, 100.0, 112.0, 120.0, 131.0, 139.0, 151.0, 158.0, 170.0, 213.27],
     def: [59.0, 151.0, 195.0, 293.0, 324.0, 373.0, 414.0, 463.0, 494.0, 543.0, 574.0, 623.0, 654.0, 703.0, 752.0],
     sub_stat: CharacterSubStatFamily::Bonus240(StatName::AnemoBonus),
     weapon_type: WeaponType::Catalyst,

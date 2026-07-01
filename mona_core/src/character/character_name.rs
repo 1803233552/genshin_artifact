@@ -155,4 +155,5 @@ pub enum CharacterName {
     Prune,
     Lohen,
     Nicole,
+    Sandrone,
 }

@@ -6,7 +6,7 @@ use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
 use crate::common::{ChangeAttribute, Element, SkillType, StatName, WeaponType};
-use crate::common::item_config_type::ItemConfig;
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::damage::damage_builder::DamageBuilder;
 use crate::damage::DamageContext;
 use crate::target_functions::target_functions::KleeDefaultTargetFunction;
@@ -50,7 +50,7 @@ pub const KLEE_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     internal_name: "Klee",
     element: Element::Pyro,
     hp: [801.0, 2077.0, 2764.0, 4136.0, 4623.0, 5319.0, 5970.0, 6673.0, 7161.0, 7870.0, 8358.0, 9076.0, 9563.0, 10287.0, 11018.0],
-    atk: [24.0, 63.0, 84.0, 125.0, 140.0, 161.0, 180.0, 202.0, 216.0, 238.0, 253.0, 274.0, 289.0, 311.0, 381.0],
+    atk: [24.0, 63.0, 84.0, 125.0, 140.0, 161.0, 180.0, 202.0, 216.0, 238.0, 253.0, 274.0, 289.0, 311.0, 380.89],
     def: [48.0, 124.0, 165.0, 247.0, 276.0, 318.0, 357.0, 399.0, 428.0, 470.0, 500.0, 542.0, 572.0, 615.0, 659.0],
     sub_stat: CharacterSubStatFamily::Bonus288(StatName::PyroBonus),
     weapon_type: WeaponType::Catalyst,
@@ -88,7 +88,8 @@ pub enum KleeDamageEnum {
     Plunging3,
     E1,
     E2,
-    Q1
+    Q1,
+    C4Explosion
 }
 
 impl KleeDamageEnum {
@@ -100,7 +101,8 @@ impl KleeDamageEnum {
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             E1 | E2 => SkillType::ElementalSkill,
-            Q1 => SkillType::ElementalBurst
+            Q1 => SkillType::ElementalBurst,
+            C4Explosion => SkillType::ElementalBurst
         }
     }
 }
@@ -140,27 +142,75 @@ impl CharacterTrait for Klee {
             CharacterSkillMapItem { index: KleeDamageEnum::E2 as usize, text: locale!(zh_cn: "诡雷伤害", en: "Mine DMG") },
         ]),
         skill3: Some(&[
-            CharacterSkillMapItem { index: KleeDamageEnum::Q1 as usize, text: locale!(zh_cn: "轰轰火花伤害", en: "Sparks ‘n’ Splash DMG") }
+            CharacterSkillMapItem { index: KleeDamageEnum::Q1 as usize, text: locale!(zh_cn: "轰轰火花伤害", en: "Sparks ‘n’ Splash DMG") },
+            CharacterSkillMapItem { index: KleeDamageEnum::C4Explosion as usize, text: locale!(zh_cn: "一触即发退场爆炸伤害", en: "Sparkly Explosion DMG") },
         ])
     };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "magus_medal",
+            title: locale!(zh_cn: "魔导·秘仪「轰轰勋章」数量", en: "Magus Medals"),
+            config: ItemConfigType::Int { min: 0, max: 3, default: 0 }
+        },
+        ItemConfig {
+            name: "c4_on_field",
+            title: locale!(zh_cn: "C4爆炸时可莉在场", en: "C4 Klee On Field"),
+            config: ItemConfigType::Bool { default: false }
+        }
+    ]);
 
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: KleeDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
 
+        let (magus_medal, c4_on_field) = match *config {
+            CharacterSkillConfig::Klee { magus_medal, c4_on_field } => (magus_medal, c4_on_field),
+            _ => (0, false)
+        };
+
         use KleeDamageEnum::*;
+
+        // 一触即发（魔导·秘仪）：C4退场爆炸 555%攻击力火元素伤害；可莉在场时+100%
+        if s == C4Explosion {
+            let mut builder = D::new();
+            builder.add_atk_ratio("一触即发退场爆炸", 5.55);
+            if c4_on_field {
+                builder.add_extra_bonus("C4可莉在场（魔导·秘仪）", 1.0);
+            }
+            return builder.damage(
+                &context.attribute,
+                &context.enemy,
+                Element::Pyro,
+                SkillType::ElementalBurst,
+                context.character_common_data.level,
+                fumo,
+            );
+        }
+
         let ratio = match s {
             Normal1 => KLEE_SKILL.normal_dmg1[s1],
             Normal2 => KLEE_SKILL.normal_dmg2[s1],
             Normal3 => KLEE_SKILL.normal_dmg3[s1],
             Charged => KLEE_SKILL.charged_dmg1[s1],
-            ChargedWithTalent => KLEE_SKILL.charged_dmg1[s1],
+            ChargedWithTalent => {
+                // 嘁嘁轰击：魔导·秘仪「轰轰勋章」1/2/3枚时造成原本 115%/130%/150% 伤害
+                let medal_mult = match magus_medal {
+                    1 => 1.15,
+                    2 => 1.30,
+                    m if m >= 3 => 1.50,
+                    _ => 1.0,
+                };
+                KLEE_SKILL.charged_dmg1[s1] * medal_mult
+            },
             Plunging1 => KLEE_SKILL.plunging_dmg1[s1],
             Plunging2 => KLEE_SKILL.plunging_dmg2[s1],
             Plunging3 => KLEE_SKILL.plunging_dmg3[s1],
             E1 => KLEE_SKILL.elemental_skill_dmg1[s2],
             E2 => KLEE_SKILL.elemental_skill_dmg2[s2],
-            Q1 => KLEE_SKILL.elemental_burst_dmg1[s3]
+            Q1 => KLEE_SKILL.elemental_burst_dmg1[s3],
+            C4Explosion => 0.0
         };
         let mut builder = D::new();
         builder.add_atk_ratio("技能倍率", ratio);

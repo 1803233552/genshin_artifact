@@ -6,6 +6,7 @@ use crate::character::character_sub_stat::CharacterSubStatFamily;
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
 use crate::common::{ChangeAttribute, Element, SkillType, WeaponType};
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::damage::damage_builder::DamageBuilder;
 use crate::damage::DamageContext;
 use crate::target_functions::target_functions::YaeMikoDefaultTargetFunction;
@@ -52,6 +53,22 @@ pub const YAE_MIKO_SKILL: YaeMikoSkillType = YaeMikoSkillType {
 
 pub struct YaeMiko;
 
+pub struct YaeMikoEffect {
+    pub c2_em: f64,            // 二命：望月吼哕声 - 元素精通加成
+    pub c6_crit_stellar: f64, // 六命：大杀生咒禁 - 星超导反应暴击伤害加成
+}
+
+impl<A: Attribute> ChangeAttribute<A> for YaeMikoEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        if self.c2_em > 0.0 {
+            attribute.set_value_by(AttributeName::ElementalMasteryExtra, "八重神子二命：望月吼哕声", self.c2_em);
+        }
+        if self.c6_crit_stellar > 0.0 {
+            attribute.set_value_by(AttributeName::CriticalDamageStellarConduct, "八重神子六命：大杀生咒禁", self.c6_crit_stellar);
+        }
+    }
+}
+
 #[derive(FromPrimitive, Copy, Clone, EnumString, EnumCountMacro)]
 pub enum YaeMikoDamageEnum {
     Normal1,
@@ -66,7 +83,11 @@ pub enum YaeMikoDamageEnum {
     E3,
     E4,
     Q1,
-    Q2
+    Q2,
+    A1Lightning,
+    A1LightningStellar,
+    A4LightningBonus,
+    A4LightningStellar
 }
 
 impl YaeMikoDamageEnum {
@@ -78,7 +99,8 @@ impl YaeMikoDamageEnum {
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             E1 | E2 | E3 | E4 => SkillType::ElementalSkill,
-            Q1 | Q2 => SkillType::ElementalBurst
+            Q1 | Q2 => SkillType::ElementalBurst,
+            A1Lightning | A1LightningStellar | A4LightningBonus | A4LightningStellar => SkillType::ElementalSkill,
         }
     }
 }
@@ -100,8 +122,8 @@ impl CharacterTrait for YaeMiko {
         internal_name: "Yae",
         element: Element::Electro,
         hp: [807.0, 2095.0, 2787.0, 4170.0, 4662.0, 5364.0, 6020.0, 6729.0, 7220.0, 7936.0, 8428.0, 9151.0, 9643.0, 10372.0, 11110.0],
-        atk: [26.0, 69.0, 91.0, 137.0, 153.0, 176.0, 197.0, 220.0, 236.0, 260.0, 276.0, 300.0, 316.0, 340.0, 416.0],
-        def: [44.0, 115.0, 153.0, 229.0, 256.0, 294.0, 330.0, 369.0, 396.0, 435.0, 462.0, 502.0, 529.0, 569.0, 609.0],
+        atk: [26.0, 69.0, 91.0, 137.0, 153.0, 176.0, 197.0, 220.0, 236.0, 260.0, 276.0, 300.0, 316.0, 340.0, 416.05],
+        def: [44.0, 115.0, 153.0, 229.0, 256.0, 294.0, 330.0, 369.0, 396.0, 435.0, 462.0, 502.0, 529.0, 569.0, 609.15],
         sub_stat: CharacterSubStatFamily::CriticalRate192,
         weapon_type: WeaponType::Catalyst,
         star: 5,
@@ -147,41 +169,95 @@ impl CharacterTrait for YaeMiko {
         skill3: Some(&[
             CharacterSkillMapItem { index: YaeMikoDamageEnum::Q1 as usize, text: locale!(zh_cn: "技能伤害", en: "Skill DMG") },
             CharacterSkillMapItem { index: YaeMikoDamageEnum::Q2 as usize, text: locale!(zh_cn: "天狐霆雷伤害", en: "Tenko Thunderbolt DMG") },
+            CharacterSkillMapItem { index: YaeMikoDamageEnum::A1Lightning as usize, text: locale!(zh_cn: "神篱之御荫：额外雷击", en: "Enlightened Blessing: Extra Lightning") },
+            CharacterSkillMapItem { index: YaeMikoDamageEnum::A1LightningStellar as usize, text: locale!(zh_cn: "神篱之御荫：额外雷击·星超导", en: "Enlightened Blessing: Extra Lightning Stellar Conduct") },
+            CharacterSkillMapItem { index: YaeMikoDamageEnum::A4LightningBonus as usize, text: locale!(zh_cn: "祓所之讬宣：强化落雷", en: "Wakizashi: Enhanced Lightning Strike") },
+            CharacterSkillMapItem { index: YaeMikoDamageEnum::A4LightningStellar as usize, text: locale!(zh_cn: "祓所之讬宣：落雷·星超导", en: "Wakizashi: Lightning Strike Stellar Conduct") },
         ])
     };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "stellar_conduct_state",
+            title: locale!(
+                zh_cn: "辉映·星超导状态（处于极星辉域）",
+                en: "Stellar Conduct State (in Stellar Domain)"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "sakura_level",
+            title: locale!(
+                zh_cn: "二命：杀生樱位阶（精通加成）",
+                en: "C2: Sesshou Sakura Level (EM Bonus)"
+            ),
+            config: ItemConfigType::Float { min: 1.0, max: 4.0, default: 4.0 }
+        }
+    ]);
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "c4_q_buff",
+            title: locale!(
+                zh_cn: "四命：绯樱引雷章（元素爆发伤害+100%）",
+                en: "C4: Sakura Channeling (Burst DMG +100%)"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        }
+    ]);
 
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: YaeMikoDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
+        let constellation = context.character_common_data.constellation;
 
-        use YaeMikoDamageEnum::*;
-        let ratio = match s {
-            Normal1 => YAE_MIKO_SKILL.normal_dmg1[s1],
-            Normal2 => YAE_MIKO_SKILL.normal_dmg2[s1],
-            Normal3 => YAE_MIKO_SKILL.normal_dmg3[s1],
-            Charged => YAE_MIKO_SKILL.charged_dmg1[s1],
-            Plunging1 => YAE_MIKO_SKILL.plunging_dmg1[s1],
-            Plunging2 => YAE_MIKO_SKILL.plunging_dmg2[s1],
-            Plunging3 => YAE_MIKO_SKILL.plunging_dmg3[s1],
-            E1 => YAE_MIKO_SKILL.elemental_skill_dmg1[s2],
-            E2 => YAE_MIKO_SKILL.elemental_skill_dmg2[s2],
-            E3 => YAE_MIKO_SKILL.elemental_skill_dmg3[s2],
-            E4 => YAE_MIKO_SKILL.elemental_skill_dmg4[s2],
-            Q1 => YAE_MIKO_SKILL.elemental_burst_dmg1[s3],
-            Q2 => YAE_MIKO_SKILL.elemental_burst_dmg2[s3],
+        let c4_q_buff = match *config {
+            CharacterSkillConfig::YaeMiko { c4_q_buff } => c4_q_buff,
+            _ => false,
         };
 
+        use YaeMikoDamageEnum::*;
         let skill_type = s.get_skill_type();
-
         let mut builder = D::new();
-        builder.add_atk_ratio("技能倍率", ratio);
+
+        match s {
+            Normal1 => { builder.add_atk_ratio("一段伤害", YAE_MIKO_SKILL.normal_dmg1[s1]); },
+            Normal2 => { builder.add_atk_ratio("二段伤害", YAE_MIKO_SKILL.normal_dmg2[s1]); },
+            Normal3 => { builder.add_atk_ratio("三段伤害", YAE_MIKO_SKILL.normal_dmg3[s1]); },
+            Charged => { builder.add_atk_ratio("重击伤害", YAE_MIKO_SKILL.charged_dmg1[s1]); },
+            Plunging1 => { builder.add_atk_ratio("下坠期间伤害", YAE_MIKO_SKILL.plunging_dmg1[s1]); },
+            Plunging2 => { builder.add_atk_ratio("低空坠地冲击伤害", YAE_MIKO_SKILL.plunging_dmg2[s1]); },
+            Plunging3 => { builder.add_atk_ratio("高空坠地冲击伤害", YAE_MIKO_SKILL.plunging_dmg3[s1]); },
+            E1 => { builder.add_atk_ratio("杀生樱伤害·壹阶", YAE_MIKO_SKILL.elemental_skill_dmg1[s2]); },
+            E2 => { builder.add_atk_ratio("杀生樱伤害·贰阶", YAE_MIKO_SKILL.elemental_skill_dmg2[s2]); },
+            E3 => { builder.add_atk_ratio("杀生樱伤害·叁阶", YAE_MIKO_SKILL.elemental_skill_dmg3[s2]); },
+            E4 => { builder.add_atk_ratio("杀生樱伤害·肆阶", YAE_MIKO_SKILL.elemental_skill_dmg4[s2]); },
+            Q1 => {
+                builder.add_atk_ratio("技能伤害", YAE_MIKO_SKILL.elemental_burst_dmg1[s3]);
+                if constellation >= 4 && c4_q_buff {
+                    builder.add_extra_bonus("四命：绯樱引雷章（元素爆发伤害+100%）", 1.0);
+                }
+            },
+            Q2 => {
+                builder.add_atk_ratio("天狐霆雷伤害", YAE_MIKO_SKILL.elemental_burst_dmg2[s3]);
+                if constellation >= 4 && c4_q_buff {
+                    builder.add_extra_bonus("四命：绯樱引雷章（元素爆发伤害+100%）", 1.0);
+                }
+            },
+            A1Lightning => { builder.add_atk_ratio("神篱之御荫：额外雷击", 0.40); },
+            A1LightningStellar => { builder.add_direct_stellarconduct_ratio("神篱之御荫：额外雷击·星超导", 0.50); },
+            A4LightningBonus => { builder.add_atk_ratio("祓所之讬宣：强化落雷", 0.80); },
+            A4LightningStellar => { builder.add_direct_stellarconduct_ratio("祓所之讬宣：落雷·星超导", 1.25); },
+        }
+
         if context.character_common_data.has_talent2 && skill_type == SkillType::ElementalSkill {
-            // let em = context.attribute.get_value(AttributeName::ElementalMastery);
             let em = context.attribute.get_em_all();
             builder.add_extra_bonus("八重神子天赋「启蜇之祝词」", em * 0.0015);
         }
 
-        if context.character_common_data.constellation >= 6 && skill_type == SkillType::ElementalSkill {
+        if constellation >= 6 && skill_type == SkillType::ElementalSkill {
             builder.add_extra_def_penetration("八重神子六命「大杀生咒禁」", 0.6);
         }
 
@@ -195,8 +271,31 @@ impl CharacterTrait for YaeMiko {
         )
     }
 
-    fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+        let (stellar_conduct_state, sakura_level) = match *config {
+            CharacterConfig::YaeMiko { stellar_conduct_state, sakura_level } => (stellar_conduct_state, sakura_level),
+            _ => (false, 4.0),
+        };
+
+        // 二命「望月吼哕声」Buffed：辉映·星超导下，杀生樱在场按位阶提升八重元素精通
+        let c2_em = if common_data.constellation >= 2 && stellar_conduct_state {
+            match sakura_level.round() as i32 {
+                1 => 60.0,
+                2 => 90.0,
+                3 => 120.0,
+                _ => 200.0,
+            }
+        } else {
+            0.0
+        };
+        // 六命「大杀生咒禁」Buffed：辉映·星超导下，八重星超导反应雷元素伤害暴击伤害+150%
+        let c6_crit_stellar = if common_data.constellation >= 6 && stellar_conduct_state { 1.5 } else { 0.0 };
+
+        if c2_em > 0.0 || c6_crit_stellar > 0.0 {
+            Some(Box::new(YaeMikoEffect { c2_em, c6_crit_stellar }))
+        } else {
+            None
+        }
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {

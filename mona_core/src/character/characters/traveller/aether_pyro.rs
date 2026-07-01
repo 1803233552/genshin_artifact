@@ -60,6 +60,7 @@ pub struct AetherPyroEffect {
     pub c6: bool,
     pub nightsoul_state: bool,
     pub after_q: bool,
+    pub foreign_starfire_active: bool,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for AetherPyroEffect {
@@ -77,6 +78,9 @@ impl<A: Attribute> ChangeAttribute<A> for AetherPyroEffect {
             attribute.set_value_by(AttributeName::CriticalDamageNormalAttack, "命座6永燃的圣火", 0.40);
             attribute.set_value_by(AttributeName::CriticalDamageChargedAttack, "命座6永燃的圣火", 0.40);
             attribute.set_value_by(AttributeName::CriticalDamagePlungingAttack, "命座6永燃的圣火", 0.40);
+        }
+        if self.foreign_starfire_active {
+            attribute.set_value_by(AttributeName::USER1, "异邦的星火·火噬", 1.0);
         }
     }
 }
@@ -206,6 +210,14 @@ impl CharacterTrait for AetherPyro {
                 en: "After Elemental Burst"
             ),
             config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "foreign_starfire_active",
+            title: locale!(
+                zh_cn: "异邦的星火·火噬（2层圣火之刃）",
+                en: "Foreign Starfire: Inferno (2 Sacred Flame Blades)"
+            ),
+            config: ItemConfigType::Bool { default: false }
         }
     ]);
 
@@ -239,7 +251,15 @@ impl CharacterTrait for AetherPyro {
             _ => false
         };
 
-        let element = if context.character_common_data.constellation >= 6 && nightsoul_state {
+        let foreign_starfire_active = context.attribute.get_value(AttributeName::USER1) > 0.5;
+
+        if foreign_starfire_active && (s == Charged11 || s == Charged12) {
+            builder.add_extra_damage("异邦的星火·火噬", context.attribute.get_value(AttributeName::ATK) * 2.0);
+        }
+
+        let element = if foreign_starfire_active && (s == Charged11 || s == Charged12) {
+            Element::Pyro
+        } else if context.character_common_data.constellation >= 6 && nightsoul_state {
             match s {
                 Normal1 | Normal2 | Normal3 | Normal4 | Normal5 | Charged11 | Charged12 | Plunging1 | Plunging2 | Plunging3 => Element::Pyro,
                 _ => s.get_element()
@@ -259,9 +279,9 @@ impl CharacterTrait for AetherPyro {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        let (nightsoul_state, after_q) = match *config {
-            CharacterConfig::AetherPyro { nightsoul_state, after_q } => (nightsoul_state, after_q),
-            _ => (false, false)
+        let (nightsoul_state, after_q, foreign_starfire_active) = match *config {
+            CharacterConfig::AetherPyro { nightsoul_state, after_q, foreign_starfire_active } => (nightsoul_state, after_q, foreign_starfire_active),
+            _ => (false, false, false)
         };
 
         Some(Box::new(AetherPyroEffect {
@@ -270,6 +290,7 @@ impl CharacterTrait for AetherPyro {
             c6: common_data.constellation >= 6,
             nightsoul_state,
             after_q,
+            foreign_starfire_active,
         }))
     }
 

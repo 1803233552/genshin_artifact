@@ -6,7 +6,8 @@ use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
 use crate::common::{ChangeAttribute, Element, SkillType, WeaponType};
-use crate::common::item_config_type::ItemConfig;
+use crate::common::item_config_type::{ItemConfig, ItemConfigType};
+use crate::attribute::AttributeName;
 use crate::damage::damage_builder::DamageBuilder;
 use crate::damage::DamageContext;
 use crate::target_functions::target_functions::QiqiDefaultTargetFunction;
@@ -37,10 +38,12 @@ pub struct QiqiSkillType {
     pub elemental_skill_heal2: [f64; 15],
     pub elemental_skill_heal2_fixed: [f64; 15],
     pub elemental_skill_dmg2: [f64; 15],
+    pub elemental_skill_coop_dmg: [f64; 15],
 
     pub elemental_burst_dmg1: [f64; 15],
     pub elemental_burst_heal1: [f64; 15],
     pub elemental_burst_heal1_fixed: [f64; 15],
+    pub elemental_burst_stellar_dmg: [f64; 15],
 }
 
 pub const QIQI_SKILL: QiqiSkillType = QiqiSkillType {
@@ -62,9 +65,11 @@ pub const QIQI_SKILL: QiqiSkillType = QiqiSkillType {
     elemental_skill_heal2: [0.696, 0.7482, 0.8004, 0.87, 0.9222, 0.9744, 1.044, 1.1136, 1.1832, 1.2528, 1.3224, 1.392, 1.479, 1.566, 1.653],
     elemental_skill_heal2_fixed: [451.0, 496.0, 544.0, 597.0, 653.0, 713.0, 777.0, 845.0, 916.0, 991.0, 1070.0, 1153.0, 1239.0, 1329.0, 1423.0],
     elemental_skill_dmg2: [0.36, 0.387, 0.414, 0.45, 0.477, 0.504, 0.54, 0.576, 0.612, 0.648, 0.684, 0.72, 0.765, 0.81, 0.855],
+    elemental_skill_coop_dmg: [0.24, 0.258, 0.276, 0.30, 0.318, 0.336, 0.36, 0.384, 0.408, 0.432, 0.456, 0.48, 0.51, 0.54, 0.57],
     elemental_burst_dmg1: [2.848, 3.0616, 3.2752, 3.56, 3.7736, 3.9872, 4.272, 4.5568, 4.8416, 5.1264, 5.4112, 5.696, 6.052, 6.408, 6.764],
     elemental_burst_heal1: [0.9, 0.9675, 1.035, 1.125, 1.1925, 1.26, 1.35, 1.44, 1.53, 1.62, 1.71, 1.8, 1.9125, 2.025, 2.1375],
     elemental_burst_heal1_fixed: [577.0, 635.0, 698.0, 765.0, 837.0, 914.0, 996.0, 1083.0, 1174.0, 1270.0, 1371.0, 1477.0, 1588.0, 1703.0, 1824.0],
+    elemental_burst_stellar_dmg: [2.9733, 3.1963, 3.4193, 3.7167, 3.9397, 4.1627, 4.46, 4.7573, 5.0547, 5.352, 5.6493, 5.9467, 6.3183, 6.69, 7.0617],
 };
 
 pub const QIQI_STATIC_DATA: CharacterStaticData = CharacterStaticData {
@@ -72,8 +77,8 @@ pub const QIQI_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     internal_name: "Qiqi",
     element: Element::Cryo,
     hp: [963.0, 2498.0, 3323.0, 4973.0, 5559.0, 6396.0, 7178.0, 8023.0, 8610.0, 9463.0, 10050.0, 10912.0, 11499.0, 12368.0, 13247.0],
-    atk: [22.0, 58.0, 77.0, 115.0, 129.0, 148.0, 167.0, 186.0, 200.0, 220.0, 233.0, 253.0, 267.0, 287.0, 352.0],
-    def: [72.0, 186.0, 248.0, 371.0, 415.0, 477.0, 535.0, 598.0, 642.0, 706.0, 749.0, 814.0, 857.0, 922.0, 988.0],
+    atk: [22.0, 58.0, 77.0, 115.0, 129.0, 148.0, 167.0, 186.0, 200.0, 220.0, 233.0, 253.0, 267.0, 287.0, 351.59],
+    def: [72.0, 186.0, 248.0, 371.0, 415.0, 477.0, 535.0, 598.0, 642.0, 706.0, 749.0, 814.0, 857.0, 922.0, 987.81],
     sub_stat: CharacterSubStatFamily::HealingBonus222,
     weapon_type: WeaponType::Sword,
     star: 5,
@@ -115,8 +120,10 @@ pub enum QiqiDamageEnum {
     EHeal1,
     EHeal2,
     E2,
+    ECoop,
     Q1,
-    QHeal1
+    QHeal1,
+    QStellar
 }
 
 impl QiqiDamageEnum {
@@ -131,7 +138,7 @@ impl QiqiDamageEnum {
     pub fn get_element(&self) -> Element {
         use QiqiDamageEnum::*;
         match *self {
-            E1 | E2 | Q1 => Element::Cryo,
+            E1 | E2 | ECoop | Q1 | QStellar => Element::Cryo,
             _ => Element::Physical
         }
     }
@@ -143,8 +150,8 @@ impl QiqiDamageEnum {
             Charged11 | Charged12 => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
-            E1 | E2 | EHeal1 | EHeal2 => SkillType::ElementalSkill,
-            Q1 | QHeal1 => SkillType::ElementalBurst
+            E1 | E2 | ECoop | EHeal1 | EHeal2 => SkillType::ElementalSkill,
+            Q1 | QStellar | QHeal1 => SkillType::ElementalBurst
         }
     }
 }
@@ -158,6 +165,18 @@ impl Into<usize> for QiqiDamageEnum {
 #[derive(Copy, Clone, FromPrimitive)]
 pub enum QiqiRoleEnum {
     Aux
+}
+
+pub struct QiqiEffect {
+    pub c2_atk: f64,
+}
+
+impl<A: Attribute> ChangeAttribute<A> for QiqiEffect {
+    fn change_attribute(&self, attribute: &mut A) {
+        if self.c2_atk > 0.0 {
+            attribute.set_value_by(AttributeName::ATKPercentage, "二命：冰寒蚀骨（辉映·星超导）", self.c2_atk);
+        }
+    }
 }
 
 impl CharacterTrait for Qiqi {
@@ -186,14 +205,28 @@ impl CharacterTrait for Qiqi {
         skill2: Some(&[
             CharacterSkillMapItem { index: QiqiDamageEnum::E1 as usize, text: locale!(zh_cn: "技能伤害", en: "Skill DMG") },
             CharacterSkillMapItem { index: QiqiDamageEnum::E2 as usize, text: locale!(zh_cn: "寒病鬼差伤害", en: "Herald of Frost DMG") },
+            CharacterSkillMapItem { index: QiqiDamageEnum::ECoop as usize, text: locale!(zh_cn: "寒病鬼差协同攻击伤害（星超导）", en: "Herald of Frost Coordinated DMG") },
             CharacterSkillMapItem { index: QiqiDamageEnum::EHeal1 as usize, text: locale!(zh_cn: "命中治疗量", en: "Regeneration on Hit") },
             CharacterSkillMapItem { index: QiqiDamageEnum::EHeal2 as usize, text: locale!(zh_cn: "持续治疗量", en: "Continuous Regeneration") },
         ]),
         skill3: Some(&[
             CharacterSkillMapItem { index: QiqiDamageEnum::Q1 as usize, text: locale!(zh_cn: "技能伤害", en: "Skill DMG") },
+            CharacterSkillMapItem { index: QiqiDamageEnum::QStellar as usize, text: locale!(zh_cn: "星超导伤害", en: "Stellar Conduct DMG") },
             CharacterSkillMapItem { index: QiqiDamageEnum::QHeal1 as usize, text: locale!(zh_cn: "治疗量", en: "Healing") },
         ])
     };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "stellar_conduct_state",
+            title: locale!(
+                zh_cn: "辉映·星超导状态（处于极星辉域）",
+                en: "Stellar Conduct State (in Stellar Domain)"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        }
+    ]);
 
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: QiqiDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
@@ -218,6 +251,16 @@ impl CharacterTrait for Qiqi {
             builder.add_atk_ratio("技能倍率", ratio);
             builder.add_extra_damage("技能倍率", fixed);
             builder.heal(&context.attribute)
+        } else if let QStellar = s {
+            builder.add_direct_stellarconduct_ratio("星超导伤害", QIQI_SKILL.elemental_burst_stellar_dmg[s3]);
+            builder.damage(
+                &context.attribute,
+                &context.enemy,
+                Element::Cryo,
+                s.get_skill_type(),
+                context.character_common_data.level,
+                fumo,
+            )
         } else {
             let ratio = match s {
                 Normal1 => QIQI_SKILL.normal_dmg1[s1],
@@ -234,6 +277,7 @@ impl CharacterTrait for Qiqi {
                 Plunging3 => QIQI_SKILL.plunging_dmg3[s1],
                 E1 => QIQI_SKILL.elemental_skill_dmg1[s2],
                 E2 => QIQI_SKILL.elemental_skill_dmg2[s2],
+                ECoop => QIQI_SKILL.elemental_skill_coop_dmg[s2],
                 Q1 => QIQI_SKILL.elemental_burst_dmg1[s3],
                 _ => 0.0
             };
@@ -251,7 +295,16 @@ impl CharacterTrait for Qiqi {
     }
 
     fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, _config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        None
+        let stellar_conduct_state = match *_config {
+            CharacterConfig::Qiqi { stellar_conduct_state } => stellar_conduct_state,
+            _ => false,
+        };
+        let c2_atk = if _common_data.constellation >= 2 && stellar_conduct_state { 0.5 } else { 0.0 };
+        if c2_atk > 0.0 {
+            Some(Box::new(QiqiEffect { c2_atk }))
+        } else {
+            None
+        }
     }
 
     fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {

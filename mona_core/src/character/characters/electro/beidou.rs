@@ -63,7 +63,7 @@ const BEIDOU_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     internal_name: "Beidou",
     element: Element::Electro,
     hp: [1094.0, 2811.0, 3628.0, 5435.0, 6015.0, 6919.0, 7694.0, 8597.0, 9178.0, 10081.0, 10662.0, 11565.0, 12146.0, 13050.0, 13953.0],
-    atk: [19.0, 48.0, 63.0, 94.0, 104.0, 119.0, 133.0, 148.0, 158.0, 174.0, 184.0, 200.0, 210.0, 225.0, 283.0],
+    atk: [19.0, 48.0, 63.0, 94.0, 104.0, 119.0, 133.0, 148.0, 158.0, 174.0, 184.0, 200.0, 210.0, 225.0, 282.58],
     def: [54.0, 140.0, 180.0, 270.0, 299.0, 344.0, 382.0, 427.0, 456.0, 501.0, 530.0, 575.0, 603.0, 648.0, 693.0],
     sub_stat: CharacterSubStatFamily::Bonus240(StatName::ElectroBonus),
     weapon_type: WeaponType::Claymore,

@@ -14,7 +14,7 @@ pub enum CharacterConfig {
     Yoimiya { talent1_level: f64 },
     Collei { background: bool },
     Tighnari { talent1_ratio: f64, c2_ratio: f64 },
-    Cyno { c2_stack: f64, after_q: bool },
+    Cyno { c2_stack: f64, after_q: bool, #[serde(default)] stellar_conduct_state: bool },
     Nilou { golden_rate: f64 },
     Candace { c2_rate: f64 },
     Nahida { c4_e_count: usize },
@@ -28,7 +28,7 @@ pub enum CharacterConfig {
     Freminet { c4_stack: f64, c6_stack: f64 },
     Lyney { c2_stack: f64, c4_rate: f64 },
     Neuvillette { current_hp: usize },
-    Wriothesley { talent2_stack: f64 },
+    Wriothesley { talent2_stack: f64, #[serde(default)] stellar_conduct_state: bool },
     Charlotte { talent2_fontaine_count: usize, talent2_non_fontaine_count: usize, c2_count: usize, c2_rate: f64 },
     Layla { #[serde(default)] c4_enabled: bool },
     Amber { #[serde(default)] c6_active: bool },
@@ -66,7 +66,7 @@ pub enum CharacterConfig {
     Flins { talent1_active: bool, full_moon: bool },
     Nefer { talent1_active: bool, full_moon: bool, veil_stacks: f64, c4_shadow_dance_active: bool },
     Lauma { talent1_active: bool, talent2_mode: usize, skill_res_minus_active: bool, pale_hymn_active: bool, grass_count: f64 },
-    AetherPyro { nightsoul_state: bool, after_q: bool },
+    AetherPyro { nightsoul_state: bool, after_q: bool, #[serde(default)] foreign_starfire_active: bool },
     AetherHydro { suffusion: bool, hp_consumed: f64 },
     AetherGeo { c1_active: bool },
     AetherElectro { amulet_active: bool, c2_active: bool },
@@ -80,7 +80,7 @@ pub enum CharacterConfig {
         c4_active: bool,
         c6_active: bool,
     },
-    Venti { song_of_time_rate: f64 },
+    Venti { song_of_time_rate: f64, #[serde(default)] c6_crit_dmg: bool },
     Varka {
         swirl_stacks: f64,
         p2_config: usize,
@@ -92,6 +92,7 @@ pub enum CharacterConfig {
     NoConfig,
     Diona {
         hold: usize,
+        #[serde(default)] hp_below_50: bool,
     },
     Dahlia,
     Ifa { p3_active: bool, c4_active: bool, rescue_essentials: f64 },
@@ -172,5 +173,18 @@ pub enum CharacterConfig {
         #[serde(default)] magus_arcane_active: bool,
         #[serde(default)] c4_atk_buff_ratio: f64,
         #[serde(default)] c6_def_ignore_active: bool,
+    },
+    Sandrone {
+        #[serde(default)] stellar_base_active: bool,
+        #[serde(default)] em_conversion_active: bool,
+        #[serde(default)] c1_team_stellar: bool,
+        #[serde(default)] c6_elevate_active: bool,
+    },
+    YaeMiko {
+        #[serde(default)] stellar_conduct_state: bool,
+        #[serde(default)] sakura_level: f64,
+    },
+    Qiqi {
+        #[serde(default)] stellar_conduct_state: bool,
     },
 }

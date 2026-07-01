@@ -88,5 +88,9 @@ pub enum CharacterSkillConfig {
     Varka,
     Prune,
     Nicole { #[serde(default)] c4_atk_buff_ratio: f64 },
+    Sandrone { #[serde(default)] c2_ray_stacks: f64, #[serde(default)] prism_overcharge: bool, #[serde(default)] burst_tactics_stacks: f64, #[serde(default)] stellarconduct_hits: f64 },
+    YaeMiko { #[serde(default)] c4_q_buff: bool },
+    Klee { #[serde(default)] magus_medal: usize, #[serde(default)] c4_on_field: bool },
+    Mona { #[serde(default)] c6_charged_stack: f64, #[serde(default)] c6_omen: bool },
     NoConfig,
 }

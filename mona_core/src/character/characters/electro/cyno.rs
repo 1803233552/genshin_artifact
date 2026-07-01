@@ -49,6 +49,7 @@ pub struct CynoEffect {
     pub after_q: bool,
     pub c2: bool,
     pub c2_stack: f64,
+    pub c1_stellar_em: bool,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for CynoEffect {
@@ -58,6 +59,9 @@ impl<A: Attribute> ChangeAttribute<A> for CynoEffect {
         }
         if self.after_q {
             attribute.set_value_by(AttributeName::ElementalMastery, "「启途誓使」精通加成", 100.0);
+        }
+        if self.c1_stellar_em {
+            attribute.set_value_by(AttributeName::ElementalMastery, "赛诺1命：「偕日共升」", 200.0);
         }
     }
 }
@@ -75,6 +79,7 @@ damage_enum!(
     E1
     E2
     E3
+    E3Stellar
     QNormal1
     QNormal2
     QNormal3
@@ -100,7 +105,7 @@ impl CynoDamageEnum {
     pub fn get_element(&self) -> Element {
         use CynoDamageEnum::*;
         match *self {
-            E1 | E2 | E3 | QNormal1 | QNormal2 | QNormal3 | QNormal4 | QNormal5 | QCharged1 | QPlunging1 | QPlunging2 | QPlunging3 => Element::Electro,
+            E1 | E2 | E3 | E3Stellar | QNormal1 | QNormal2 | QNormal3 | QNormal4 | QNormal5 | QCharged1 | QPlunging1 | QPlunging2 | QPlunging3 => Element::Electro,
             _ => Element::Physical
         }
     }
@@ -110,7 +115,7 @@ impl CynoDamageEnum {
         match *self {
             Normal1 | Normal2 | Normal3 | Normal4 | QNormal1 | QNormal2 | QNormal3 | QNormal4 | QNormal5 => SkillType::NormalAttack,
             Charged1 | QCharged1 => SkillType::ChargedAttack,
-            E1 | E2 | E3 => SkillType::ElementalSkill,
+            E1 | E2 | E3 | E3Stellar => SkillType::ElementalSkill,
             Plunging1 | QPlunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | QPlunging2 | Plunging3 | QPlunging3 => SkillType::PlungingAttackOnGround,
             //None => SkillType::ElementalBurst
@@ -123,7 +128,7 @@ impl CynoDamageEnum {
             Normal1 | Normal2 | Normal3 | Normal4 | Plunging1 | Plunging2 | Plunging3 | Charged1 => CynoSkillgroupEnum::NoQ,
             E1 => CynoSkillgroupEnum::E1,
             E2 => CynoSkillgroupEnum::E2,
-            E3 => CynoSkillgroupEnum::E3,
+            E3 | E3Stellar => CynoSkillgroupEnum::E3,
             QNormal1 | QNormal2 | QNormal3 | QNormal4 | QNormal5 | QPlunging1 | QPlunging2 | QPlunging3 | QCharged1 => CynoSkillgroupEnum::Q,
         }
     }
@@ -137,7 +142,7 @@ impl CharacterTrait for Cyno {
         internal_name: "Cyno",
         element: Element::Electro,
         hp: [972.0, 2522.0, 3356.0, 5022.0, 5614.0, 6459.0, 7249.0, 8103.0, 8695.0, 9557.0, 10149.0, 11020.0, 11613.0, 12491.0, 13379.0],
-        atk: [25.0, 64.0, 85.0, 128.0, 143.0, 165.0, 185.0, 206.0, 221.0, 243.0, 258.0, 281.0, 296.0, 318.0, 390.0],
+        atk: [25.0, 64.0, 85.0, 128.0, 143.0, 165.0, 185.0, 206.0, 221.0, 243.0, 258.0, 281.0, 296.0, 318.0, 389.68],
         def: [67.0, 174.0, 231.0, 345.0, 386.0, 444.0, 499.0, 557.0, 598.0, 657.0, 698.0, 758.0, 799.0, 859.0, 920.0],
         sub_stat: CharacterSubStatFamily::CriticalDamage384,
         weapon_type: WeaponType::Polearm,
@@ -188,7 +193,8 @@ impl CharacterTrait for Cyno {
         skill2: Some(&[
             CharacterSkillMapItem { index: CynoDamageEnum::E1 as usize, text: locale!(zh_cn: "技能伤害", en: "Skill DMG") },
             CharacterSkillMapItem { index: CynoDamageEnum::E2 as usize, text: locale!(zh_cn: "启途誓使：冥祭", en: "Pactsworn Pathclearer: Mortuary Rite DMG") },
-            CharacterSkillMapItem { index: CynoDamageEnum::E3 as usize, text: locale!(zh_cn: "启途誓使：渡荒之雷", en: "Pactsworn Pathclearer: Duststalker Bolt DMG") }
+            CharacterSkillMapItem { index: CynoDamageEnum::E3 as usize, text: locale!(zh_cn: "启途誓使：渡荒之雷", en: "Pactsworn Pathclearer: Duststalker Bolt DMG") },
+            CharacterSkillMapItem { index: CynoDamageEnum::E3Stellar as usize, text: locale!(zh_cn: "辉映·星超导：渡荒之雷·星偕", en: "Stellar Conduct: Duststalker Bolt - Stellar") }
         ]),
         skill3: None,
     };
@@ -210,6 +216,14 @@ impl CharacterTrait for Cyno {
                 en: "Pactsworn Pathclearer",
             ),
             config: ItemConfigType::Bool { default: true },
+        },
+        ItemConfig {
+            name: "stellar_conduct_state",
+            title: locale!(
+                zh_cn: "辉映·星超导状态（处于极星辉域）",
+                en: "Stellar Conduct State (in Polar Star Field)",
+            ),
+            config: ItemConfigType::Bool { default: false },
         },
     ]);
 
@@ -251,9 +265,27 @@ impl CharacterTrait for Cyno {
             E1 => CYNO_SKILL.e1[s2],
             E2 => CYNO_SKILL.e2[s2],
             E3 => 1.0,
+            E3Stellar => 0.0,
         };
 
         let mut builder = D::new();
+        // 辉映·星超导：渡荒之雷·星偕（80%攻击力 + 天赆63:精通600%，视为星超导反应伤害）
+        if let E3Stellar = s {
+            builder.add_atk_ratio("渡荒之雷·星偕", 0.8);
+            if context.character_common_data.has_talent2 {
+                builder.add_em_ratio("天赆63：「九弓的执命」·星偕", 6.0);
+            }
+            builder.add_direct_stellarconduct_ratio("渡荒之雷·星偕（星超导）", 0.8);
+            return builder.damage(
+                &context.attribute,
+                &context.enemy,
+                Element::Electro,
+                SkillType::ElementalSkill,
+                context.character_common_data.level,
+                fumo,
+            );
+        }
+
         builder.add_atk_ratio("技能倍率", ratio);
 
         let skill_type = s.get_skill_type();
@@ -292,9 +324,9 @@ impl CharacterTrait for Cyno {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        let (c2_stack, after_q) = match *config {
-            CharacterConfig::Cyno { c2_stack, after_q } => (c2_stack, after_q),
-            _ => (0.0, false)
+        let (c2_stack, after_q, stellar_conduct_state) = match *config {
+            CharacterConfig::Cyno { c2_stack, after_q, stellar_conduct_state } => (c2_stack, after_q, stellar_conduct_state),
+            _ => (0.0, false, false)
         };
 
         Some(Box::new(CynoEffect {
@@ -303,6 +335,7 @@ impl CharacterTrait for Cyno {
             after_q,
             c2: common_data.constellation >= 2,
             c2_stack,
+            c1_stellar_em: common_data.constellation >= 1 && after_q && stellar_conduct_state,
         }))
     }
 

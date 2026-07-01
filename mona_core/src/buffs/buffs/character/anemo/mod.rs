@@ -1,4 +1,4 @@
-pub use yumemizuki_mizuki::{BuffYumemizukiMizukiC1, BuffYumemizukiMizukiC2};
+pub use yumemizuki_mizuki::{BuffYumemizukiMizukiC1, BuffYumemizukiMizukiC2, BuffYumemizukiMizukiC6};
 pub use ifa::BuffIfaTalent2;
 pub use jahoda::{BuffJahodaTalent2, BuffJahodaC6};
 pub use prune::{BuffPruneTalent1, BuffPruneTalent2, BuffPruneC6};

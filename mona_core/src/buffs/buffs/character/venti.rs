@@ -173,3 +173,34 @@ impl BuffMeta for BuffVentiSongOfTime {
         Box::new(BuffVentiSongOfTime { rate })
     }
 }
+
+pub struct BuffVentiTalentFreedom;
+
+impl<A: Attribute> Buff<A> for BuffVentiTalentFreedom {
+    fn change_attribute(&self, attribute: &mut A) {
+        // 「自由的凛风」（魔导·秘仪）：温迪施放高天之歌或风神之诗后，温迪与队伍中自己的当前场上其他角色获得25%风元素伤害加成
+        attribute.set_value_by(AttributeName::BonusAnemo, "BUFF: 温迪「自由的凛风」（魔导·秘仪）", 0.25);
+    }
+}
+
+impl BuffMeta for BuffVentiTalentFreedom {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::VentiTalentFreedom,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "温迪-「自由的凛风」（魔导·秘仪）",
+            en: "Venti-「Embrace of Winds」 (Magus)",
+        ),
+        image: BuffImage::Avatar(CharacterName::Venti),
+        genre: BuffGenre::Character,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "温迪固有天赋「自由的凛风」（魔导·秘仪）：温迪施放元素战技高天之歌或元素爆发风神之诗后，温迪与队伍中自己的当前场上其他角色获得25%风元素伤害加成，持续10秒。",
+            en: "Venti Passive (Magus): After Venti casts Skyward Sonnet or Wind's Grand Ode, Venti and other on-field party members gain 25% Anemo DMG Bonus for 10s.",
+        )),
+        from: BuffFrom::Character(CharacterName::Venti),
+    };
+
+    fn create<A: Attribute>(_b: &BuffConfig) -> Box<dyn Buff<A>> {
+        Box::new(BuffVentiTalentFreedom)
+    }
+}

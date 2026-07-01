@@ -93,13 +93,18 @@ impl BuffMeta for BuffSucroseTalent2 {
 
 
 pub struct BuffSucroseC6 {
-    pub element: Element
+    pub element: Element,
+    pub magus: bool,
 }
 
 impl<A: Attribute> Buff<A> for BuffSucroseC6 {
     fn change_attribute(&self, attribute: &mut A) {
         let name = AttributeName::bonus_name_by_element(self.element);
         attribute.set_value_by(name, "BUFF: 砂糖六命「混元熵增论」", 0.2);
+        // Buffed State：使队伍中附近的魔导角色额外获得8.57142%的对应元素伤害加成
+        if self.magus {
+            attribute.set_value_by(name, "BUFF: 砂糖六命「混元熵增论」（魔导·秘仪）", 0.0857142);
+        }
     }
 }
 
@@ -129,17 +134,88 @@ impl BuffMeta for BuffSucroseC6 {
                 en: "Swirl Type",
             ),
             config: ItemConfigType::Element4 { default: Element::Electro }
+        },
+        ItemConfig {
+            name: "magus",
+            title: crate::common::i18n::locale!(
+                zh_cn: "魔导·秘仪强化（附近魔导角色额外+8.57142%）",
+                en: "Magus (nearby Magus +8.57142%)",
+            ),
+            config: ItemConfigType::Bool { default: false }
         }
     ]);
 
     fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
-        let element = match *b {
-            BuffConfig::SucroseC6 { element } => element,
-            _ => Element::Electro
+        let (element, magus) = match *b {
+            BuffConfig::SucroseC6 { element, magus } => (element, magus),
+            _ => (Element::Electro, false)
         };
 
         Box::new(BuffSucroseC6 {
-            element
+            element,
+            magus,
         })
+    }
+}
+
+pub struct BuffSucroseTalentMagusE;
+
+impl<A: Attribute> Buff<A> for BuffSucroseTalentMagusE {
+    fn change_attribute(&self, attribute: &mut A) {
+        // 魔导·秘仪：召唤小型风灵后15秒内，队伍中附近角色全类型伤害提升5.71428%
+        attribute.set_value_by(AttributeName::BonusBase, "BUFF: 砂糖「魔导·秘仪」（小型风灵）", 0.0571428);
+    }
+}
+
+impl BuffMeta for BuffSucroseTalentMagusE {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::SucroseTalentMagusE,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "砂糖-「魔导·秘仪」（小型风灵）",
+            en: "Sucrose-Magus Mechanicus (Small Wind Spirit)",
+        ),
+        image: BuffImage::Avatar(CharacterName::Sucrose),
+        genre: BuffGenre::Character,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "砂糖「魔导·秘仪」：队伍中编入至少2名魔导角色时生效。召唤小型风灵（元素战技）后的15秒内，队伍中附近的角色的普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提升5.71428%。",
+            en: "Sucrose Magus Mechanicus: Requires at least 2 Magus characters. Within 15s of casting the small wind spirit (E), nearby party members' Normal/Charged/Plunging/Skill/Burst DMG increases by 5.71428%.",
+        )),
+        from: BuffFrom::Character(CharacterName::Sucrose),
+    };
+
+    fn create<A: Attribute>(_b: &BuffConfig) -> Box<dyn Buff<A>> {
+        Box::new(BuffSucroseTalentMagusE)
+    }
+}
+
+pub struct BuffSucroseTalentMagusQ;
+
+impl<A: Attribute> Buff<A> for BuffSucroseTalentMagusQ {
+    fn change_attribute(&self, attribute: &mut A) {
+        // 魔导·秘仪：召唤大型风灵后20秒内，队伍中附近的魔导角色全类型伤害提升7.14285%
+        attribute.set_value_by(AttributeName::BonusBase, "BUFF: 砂糖「魔导·秘仪」（大型风灵）", 0.0714285);
+    }
+}
+
+impl BuffMeta for BuffSucroseTalentMagusQ {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::SucroseTalentMagusQ,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "砂糖-「魔导·秘仪」（大型风灵）",
+            en: "Sucrose-Magus Mechanicus (Large Wind Spirit)",
+        ),
+        image: BuffImage::Avatar(CharacterName::Sucrose),
+        genre: BuffGenre::Character,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "砂糖「魔导·秘仪」：队伍中编入至少2名魔导角色时生效。召唤大型风灵（元素爆发）后的20秒内，队伍中附近的魔导角色的普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提升7.14285%。",
+            en: "Sucrose Magus Mechanicus: Requires at least 2 Magus characters. Within 20s of casting the large wind spirit (Q), nearby Magus characters' Normal/Charged/Plunging/Skill/Burst DMG increases by 7.14285%.",
+        )),
+        from: BuffFrom::Character(CharacterName::Sucrose),
+    };
+
+    fn create<A: Attribute>(_b: &BuffConfig) -> Box<dyn Buff<A>> {
+        Box::new(BuffSucroseTalentMagusQ)
     }
 }

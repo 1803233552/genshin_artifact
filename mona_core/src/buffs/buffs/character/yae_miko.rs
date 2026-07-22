@@ -11,8 +11,8 @@ pub struct BuffYaeMikoC1;
 
 impl<A: Attribute> Buff<A> for BuffYaeMikoC1 {
     fn change_attribute(&self, attribute: &mut A) {
-        attribute.set_value_by(AttributeName::BonusElectro, "BUFF: 八重神子一命：「野狐供真篇」", 0.4);
-        attribute.set_value_by(AttributeName::EnhanceStellarConduct, "BUFF: 八重神子一命：「野狐供真篇」", 0.4);
+        attribute.set_value_by(AttributeName::BonusElectro, "BUFF: 八重神子一命：「野狐供真篇」", 0.5);
+        attribute.set_value_by(AttributeName::EnhanceStellarConduct, "BUFF: 八重神子一命：「野狐供真篇」", 0.5);
     }
 }
 
@@ -27,8 +27,8 @@ impl BuffMeta for BuffYaeMikoC1 {
         image: BuffImage::Avatar(CharacterName::YaeMiko),
         genre: BuffGenre::Character,
         description: Some(crate::common::i18n::locale!(
-            zh_cn: "八重神子命座1（辉映·星超导）：触发超导/星超导或造成星超导伤害后，队伍中附近的所有角色获得40%雷元素伤害加成和40%星超导伤害加成，持续8秒。",
-            en: "Yae C1 (Stellar Conduct): After triggering Superconduct/Stellar Conduct, nearby party members gain 40% Electro DMG Bonus and 40% Stellar Conduct DMG Bonus for 8s.",
+            zh_cn: "八重神子命座1（辉映·星超导）：触发超导/星超导或造成星超导伤害后，队伍中附近的所有角色获得50%雷元素伤害加成和50%星超导伤害加成，持续8秒。",
+            en: "Yae C1 (Stellar Conduct): After triggering Superconduct/Stellar Conduct, nearby party members gain 50% Electro DMG Bonus and 50% Stellar Conduct DMG Bonus for 8s.",
         )),
         from: BuffFrom::Character(CharacterName::YaeMiko)
     };

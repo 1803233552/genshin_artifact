@@ -13,6 +13,8 @@
             <el-radio-button v-if="showDirectMoonCrystallizeOption" label="direct_mooncrystallize">直伤月结晶</el-radio-button>
             <el-radio-button v-if="showDirectStellarConductOption" label="direct_stellarconduct">直伤星超导</el-radio-button>
             <el-radio-button v-if="showDirectStellarSwirlOption" label="direct_stellarswirl">直伤星扩散</el-radio-button>
+            <el-radio-button v-if="showStellarSwirlReactionOption" label="stellarswirl_anemo">反应星扩散·风</el-radio-button>
+            <el-radio-button v-if="showStellarSwirlReactionOption" label="stellarswirl_cryo">反应星扩散·冰</el-radio-button>
         </el-radio-group>
 
         <span class="damage-display" v-if="damageType === 'normal'">
@@ -37,6 +39,8 @@
         <span class="damage-display" v-if="damageType === 'direct_mooncrystallize'">{{ Math.round(damageDirectMoonCrystallize) }}</span>
         <span class="damage-display" v-if="damageType === 'direct_stellarconduct'">{{ Math.round(damageDirectStellarConduct) }}</span>
         <span class="damage-display" v-if="damageType === 'direct_stellarswirl'">{{ Math.round(damageDirectStellarSwirl) }}</span>
+        <span class="damage-display" v-if="damageType === 'stellarswirl_anemo'">{{ Math.round(damageStellarSwirlAnemo) }}</span>
+        <span class="damage-display" v-if="damageType === 'stellarswirl_cryo'">{{ Math.round(damageStellarSwirlCryo) }}</span>
     </div>
 
     <div class="header-row mona-scroll mona-scroll-auto-hide" style="overflow-x: auto; margin-bottom: 16px;">
@@ -50,6 +54,7 @@
             <div class="big-title base-damage-region" :title="Math.round(baseDamageDirectMoonCrystallize * 100000) / 100000" v-else-if="damageType === 'direct_mooncrystallize'">{{ baseRegionName }}</div>
             <div class="big-title base-damage-region" :title="Math.round(baseDamageDirectStellarConduct * 100000) / 100000" v-else-if="damageType === 'direct_stellarconduct'">{{ baseRegionName }}</div>
             <div class="big-title base-damage-region" :title="Math.round(baseDamageDirectStellarSwirl * 100000) / 100000" v-else-if="damageType === 'direct_stellarswirl'">{{ baseRegionName }}</div>
+            <div class="big-title base-damage-region" :title="Math.round(baseDamageStellarSwirlReaction * 100000) / 100000" v-else-if="isStellarSwirlReaction">{{ baseRegionName }}</div>
             <div class="big-title base-damage-region" :title="Math.round(baseDamage * 100000) / 100000" v-else>{{ baseRegionName }}</div>
             <div class="header-row">
                 <damage-analysis-util
@@ -98,7 +103,7 @@
                     title="其他"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="independentDamageMultiplierState.length > 0 && damageType !== 'moonelectro' && damageType !== 'direct_moonelectro' && damageType !== 'direct_moonbloom' && damageType !== 'mooncrystallize' && damageType !== 'direct_mooncrystallize' && damageType !== 'direct_stellarconduct' && damageType !== 'direct_stellarswirl'"
+                    v-if="independentDamageMultiplierState.length > 0 && damageType !== 'moonelectro' && damageType !== 'direct_moonelectro' && damageType !== 'direct_moonbloom' && damageType !== 'mooncrystallize' && damageType !== 'direct_mooncrystallize' && damageType !== 'direct_stellarconduct' && damageType !== 'direct_stellarswirl' && !isStellarSwirlReaction"
                     :arr="independentDamageMultiplierState"
                     title="造成原本伤害%"
                 ></damage-analysis-util>
@@ -166,6 +171,12 @@
                     <div class="big-title quicken-region">直伤星扩散基础</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
                         <span>{{ Math.round(stellarSwirlBaseMultiplier * 1000) / 1000 }}倍</span>
+                    </div>
+                </div>
+                <div v-if="isStellarSwirlReaction" style="min-width: 100px">
+                    <div class="big-title quicken-region">反应星扩散基础倍率</div>
+                    <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
+                        <span>{{ stellarSwirlReactionBaseMultiplier }}倍</span>
                     </div>
                 </div>
                 <damage-analysis-util
@@ -319,12 +330,12 @@
                     title="直伤星超导固定伤害"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_stellarswirl'"
+                    v-if="damageType === 'direct_stellarswirl' || isStellarSwirlReaction"
                     :arr="directStellarSwirlState"
-                    title="直伤星扩散增伤"
+                    title="星扩散增伤"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_stellarswirl'"
+                    v-if="damageType === 'direct_stellarswirl' || isStellarSwirlReaction"
                     :arr="stellarSwirlBaseState"
                     title="星扩散基础提升%"
                 ></damage-analysis-util>
@@ -392,18 +403,18 @@
                     title="星超导专属暴击伤害"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_stellarswirl'"
+                    v-if="damageType === 'direct_stellarswirl' || isStellarSwirlReaction"
                     :arr="criticalStellarSwirlState"
                     title="星扩散专属暴击率"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="damageType === 'direct_stellarswirl'"
+                    v-if="damageType === 'direct_stellarswirl' || isStellarSwirlReaction"
                     :arr="criticalDamageStellarSwirlState"
                     title="星扩散专属暴击伤害"
                 ></damage-analysis-util>
             </div>
         </div>
-        <div v-if="damageType !== 'moonelectro' && damageType !== 'direct_moonelectro' && damageType !== 'direct_moonbloom' && damageType !== 'mooncrystallize' && damageType !== 'direct_mooncrystallize' && damageType !== 'direct_stellarconduct' && damageType !== 'direct_stellarswirl'">
+        <div v-if="damageType !== 'moonelectro' && damageType !== 'direct_moonelectro' && damageType !== 'direct_moonbloom' && damageType !== 'mooncrystallize' && damageType !== 'direct_mooncrystallize' && damageType !== 'direct_stellarconduct' && damageType !== 'direct_stellarswirl' && !isStellarSwirlReaction">
             <div class="big-title bonus-region">加成</div>
             <div class="header-row">
                 <damage-analysis-util
@@ -438,7 +449,7 @@
         </div>
     </div>
 
-    <div v-if="isShield || (isDamage && independentMultiplierState.length > 0)" class="header-row mona-scroll mona-scroll-auto-hide" style="overflow-x: auto; margin-bottom: 16px;">
+    <div v-if="isShield || (isDamage && independentMultiplierState.length > 0 && !isStellarSwirlReaction)" class="header-row mona-scroll mona-scroll-auto-hide" style="overflow-x: auto; margin-bottom: 16px;">
         <damage-analysis-util v-if="isShield" :arr="absorptionMatchState" title="同元素吸收倍率" />
         <damage-analysis-util v-if="isShield" :arr="absorptionOtherState" title="其他元素/物理倍率" />
 
@@ -454,7 +465,7 @@
     </div>
 
     <div v-if="isDamage" class="header-row mona-scroll mona-scroll-auto-hide" style="overflow-x: auto">
-        <div>
+        <div v-if="!isStellarSwirlReaction">
             <div class="big-title def-minus">防御乘区</div>
             <div class="header-row">
                 <damage-analysis-util
@@ -472,7 +483,7 @@
             <div class="big-title res-minus">抗性乘区</div>
             <div class="header-row">
                 <damage-analysis-util
-                    :arr="resMinusState"
+                    :arr="activeResistanceState"
                     title="减抗"
                 ></damage-analysis-util>
             </div>
@@ -527,15 +538,23 @@
                     :arr="elevateStellarConductState"
                     title="星超导擢升"
                 ></damage-analysis-util>
+                <damage-analysis-util
+                    :arr="elevateStellarGlimmerReactionState"
+                    title="星烁反应伤害擢升"
+                ></damage-analysis-util>
             </div>
         </div>
 
-        <div v-if="damageType === 'direct_stellarswirl'">
+        <div v-if="damageType === 'direct_stellarswirl' || isStellarSwirlReaction">
             <div class="big-title elevate-region">擢升乘区</div>
             <div class="header-row">
                 <damage-analysis-util
                     :arr="elevateStellarSwirlState"
                     title="星扩散擢升"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    :arr="elevateStellarGlimmerReactionState"
+                    title="星烁反应伤害擢升"
                 ></damage-analysis-util>
             </div>
         </div>
@@ -629,8 +648,12 @@ export default {
             directStellarSwirlRatioState: [], // 直伤星扩散倍率状态
             directStellarSwirlExtraFixedState: [], // 直伤星扩散固定伤害状态
             elevateStellarSwirlState: [], // 星扩散整体增伤状态
+            elevateStellarGlimmerReactionState: [], // 星烁反应伤害擢升状态（星超导/星扩散通用）
             criticalStellarSwirlState: [], // 星扩散专属暴击率状态
             criticalDamageStellarSwirlState: [], // 星扩散专属暴击伤害状态
+            stellarSwirlVortexCoefficient: 1,
+            stellarSwirlAnemoResMinusState: [],
+            stellarSwirlCryoResMinusState: [],
             criticalState: [],
             criticalDamageState: [],
             meltEnhanceState: [],
@@ -713,8 +736,11 @@ export default {
                 "directStellarSwirlRatioState": "direct_stellarswirl_ratio", // 直伤星扩散倍率映射
                 "directStellarSwirlExtraFixedState": "direct_stellarswirl_extra_fixed", // 直伤星扩散固定伤害映射
                 "elevateStellarSwirlState": "elevate_stellarswirl_compose", // 星扩散擢升映射（独立乘区）
+                "elevateStellarGlimmerReactionState": "elevate_stellar_glimmer_reaction_compose", // 星烁反应伤害擢升映射
                 "criticalStellarSwirlState": "critical_stellarswirl", // 星扩散专属暴击率映射
                 "criticalDamageStellarSwirlState": "critical_damage_stellarswirl", // 星扩散专属暴击伤害映射
+                "stellarSwirlAnemoResMinusState": "stellarswirl_anemo_res_minus",
+                "stellarSwirlCryoResMinusState": "stellarswirl_cryo_res_minus",
                 "independentMultiplierState": "independent_multiplier", // 独立乘区映射
                 "independentDamageMultiplierState": "independent_damage_multiplier", // 造成原本伤害%映射
                 "moonReactionDamageMultiplierState": "moon_reaction_damage_multiplier", // 月曜反应-造成原本伤害%映射
@@ -739,6 +765,7 @@ export default {
             }
             this.stellarConductBaseMultiplierValue = analysis.direct_stellarconduct_base_multiplier || 1.0
             this.stellarSwirlBaseMultiplierValue = analysis.direct_stellarswirl_base_multiplier || 1.0
+            this.stellarSwirlVortexCoefficient = analysis.stellarswirl_vortex_coefficient || 1
 
             if (this.isShield) {
                 this.absorptionMatchState = [
@@ -819,6 +846,29 @@ export default {
             return (this.element === "Pyro" || this.element === "Hydro" || this.element === "Electro" || this.element === "Cryo") && this.isDamage && this.directStellarSwirlRatioState.length > 0
         },
 
+        showStellarSwirlReactionOption() {
+            return (this.element === "Anemo" || this.element === "Cryo") && this.isDamage
+        },
+
+        isStellarSwirlReaction() {
+            return this.damageType === "stellarswirl_anemo" || this.damageType === "stellarswirl_cryo"
+        },
+
+        activeResistanceState() {
+            if (this.damageType === "stellarswirl_anemo") {
+                return this.stellarSwirlAnemoResMinusState
+            }
+            if (this.damageType === "stellarswirl_cryo") {
+                return this.stellarSwirlCryoResMinusState
+            }
+            return this.resMinusState
+        },
+
+        stellarSwirlReactionBaseMultiplier() {
+            if (this.damageType === "stellarswirl_anemo") return 0.75
+            return this.stellarSwirlVortexCoefficient <= 2 ? 2.0 : 3.0
+        },
+
         elevateStellarConduct() {
             return sum(this.elevateStellarConductState)
         },
@@ -841,6 +891,10 @@ export default {
 
         elevateStellarSwirl() {
             return sum(this.elevateStellarSwirlState)
+        },
+
+        elevateStellarGlimmerReaction() {
+            return sum(this.elevateStellarGlimmerReactionState)
         },
 
         criticalStellarSwirl() {
@@ -1434,7 +1488,7 @@ export default {
             const totalCritRate = Math.min(this.critical + this.criticalStellarConduct, 1.0)
             const totalCritDmg = this.criticalDamage + this.criticalDamageStellarConduct
             const afterCrit = finalBaseDamage * (1.0 + totalCritRate * totalCritDmg) * resRatio
-            return afterCrit * (1.0 + this.elevateStellarConduct)
+            return afterCrit * (1.0 + this.elevateStellarConduct + this.elevateStellarGlimmerReaction)
         },
 
         baseDamageDirectStellarSwirl() {
@@ -1465,7 +1519,39 @@ export default {
             const totalCritRate = Math.min(this.critical + this.criticalStellarSwirl, 1.0)
             const totalCritDmg = this.criticalDamage + this.criticalDamageStellarSwirl
             const afterCrit = finalBaseDamage * (1.0 + totalCritRate * totalCritDmg) * resRatio
-            return afterCrit * (1.0 + this.elevateStellarSwirl)
+            return afterCrit * (1.0 + this.elevateStellarSwirl + this.elevateStellarGlimmerReaction)
+        },
+
+        baseDamageStellarSwirlReaction() {
+            return LEVEL_MULTIPLIER[this.characterLevel - 1]
+                * this.stellarSwirlReactionBaseMultiplier
+                * (1.0 + this.stellarSwirlBaseEnhance)
+                * (1.0 + sum(this.directStellarSwirlState))
+        },
+
+        damageStellarSwirlReaction() {
+            const isAnemo = this.damageType === "stellarswirl_anemo"
+            const elementKey = isAnemo ? "anemo_res" : "cryo_res"
+            const reactionResMinus = sum(isAnemo ? this.stellarSwirlAnemoResMinusState : this.stellarSwirlCryoResMinusState)
+            const res = this.enemyConfig[elementKey] - reactionResMinus
+            let resRatio
+            if (res > 0.75) resRatio = 1 / (1 + res * 4)
+            else if (res > 0) resRatio = 1 - res
+            else resRatio = 1 - res / 2
+            const totalCritRate = Math.min(this.critical + this.criticalStellarSwirl, 1.0)
+            const totalCritDmg = this.criticalDamage + this.criticalDamageStellarSwirl
+            return this.baseDamageStellarSwirlReaction
+                * resRatio
+                * (1.0 + totalCritRate * totalCritDmg)
+                * (1.0 + this.elevateStellarSwirl + this.elevateStellarGlimmerReaction)
+        },
+
+        damageStellarSwirlAnemo() {
+            return this.damageStellarSwirlReaction
+        },
+
+        damageStellarSwirlCryo() {
+            return this.damageStellarSwirlReaction
         },
 
         damageNormal() {

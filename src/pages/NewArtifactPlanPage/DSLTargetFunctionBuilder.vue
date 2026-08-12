@@ -388,6 +388,8 @@ const damageTypeOptions: DamageTypeOption[] = [
     { value: "direct_mooncrystallize", label: "直伤月结晶", elements: ["Geo"] },
     { value: "direct_stellarconduct", label: "直伤星超导", elements: ["Cryo", "Electro"] },
     { value: "direct_stellarswirl", label: "直伤星扩散", elements: ["Pyro", "Hydro", "Electro", "Cryo"] },
+    { value: "stellarswirl_anemo", label: "反应星扩散·风", elements: ["Anemo", "Cryo"] },
+    { value: "stellarswirl_cryo", label: "反应星扩散·冰", elements: ["Anemo", "Cryo"] },
 ]
 
 const directSpecialDamageTypes = new Set([
@@ -396,6 +398,8 @@ const directSpecialDamageTypes = new Set([
     "direct_mooncrystallize",
     "direct_stellarconduct",
     "direct_stellarswirl",
+    "stellarswirl_anemo",
+    "stellarswirl_cryo",
 ])
 
 const transformativeDamageTypeOptions: DamageTypeOption[] = [
@@ -1187,6 +1191,8 @@ function getRecommendedDamageType(skillKey: string, skillName = "", analyzedOpti
         return "direct_stellarconduct"
     }
     if (/stellarswirl|stellar[-\s]?swirl|星扩散/.test(text)) {
+        if (/anemo|风/.test(text)) return "stellarswirl_anemo"
+        if (/cryo|冰/.test(text)) return "stellarswirl_cryo"
         return "direct_stellarswirl"
     }
 

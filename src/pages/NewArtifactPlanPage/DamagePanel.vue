@@ -133,6 +133,12 @@ export default {
             if (this.analysisFromWasm.direct_stellarswirl) {
                 push("direct_stellarswirl", this.t("dmg.direct_stellarswirl"))
             }
+            if (this.analysisFromWasm.stellarswirl_anemo) {
+                push("stellarswirl_anemo", this.t("dmg.stellarswirl_anemo"))
+            }
+            if (this.analysisFromWasm.stellarswirl_cryo) {
+                push("stellarswirl_cryo", this.t("dmg.stellarswirl_cryo"))
+            }
 
             return temp
         }

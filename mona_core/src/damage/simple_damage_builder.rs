@@ -49,6 +49,7 @@ pub struct SimpleDamageBuilder {
     pub direct_stellarswirl_ratio: f64,  // 直伤星扩散技能倍率
     pub direct_stellarswirl_base: f64,   // 星扩散基础倍率（默认1.0）
     pub extra_critical_damage_stellarswirl: f64,
+    pub stellarswirl_vortex_coefficient: f64, // 反应星扩散风涡系数（1~6）
 }
 
 impl DamageBuilder for SimpleDamageBuilder {
@@ -189,6 +190,10 @@ impl DamageBuilder for SimpleDamageBuilder {
 
     fn set_direct_stellarswirl_base(&mut self, value: f64) {
         self.direct_stellarswirl_base = value
+    }
+
+    fn set_stellarswirl_vortex_coefficient(&mut self, value: f64) {
+        self.stellarswirl_vortex_coefficient = value.clamp(1.0, 6.0)
     }
 
     fn set_grass_count(&mut self, count: f64) {
@@ -332,6 +337,42 @@ impl DamageBuilder for SimpleDamageBuilder {
                 is_shield: false
             } * (defensive_ratio * resistance_ratio * independent_multiplier);
             Some(dmg)
+        };
+
+        // 反应星扩散
+        // 此处返回单个角色按自身属性计算的反应伤害，队伍 3/5、3/10、1/20、1/20 加权由队伍目标函数负责。
+        let (stellarswirl_anemo_damage, stellarswirl_cryo_damage) = if element == Element::Anemo || element == Element::Cryo {
+            let ss_base_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirlBase);
+            let ss_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirl);
+            let elevate_ss = attribute.get_value(AttributeName::ElevateStellarSwirl);
+            let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
+            let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
+            let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
+            let em_multiplier = if em > 0.0 { 6.0 * em / (em + 2000.0) } else { 0.0 };
+            let total_crit_rate = (critical_rate + ss_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + ss_crit_dmg + self.extra_critical_damage_stellarswirl;
+
+            let make_damage = |base_multiplier: f64, reaction_element: Element| {
+                let base_damage = LEVEL_MULTIPLIER[character_level - 1]
+                    * base_multiplier
+                    * (1.0 + ss_base_enhance)
+                    * (1.0 + em_multiplier + ss_enhance);
+                let res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(reaction_element, skill);
+                let resistance = enemy.get_resistance_ratio(reaction_element, res_minus);
+                DamageResult {
+                    critical: base_damage * (1.0 + total_crit_dmg),
+                    non_critical: base_damage,
+                    expectation: base_damage * (1.0 + total_crit_rate * total_crit_dmg),
+                    is_heal: false,
+                    is_shield: false,
+                } * resistance * (1.0 + elevate_ss + elevate_stellar_glimmer)
+            };
+
+            let vortex = self.stellarswirl_vortex_coefficient.clamp(1.0, 6.0);
+            let cryo_multiplier = if vortex <= 2.0 { 2.0 } else { 3.0 };
+            (Some(make_damage(0.75, Element::Anemo)), Some(make_damage(cryo_multiplier, Element::Cryo)))
+        } else {
+            (None, None)
         };
 
         // 直伤月感电（月曜反应）
@@ -557,6 +598,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             let sc_base_enhance = attribute.get_value(AttributeName::EnhanceStellarConductBase);
             let sc_enhance = attribute.get_value(AttributeName::EnhanceStellarConduct);
             let elevate_sc = attribute.get_value(AttributeName::ElevateStellarConduct);
+            let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
             let sc_extra_fixed_damage = attribute.get_value(AttributeName::StellarConductExtraFixedDmg);
             let sc_crit_rate = attribute.get_value(AttributeName::CriticalStellarConduct);
             let sc_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarConduct);
@@ -585,7 +627,7 @@ impl DamageBuilder for SimpleDamageBuilder {
                 expectation: final_damage * (1.0 + total_crit_dmg * total_crit_rate),
                 is_heal: false,
                 is_shield: false
-            } * sc_resistance * (1.0 + elevate_sc);
+            } * sc_resistance * (1.0 + elevate_sc + elevate_stellar_glimmer);
             Some(dmg)
         } else {
             None
@@ -598,6 +640,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             let ss_base_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirlBase);
             let ss_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirl);
             let elevate_ss = attribute.get_value(AttributeName::ElevateStellarSwirl);
+            let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
             let ss_extra_fixed_damage = attribute.get_value(AttributeName::StellarSwirlExtraFixedDmg);
             let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
             let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
@@ -626,7 +669,7 @@ impl DamageBuilder for SimpleDamageBuilder {
                 expectation: final_damage * (1.0 + total_crit_dmg * total_crit_rate),
                 is_heal: false,
                 is_shield: false
-            } * ss_resistance * (1.0 + elevate_ss);
+            } * ss_resistance * (1.0 + elevate_ss + elevate_stellar_glimmer);
             Some(dmg)
         } else {
             None
@@ -643,6 +686,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             direct_mooncrystallize: direct_mooncrystallize_damage,
             direct_stellarconduct: direct_stellarconduct_damage,
             direct_stellarswirl: direct_stellarswirl_damage,
+            stellarswirl_anemo: stellarswirl_anemo_damage,
+            stellarswirl_cryo: stellarswirl_cryo_damage,
             moonelectro: moonelectro_damage,
             mooncrystallize: mooncrystallize_damage,
             is_shield: false,
@@ -679,6 +724,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             direct_mooncrystallize: None,
             direct_stellarconduct: None,
             direct_stellarswirl: None,
+            stellarswirl_anemo: None,
+            stellarswirl_cryo: None,
             moonelectro: None,
             mooncrystallize: None,
             is_heal: true,
@@ -716,6 +763,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             direct_mooncrystallize: None,
             direct_stellarconduct: None,
             direct_stellarswirl: None,
+            stellarswirl_anemo: None,
+            stellarswirl_cryo: None,
             moonelectro: None,
             mooncrystallize: None,
             is_shield: true,
@@ -768,6 +817,7 @@ impl SimpleDamageBuilder {
             direct_stellarswirl_ratio: 0.0,
             direct_stellarswirl_base: 1.0,
             extra_critical_damage_stellarswirl: 0.0,
+            stellarswirl_vortex_coefficient: 1.0,
         }
     }
 

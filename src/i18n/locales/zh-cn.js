@@ -334,6 +334,8 @@ export default {
         direct_mooncrystallize: "直伤月结晶",
         direct_stellarconduct: "直伤星超导",
         direct_stellarswirl: "直伤星扩散",
+        stellarswirl_anemo: "反应星扩散·风",
+        stellarswirl_cryo: "反应星扩散·冰",
         bloom: "绽放",
         hyperbloom: "超绽放",
         burgeon: "烈绽放",

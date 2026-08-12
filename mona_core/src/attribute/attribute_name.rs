@@ -253,6 +253,9 @@ pub enum AttributeName {
     CriticalStellarSwirl, // 星扩散专属暴击率
     CriticalDamageStellarSwirl, // 星扩散专属暴击伤害
     StellarSwirlExtraFixedDmg, // 星扩散额外固定伤害（乘法区之后）
+
+    // 星烁反应 (Stellar Glimmer Reaction) 通用属性
+    ElevateStellarGlimmerReaction, // 星烁反应伤害擢升，作用于全部星超导和星扩散伤害
 }
 
 impl AttributeName {

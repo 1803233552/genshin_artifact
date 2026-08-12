@@ -76,6 +76,8 @@ pub trait DamageBuilder {
 
     fn set_direct_stellarswirl_base(&mut self, value: f64);
 
+    fn set_stellarswirl_vortex_coefficient(&mut self, value: f64);
+
     fn set_grass_count(&mut self, count: f64);
 
     fn damage(

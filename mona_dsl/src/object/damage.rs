@@ -16,6 +16,8 @@ pub struct MonaObjectDamage {
     pub direct_mooncrystallize: Option<DamageResult>,
     pub direct_stellarconduct: Option<DamageResult>,
     pub direct_stellarswirl: Option<DamageResult>,
+    pub stellarswirl_anemo: Option<DamageResult>,
+    pub stellarswirl_cryo: Option<DamageResult>,
     pub moonelectro: Option<DamageResult>,
     pub mooncrystallize: Option<DamageResult>,
     pub is_heal: bool,
@@ -89,11 +91,25 @@ impl MonaObjectTrait for MonaObjectDamage {
                     return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `direct_stellarconduct` not exist"));
                 }
             },
-            "direct_stellarswirl" | "dss" | "stellarswirl" | "ss" => {
+            "direct_stellarswirl" | "dss" => {
                 if let Some(ref x) = self.direct_stellarswirl {
                     MonaObjectDamageNumber::from_damage_result(x)
                 } else {
                     return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `direct_stellarswirl` not exist"));
+                }
+            },
+            "stellarswirl_anemo" | "stellar_swirl_anemo" | "ssa" => {
+                if let Some(ref x) = self.stellarswirl_anemo {
+                    MonaObjectDamageNumber::from_damage_result(x)
+                } else {
+                    return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `stellarswirl_anemo` not exist"));
+                }
+            },
+            "stellarswirl_cryo" | "stellar_swirl_cryo" | "ssc" => {
+                if let Some(ref x) = self.stellarswirl_cryo {
+                    MonaObjectDamageNumber::from_damage_result(x)
+                } else {
+                    return Err(RuntimeError::new(RuntimeErrorEnum::DamageNotFound, "damage `stellarswirl_cryo` not exist"));
                 }
             },
             "moonelectro" | "me" => {

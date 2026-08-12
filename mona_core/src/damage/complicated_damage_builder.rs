@@ -63,6 +63,8 @@ pub struct ComplicatedDamageBuilder {
     pub extra_critical_damage_stellarswirl: EntryType,
     // 星扩散基础倍率（默认1.0）
     pub direct_stellarswirl_base: f64,
+    // 反应星扩散风涡系数（1~6）
+    pub stellarswirl_vortex_coefficient: f64,
     // 草露数（默认1）
     pub grass_count: f64,
 }
@@ -76,6 +78,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         builder.grass_count = 1.0;  // 默认草露数为1
         builder.direct_stellarconduct_base = 1.0;  // 默认星超导基础倍率为1
         builder.direct_stellarswirl_base = 1.0;  // 默认星扩散基础倍率为1
+        builder.stellarswirl_vortex_coefficient = 1.0;
         builder
     }
 
@@ -185,6 +188,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
     fn set_direct_stellarswirl_base(&mut self, value: f64) {
         self.direct_stellarswirl_base = value;
+    }
+
+    fn set_stellarswirl_vortex_coefficient(&mut self, value: f64) {
+        self.stellarswirl_vortex_coefficient = value.clamp(1.0, 6.0);
     }
 
     fn add_direct_mooncrystallize_ratio(&mut self, key: &str, value: f64) {
@@ -339,6 +346,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let stellarswirl_base_enhance = stellarswirl_base_enhance_comp.sum();
         let elevate_stellarswirl_comp = self.get_elevate_stellarswirl_composition(attribute);
         let elevate_stellarswirl = elevate_stellarswirl_comp.sum();
+        let elevate_stellar_glimmer_reaction_comp = self.get_elevate_stellar_glimmer_reaction_composition(attribute);
+        let elevate_stellar_glimmer_reaction = elevate_stellar_glimmer_reaction_comp.sum();
 
         // 月曜反应-造成原本伤害%
         let moon_reaction_dmg_mul = 1.0 + attribute.get_value(AttributeName::MoonReactionDamageMultiplier);
@@ -399,6 +408,38 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 is_shield: false
             } * (defensive_ratio * resistance_ratio * independent_multiplier);
             Some(dmg)
+        };
+
+        // 反应星扩散
+        // 本结果表示当前角色按自身属性贡献的未加权反应伤害；队伍伤害排序与 3/5、3/10、1/20、1/20 权重由队伍目标函数处理。
+        let (damage_stellarswirl_anemo, damage_stellarswirl_cryo) = if element == Element::Anemo || element == Element::Cryo {
+            let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
+            let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
+            let total_crit_rate = (critical + ss_crit_rate).min(1.0);
+            let total_crit_dmg = critical_damage + ss_crit_dmg + self.extra_critical_damage_stellarswirl.sum();
+
+            let make_damage = |base_multiplier: f64, reaction_element: Element| {
+                let base_damage = LEVEL_MULTIPLIER[character_level - 1]
+                    * base_multiplier
+                    * (1.0 + stellarswirl_base_enhance)
+                    * (1.0 + stellarswirl_enhance);
+                let reaction_res_minus = self.extra_res_minus.sum()
+                    + attribute.get_enemy_res_minus(reaction_element, skill);
+                let resistance = enemy.get_resistance_ratio(reaction_element, reaction_res_minus);
+                DamageResult {
+                    critical: base_damage * (1.0 + total_crit_dmg),
+                    non_critical: base_damage,
+                    expectation: base_damage * (1.0 + total_crit_rate * total_crit_dmg),
+                    is_heal: false,
+                    is_shield: false,
+                } * resistance * (1.0 + elevate_stellarswirl + elevate_stellar_glimmer_reaction)
+            };
+
+            let vortex = self.stellarswirl_vortex_coefficient.clamp(1.0, 6.0);
+            let cryo_multiplier = if vortex <= 2.0 { 2.0 } else { 3.0 };
+            (Some(make_damage(0.75, Element::Anemo)), Some(make_damage(cryo_multiplier, Element::Cryo)))
+        } else {
+            (None, None)
         };
 
         // 月感电反应：基于等级的反应伤害，无视防御，可以暴击，只受月感电专属增伤影响
@@ -713,7 +754,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                     expectation: final_damage * (1.0 + total_crit_rate * total_crit_dmg),
                     is_heal: false,
                     is_shield: false
-                } * sc_resistance_ratio * (1.0 + elevate_stellarconduct);
+                } * sc_resistance_ratio * (1.0 + elevate_stellarconduct + elevate_stellar_glimmer_reaction);
                 Some(dmg)
             } else {
                 None
@@ -756,7 +797,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                     expectation: final_damage * (1.0 + total_crit_rate * total_crit_dmg),
                     is_heal: false,
                     is_shield: false
-                } * ss_resistance_ratio * (1.0 + elevate_stellarswirl);
+                } * ss_resistance_ratio * (1.0 + elevate_stellarswirl + elevate_stellar_glimmer_reaction);
                 Some(dmg)
             } else {
                 None
@@ -807,6 +848,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 comp.0
             },
             elevate_stellarswirl_compose: elevate_stellarswirl_comp.0,
+            elevate_stellar_glimmer_reaction_compose: elevate_stellar_glimmer_reaction_comp.0,
+            stellarswirl_vortex_coefficient: self.stellarswirl_vortex_coefficient,
+            stellarswirl_anemo_res_minus: self.get_res_minus_composition(attribute, Element::Anemo).0,
+            stellarswirl_cryo_res_minus: self.get_res_minus_composition(attribute, Element::Cryo).0,
             moonbloom_compose: moonbloom_enhance_comp.0,
             moonbloom_base_compose: moonbloom_base_enhance_comp.0,
             moonbloom_veil_compose: moonbloom_veil_enhance_comp.0,
@@ -863,6 +908,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonbloom: damage_direct_moonbloom,
             direct_stellarconduct: damage_direct_stellarconduct,
             direct_stellarswirl: damage_direct_stellarswirl,
+            stellarswirl_anemo: damage_stellarswirl_anemo,
+            stellarswirl_cryo: damage_stellarswirl_cryo,
         }
     }
 
@@ -950,6 +997,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             critical_stellarswirl: HashMap::new(),
             critical_damage_stellarswirl: HashMap::new(),
             elevate_stellarswirl_compose: HashMap::new(),
+            elevate_stellar_glimmer_reaction_compose: HashMap::new(),
+            stellarswirl_vortex_coefficient: 1.0,
+            stellarswirl_anemo_res_minus: HashMap::new(),
+            stellarswirl_cryo_res_minus: HashMap::new(),
             independent_multiplier: HashMap::new(),
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
@@ -983,6 +1034,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonbloom: None,
             direct_stellarconduct: None,
             direct_stellarswirl: None,
+            stellarswirl_anemo: None,
+            stellarswirl_cryo: None,
         }
     }
 
@@ -1074,6 +1127,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             critical_stellarswirl: HashMap::new(),
             critical_damage_stellarswirl: HashMap::new(),
             elevate_stellarswirl_compose: HashMap::new(),
+            elevate_stellar_glimmer_reaction_compose: HashMap::new(),
+            stellarswirl_vortex_coefficient: 1.0,
+            stellarswirl_anemo_res_minus: HashMap::new(),
+            stellarswirl_cryo_res_minus: HashMap::new(),
             independent_multiplier: independent_multiplier_comp.0,
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
@@ -1107,6 +1164,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonbloom: None,
             direct_stellarconduct: None,
             direct_stellarswirl: None,
+            stellarswirl_anemo: None,
+            stellarswirl_cryo: None,
         }
     }
 }
@@ -1155,6 +1214,10 @@ impl ComplicatedDamageBuilder {
 
     fn get_elevate_stellarswirl_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         attribute.get_attribute_composition(AttributeName::ElevateStellarSwirl)
+    }
+
+    fn get_elevate_stellar_glimmer_reaction_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        attribute.get_attribute_composition(AttributeName::ElevateStellarGlimmerReaction)
     }
 
     fn get_stellarswirl_extra_fixed_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {

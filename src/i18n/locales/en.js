@@ -332,6 +332,8 @@ export default {
         direct_mooncrystallize: "Direct Moon Crystallize",
         direct_stellarconduct: "Direct Stellar Conduct",
         direct_stellarswirl: "Direct Stellar Swirl",
+        stellarswirl_anemo: "Stellar Swirl Reaction: Anemo",
+        stellarswirl_cryo: "Stellar Swirl Reaction: Cryo",
         bloom: "Bloom",
         hyperbloom: "HyperBloom",
         burgeon: "Burgeon",

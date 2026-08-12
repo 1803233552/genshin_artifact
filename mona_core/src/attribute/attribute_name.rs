@@ -245,6 +245,14 @@ pub enum AttributeName {
     CriticalStellarConduct, // 星超导专属暴击率
     CriticalDamageStellarConduct, // 星超导专属暴击伤害
     StellarConductExtraFixedDmg, // 星超导额外固定伤害（乘法区之后）
+
+    // 星扩散 (Stellar-Swirl) 专属属性
+    EnhanceStellarSwirl, // 星扩散增伤%
+    EnhanceStellarSwirlBase, // 星扩散基础伤害提升%
+    ElevateStellarSwirl, // 星扩散擢升（独立乘区，作用于最终伤害）
+    CriticalStellarSwirl, // 星扩散专属暴击率
+    CriticalDamageStellarSwirl, // 星扩散专属暴击伤害
+    StellarSwirlExtraFixedDmg, // 星扩散额外固定伤害（乘法区之后）
 }
 
 impl AttributeName {

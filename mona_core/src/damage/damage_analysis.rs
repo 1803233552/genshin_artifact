@@ -46,6 +46,14 @@ pub struct DamageAnalysis {
     pub critical_stellarconduct: HashMap<String, f64>, // 星超导专属暴击率组成
     pub critical_damage_stellarconduct: HashMap<String, f64>, // 星超导专属暴击伤害组成
     pub elevate_stellarconduct_compose: HashMap<String, f64>, // 星超导擢升组成（独立乘区）
+    pub direct_stellarswirl_compose: HashMap<String, f64>, // 直伤星扩散增伤组成
+    pub direct_stellarswirl_base_compose: HashMap<String, f64>, // 星扩散基础伤害提升组成
+    pub direct_stellarswirl_base_multiplier: f64, // 星扩散基础倍率
+    pub direct_stellarswirl_ratio: HashMap<String, f64>, // 直伤星扩散倍率组成
+    pub direct_stellarswirl_extra_fixed: HashMap<String, f64>, // 直伤星扩散额外固定伤害（乘法区之后）
+    pub critical_stellarswirl: HashMap<String, f64>, // 星扩散专属暴击率组成
+    pub critical_damage_stellarswirl: HashMap<String, f64>, // 星扩散专属暴击伤害组成
+    pub elevate_stellarswirl_compose: HashMap<String, f64>, // 星扩散擢升组成（独立乘区）
     pub moonbloom_compose: HashMap<String, f64>, // 月绽放增伤组成
     pub moonbloom_base_compose: HashMap<String, f64>, // 月绽放基础伤害提升组成
     pub moonbloom_veil_compose: HashMap<String, f64>, // 月绽放伪秘之帷增伤组成（独立乘区）
@@ -86,6 +94,7 @@ pub struct DamageAnalysis {
     pub direct_mooncrystallize: Option<DamageResult>, // 直伤月结晶
     pub direct_moonbloom: Option<DamageResult>, // 直伤月绽放
     pub direct_stellarconduct: Option<DamageResult>, // 直伤星超导
+    pub direct_stellarswirl: Option<DamageResult>, // 直伤星扩散
 }
 
 pub struct HealAnalysis {

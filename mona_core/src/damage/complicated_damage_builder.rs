@@ -57,6 +57,12 @@ pub struct ComplicatedDamageBuilder {
     pub extra_critical_damage_stellarconduct: EntryType,
     // 星超导基础倍率（hit数相关，默认1.0）
     pub direct_stellarconduct_base: f64,
+    // 直伤星扩散倍率设置
+    pub direct_stellarswirl_ratio: EntryType,
+    // 直伤星扩散专属暴击伤害（builder层级，仅影响当前直伤星扩散）
+    pub extra_critical_damage_stellarswirl: EntryType,
+    // 星扩散基础倍率（默认1.0）
+    pub direct_stellarswirl_base: f64,
     // 草露数（默认1）
     pub grass_count: f64,
 }
@@ -69,6 +75,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let mut builder = ComplicatedDamageBuilder::default();
         builder.grass_count = 1.0;  // 默认草露数为1
         builder.direct_stellarconduct_base = 1.0;  // 默认星超导基础倍率为1
+        builder.direct_stellarswirl_base = 1.0;  // 默认星扩散基础倍率为1
         builder
     }
 
@@ -166,6 +173,18 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
     fn set_direct_stellarconduct_base(&mut self, value: f64) {
         self.direct_stellarconduct_base = value;
+    }
+
+    fn add_direct_stellarswirl_ratio(&mut self, key: &str, value: f64) {
+        *self.direct_stellarswirl_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_extra_critical_damage_stellarswirl(&mut self, key: &str, value: f64) {
+        *self.extra_critical_damage_stellarswirl.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn set_direct_stellarswirl_base(&mut self, value: f64) {
+        self.direct_stellarswirl_base = value;
     }
 
     fn add_direct_mooncrystallize_ratio(&mut self, key: &str, value: f64) {
@@ -313,6 +332,13 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let stellarconduct_base_enhance = stellarconduct_base_enhance_comp.sum();
         let elevate_stellarconduct_comp = self.get_elevate_stellarconduct_composition(attribute);
         let elevate_stellarconduct = elevate_stellarconduct_comp.sum();
+
+        let stellarswirl_enhance_comp = self.get_enhance_stellarswirl_composition(attribute);
+        let stellarswirl_enhance = stellarswirl_enhance_comp.sum();
+        let stellarswirl_base_enhance_comp = self.get_enhance_stellarswirl_base_composition(attribute);
+        let stellarswirl_base_enhance = stellarswirl_base_enhance_comp.sum();
+        let elevate_stellarswirl_comp = self.get_elevate_stellarswirl_composition(attribute);
+        let elevate_stellarswirl = elevate_stellarswirl_comp.sum();
 
         // 月曜反应-造成原本伤害%
         let moon_reaction_dmg_mul = 1.0 + attribute.get_value(AttributeName::MoonReactionDamageMultiplier);
@@ -694,6 +720,49 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             }
         };
 
+        // 直伤星扩散：无视防御，受益于元素精通，使用专属增伤/暴击/擢升属性；不包含反应星扩散·风或反应星扩散·冰
+        // 公式：直伤星扩散 = 星扩散基础倍率 × 基础数值 × (1+基础提升%) × (1+精通加成+星扩散增伤%) + 固定额外伤害] × 抗性区 × 暴击区 × (1+擢升%)
+        // 伤害元素：暂沿用造成该直伤的技能元素；反应星扩散的风伤与冰伤需由独立分支计算
+        let damage_direct_stellarswirl = {
+            let total_ratio = self.direct_stellarswirl_ratio.sum();
+            if total_ratio > 0.0 {
+                let atk_value = atk_comp.sum();
+                let def_value = def_comp.sum();
+                let hp_value = hp_comp.sum();
+                let em_value = em_comp.sum();
+
+                // 基础数值计算：如有显式指定的倍率则优先使用，否则退回攻击力缩放
+                let stat_base = self.ratio_atk.sum() * atk_value + self.ratio_def.sum() * def_value + self.ratio_hp.sum() * hp_value + self.ratio_em.sum() * em_value;
+                let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * atk_value };
+
+                // stellarswirl_enhance 已包含精通加成 (6×EM)/(EM+2000)
+                let direct_stellarswirl_base_damage = self.direct_stellarswirl_base * final_stat_base * (1.0 + stellarswirl_base_enhance) * (1.0 + stellarswirl_enhance);
+
+                let extra_fixed_damage = self.get_stellarswirl_extra_fixed_composition(attribute).sum();
+                let final_damage = direct_stellarswirl_base_damage + extra_fixed_damage;
+
+                // 星扩散专属暴击
+                let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
+                let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
+                let total_crit_rate = (critical + ss_crit_rate).min(1.0);
+                let total_crit_dmg = critical_damage + ss_crit_dmg + self.extra_critical_damage_stellarswirl.sum();
+
+                // 伤害元素：沿用触发技能自身的元素属性
+                let ss_resistance_ratio = enemy.get_resistance_ratio(element, res_minus);
+
+                let dmg = DamageResult {
+                    critical: final_damage * (1.0 + total_crit_dmg),
+                    non_critical: final_damage,
+                    expectation: final_damage * (1.0 + total_crit_rate * total_crit_dmg),
+                    is_heal: false,
+                    is_shield: false
+                } * ss_resistance_ratio * (1.0 + elevate_stellarswirl);
+                Some(dmg)
+            } else {
+                None
+            }
+        };
+
         DamageAnalysis {
             atk: atk_comp.0,
             atk_ratio: atk_ratio_comp.0,
@@ -726,6 +795,18 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 comp.0
             },
             elevate_stellarconduct_compose: elevate_stellarconduct_comp.0,
+            direct_stellarswirl_compose: stellarswirl_enhance_comp.0,
+            direct_stellarswirl_base_compose: stellarswirl_base_enhance_comp.0,
+            direct_stellarswirl_base_multiplier: self.direct_stellarswirl_base,
+            direct_stellarswirl_ratio: self.direct_stellarswirl_ratio.0.clone(),
+            direct_stellarswirl_extra_fixed: self.get_stellarswirl_extra_fixed_composition(attribute).0,
+            critical_stellarswirl: attribute.get_attribute_composition(AttributeName::CriticalStellarSwirl).0,
+            critical_damage_stellarswirl: {
+                let mut comp = attribute.get_attribute_composition(AttributeName::CriticalDamageStellarSwirl);
+                comp.merge(&self.extra_critical_damage_stellarswirl);
+                comp.0
+            },
+            elevate_stellarswirl_compose: elevate_stellarswirl_comp.0,
             moonbloom_compose: moonbloom_enhance_comp.0,
             moonbloom_base_compose: moonbloom_base_enhance_comp.0,
             moonbloom_veil_compose: moonbloom_veil_enhance_comp.0,
@@ -781,6 +862,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize: damage_direct_mooncrystallize,
             direct_moonbloom: damage_direct_moonbloom,
             direct_stellarconduct: damage_direct_stellarconduct,
+            direct_stellarswirl: damage_direct_stellarswirl,
         }
     }
 
@@ -860,6 +942,14 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             critical_stellarconduct: HashMap::new(),
             critical_damage_stellarconduct: HashMap::new(),
             elevate_stellarconduct_compose: HashMap::new(),
+            direct_stellarswirl_compose: HashMap::new(),
+            direct_stellarswirl_base_compose: HashMap::new(),
+            direct_stellarswirl_base_multiplier: 1.0,
+            direct_stellarswirl_ratio: HashMap::new(),
+            direct_stellarswirl_extra_fixed: HashMap::new(),
+            critical_stellarswirl: HashMap::new(),
+            critical_damage_stellarswirl: HashMap::new(),
+            elevate_stellarswirl_compose: HashMap::new(),
             independent_multiplier: HashMap::new(),
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
@@ -892,6 +982,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize: None,
             direct_moonbloom: None,
             direct_stellarconduct: None,
+            direct_stellarswirl: None,
         }
     }
 
@@ -975,6 +1066,14 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             critical_stellarconduct: HashMap::new(),
             critical_damage_stellarconduct: HashMap::new(),
             elevate_stellarconduct_compose: HashMap::new(),
+            direct_stellarswirl_compose: HashMap::new(),
+            direct_stellarswirl_base_compose: HashMap::new(),
+            direct_stellarswirl_base_multiplier: 1.0,
+            direct_stellarswirl_ratio: HashMap::new(),
+            direct_stellarswirl_extra_fixed: HashMap::new(),
+            critical_stellarswirl: HashMap::new(),
+            critical_damage_stellarswirl: HashMap::new(),
+            elevate_stellarswirl_compose: HashMap::new(),
             independent_multiplier: independent_multiplier_comp.0,
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
@@ -1007,6 +1106,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_mooncrystallize: None,
             direct_moonbloom: None,
             direct_stellarconduct: None,
+            direct_stellarswirl: None,
         }
     }
 }
@@ -1037,6 +1137,28 @@ impl ComplicatedDamageBuilder {
 
     fn get_stellarconduct_extra_fixed_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         attribute.get_attribute_composition(AttributeName::StellarConductExtraFixedDmg)
+    }
+
+    /// 星扩散增伤组成（包含精通加成 6EM/(EM+2000)）
+    fn get_enhance_stellarswirl_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        let mut comp = attribute.get_attribute_composition(AttributeName::EnhanceStellarSwirl);
+        let em = self.extra_em.sum() + attribute.get_em_all();
+        if em > 0.0 {
+            comp.add_value("精通", 6.0 * em / (em + 2000.0));
+        }
+        comp
+    }
+
+    fn get_enhance_stellarswirl_base_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        attribute.get_attribute_composition(AttributeName::EnhanceStellarSwirlBase)
+    }
+
+    fn get_elevate_stellarswirl_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        attribute.get_attribute_composition(AttributeName::ElevateStellarSwirl)
+    }
+
+    fn get_stellarswirl_extra_fixed_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        attribute.get_attribute_composition(AttributeName::StellarSwirlExtraFixedDmg)
     }
     /// 添加直伤月感电倍率
     /// key: 来源描述，例如 "天赋：频率超限回路" 或 "二命：辅助清理模块"

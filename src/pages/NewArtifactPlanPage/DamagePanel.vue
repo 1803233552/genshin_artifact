@@ -130,6 +130,9 @@ export default {
             if (this.analysisFromWasm.direct_stellarconduct) {
                 push("direct_stellarconduct", this.t("dmg.direct_stellarconduct"))
             }
+            if (this.analysisFromWasm.direct_stellarswirl) {
+                push("direct_stellarswirl", this.t("dmg.direct_stellarswirl"))
+            }
 
             return temp
         }

@@ -387,6 +387,7 @@ const damageTypeOptions: DamageTypeOption[] = [
     { value: "mooncrystallize", label: "月结晶", elements: ["Geo"] },
     { value: "direct_mooncrystallize", label: "直伤月结晶", elements: ["Geo"] },
     { value: "direct_stellarconduct", label: "直伤星超导", elements: ["Cryo", "Electro"] },
+    { value: "direct_stellarswirl", label: "直伤星扩散", elements: ["Pyro", "Hydro", "Electro", "Cryo"] },
 ]
 
 const directSpecialDamageTypes = new Set([
@@ -394,6 +395,7 @@ const directSpecialDamageTypes = new Set([
     "direct_moonbloom",
     "direct_mooncrystallize",
     "direct_stellarconduct",
+    "direct_stellarswirl",
 ])
 
 const transformativeDamageTypeOptions: DamageTypeOption[] = [
@@ -1183,6 +1185,9 @@ function getRecommendedDamageType(skillKey: string, skillName = "", analyzedOpti
     }
     if (/stellarconduct|stellar[-\s]?conduct|星超导/.test(text)) {
         return "direct_stellarconduct"
+    }
+    if (/stellarswirl|stellar[-\s]?swirl|星扩散/.test(text)) {
+        return "direct_stellarswirl"
     }
 
     return ""

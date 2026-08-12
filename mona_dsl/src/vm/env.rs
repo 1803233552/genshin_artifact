@@ -110,6 +110,7 @@ impl MonaEnv {
                     direct_moonbloom: damage.direct_moonbloom.clone(),
                     direct_mooncrystallize: damage.direct_mooncrystallize.clone(),
                     direct_stellarconduct: damage.direct_stellarconduct.clone(),
+                    direct_stellarswirl: damage.direct_stellarswirl.clone(),
                     moonelectro: damage.moonelectro.clone(),
                     mooncrystallize: damage.mooncrystallize.clone(),
                     is_heal: damage.is_heal,

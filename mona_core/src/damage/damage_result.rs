@@ -41,6 +41,7 @@ pub struct SimpleDamageResult {
     pub direct_moonbloom: Option<DamageResult>,
     pub direct_mooncrystallize: Option<DamageResult>,
     pub direct_stellarconduct: Option<DamageResult>,
+    pub direct_stellarswirl: Option<DamageResult>,
     pub is_heal: bool,
     pub is_shield: bool,
 }

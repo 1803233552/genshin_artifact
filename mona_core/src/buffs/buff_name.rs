@@ -101,6 +101,7 @@ pub enum BuffName {
     RazorC4,
     RosariaTalent2,
     RosariaC6,
+    SethosC4,
     ShenheE,
     ShenheQ,
     ShenheTalent1,

@@ -69,6 +69,7 @@ pub enum BuffConfig {
     MonaMagusGlow { stack: f64 },
     RaidenShogunE { energy: usize, skill2: usize },
     RosariaTalent2 { crit: f64 },
+    SethosC4,
     ShenheE { atk: f64, skill2: usize },
     ShenheQ { skill3: usize },
     ShenheTalent1 { c2: bool },

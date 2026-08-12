@@ -288,8 +288,8 @@ impl CharacterTrait for YaeMiko {
         } else {
             0.0
         };
-        // 六命「大杀生咒禁」Buffed：辉映·星超导下，八重星超导反应雷元素伤害暴击伤害+150%
-        let c6_crit_stellar = if common_data.constellation >= 6 && stellar_conduct_state { 1.5 } else { 0.0 };
+        // 六命「大杀生咒禁」Buffed：辉映·星超导下，八重星超导反应雷元素伤害暴击伤害+200%
+        let c6_crit_stellar = if common_data.constellation >= 6 && stellar_conduct_state { 2.0 } else { 0.0 };
 
         if c2_em > 0.0 || c6_crit_stellar > 0.0 {
             Some(Box::new(YaeMikoEffect { c2_em, c6_crit_stellar }))

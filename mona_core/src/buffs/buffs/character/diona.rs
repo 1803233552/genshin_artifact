@@ -40,9 +40,10 @@ pub struct BuffDionaC6StellarConduct;
 
 impl<A: Attribute> Buff<A> for BuffDionaC6StellarConduct {
     fn change_attribute(&self, attribute: &mut A) {
-        attribute.set_value_by(AttributeName::EnhanceSuperconduct, "BUFF: 迪奥娜6命「辛映·星超导」", 0.4);
-        attribute.set_value_by(AttributeName::EnhanceStellarConduct, "BUFF: 迪奥娜6命「辛映·星超导」", 0.4);
-        attribute.set_value_by(AttributeName::EnhanceSwirlCryo, "BUFF: 迪奥娜6命「辛映·星超导」", 0.4);
+        attribute.set_value_by(AttributeName::EnhanceSuperconduct, "BUFF: 迪奥娜6命「辉映·星烁」", 0.4);
+        attribute.set_value_by(AttributeName::EnhanceStellarConduct, "BUFF: 迪奥娜6命「辉映·星烁」", 0.4);
+        attribute.set_value_by(AttributeName::EnhanceSwirlCryo, "BUFF: 迪奥娜6命「辉映·星烁」", 0.4);
+        attribute.set_value_by(AttributeName::EnhanceStellarSwirl, "BUFF: 迪奥娜6命「辉映·星烁」", 0.4);
     }
 }
 
@@ -51,14 +52,14 @@ impl BuffMeta for BuffDionaC6StellarConduct {
     const META_DATA: BuffMetaData = BuffMetaData {
         name: BuffName::DionaC6StellarConduct,
         name_locale: crate::common::i18n::locale!(
-            zh_cn: "迪奥娜-「辛映·星超导」",
-            en: "Diona - Stellar Conduct",
+            zh_cn: "迪奥娜-「辉映·星烁」",
+            en: "Diona - Stellar Glimmer",
         ),
         image: BuffImage::Avatar(CharacterName::Diona),
         genre: BuffGenre::Character,
         description: Some(crate::common::i18n::locale!(
-            zh_cn: "迪奥娜命座6（辛映·星超导）：处在最烈特调领域内的角色造成的超导、星超导与冰元素扩散反应伤害提升 40%。",
-            en: "Diona C6 (Stellar Conduct): Characters within Signature Mix field deal +40% Superconduct, Stellar Conduct and Cryo Swirl reaction DMG.",
+            zh_cn: "迪奥娜命座6（辉映·星烁）：处在最烈特调领域内的角色造成的超导、星超导、冰元素扩散与星扩散反应伤害提升40%。",
+            en: "Diona C6 (Stellar Glimmer): Characters within Signature Mix field deal +40% Superconduct, Stellar Conduct, Cryo Swirl and Stellar Swirl reaction DMG.",
         )),
         from: BuffFrom::Character(CharacterName::Diona)
     };

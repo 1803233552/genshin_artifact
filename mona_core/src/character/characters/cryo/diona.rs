@@ -1,5 +1,5 @@
 use num_derive::FromPrimitive;
-use crate::attribute::{Attribute, AttributeName};
+use crate::attribute::{Attribute, AttributeCommon, AttributeName};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::character::character_sub_stat::CharacterSubStatFamily;
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
@@ -161,9 +161,8 @@ impl<A: Attribute> ChangeAttribute<A> for DionaEffect {
         if self.constellation >= 2 {
             attribute.set_value_by(AttributeName::BonusElementalSkill, "迪奥娜二命：猫爪冰摇", 0.15);
         }
-        // 六命「猫尾打烊之时」Buffed State：迪奥娜生命值上限+25%
         if self.constellation >= 6 {
-            attribute.set_value_by(AttributeName::HPPercentage, "迪奥娜六命：猫尾打烊之时", 0.25);
+            attribute.add_hp_percentage("迪奥娜六命：猫尾打烊之时", 0.25);
             // 领域内角色：生命值≤50%受治疗加成+30%；高于50%则EM+200
             if self.hp_below_50 {
                 attribute.set_value_by(AttributeName::IncomingHealingBonus, "迪奥娜六命：猫尾打烊之时", 0.30);
@@ -211,7 +210,7 @@ impl CharacterTrait for Diona {
     const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
         ItemConfig {
             name: "hp_below_50",
-            title: locale!(zh_cn: "六命：生命值≤50%（受治疗+30%，否则EM+200）", en: "C6: HP<=50% (Incoming Healing +30%, else EM+200)"),
+            title: locale!(zh_cn: "六命：生命值≤50%（受治疗加成提升30%，否则元素精通提升200）", en: "C6: HP<=50% (Incoming Healing +30%, else EM+200)"),
             config: ItemConfigType::Bool { default: false }
         }
     ]);
@@ -309,10 +308,9 @@ impl CharacterTrait for Diona {
     }
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
-        let hp_below_50 = if let CharacterConfig::Diona { hp_below_50, .. } = *config {
-            hp_below_50
-        } else {
-            false
+        let hp_below_50 = match *config {
+            CharacterConfig::Diona { hp_below_50 } => hp_below_50,
+            _ => false,
         };
         Some(Box::new(DionaEffect { constellation: common_data.constellation, hp_below_50 }))
     }

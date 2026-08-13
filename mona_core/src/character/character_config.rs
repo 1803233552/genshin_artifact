@@ -91,7 +91,6 @@ pub enum CharacterConfig {
     },
     NoConfig,
     Diona {
-        hold: usize,
         #[serde(default)] hp_below_50: bool,
     },
     Dahlia,

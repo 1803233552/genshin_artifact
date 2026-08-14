@@ -281,6 +281,8 @@ pub struct ArtifactEffectConfig {
     pub config_finale_of_the_deep_galleries: ConfigFinaleOfTheDeepGalleries,
     pub config_heavens_gift: ConfigHeavensGift,
     pub config_disenchantment_in_deep_shadow: ConfigDisenchantmentInDeepShadow,
+    pub config_scarlet_proof: ConfigRate,
+    pub config_heart_of_the_furnace: ConfigRate,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -327,6 +329,8 @@ pub struct ArtifactConfigInterface {
     pub config_finale_of_the_deep_galleries: Option<ConfigFinaleOfTheDeepGalleries>,
     pub config_heavens_gift: Option<ConfigHeavensGift>,
     pub config_disenchantment_in_deep_shadow: Option<ConfigDisenchantmentInDeepShadow>,
+    pub config_scarlet_proof: Option<ConfigRate>,
+    pub config_heart_of_the_furnace: Option<ConfigRate>,
 }
 
 impl ArtifactConfigInterface {
@@ -373,6 +377,8 @@ impl ArtifactConfigInterface {
             config_realm_mirror_night: self.config_realm_mirror_night.unwrap_or_default(),
             config_heavens_gift: self.config_heavens_gift.unwrap_or_default(),
             config_disenchantment_in_deep_shadow: self.config_disenchantment_in_deep_shadow.unwrap_or_default(),
+            config_scarlet_proof: self.config_scarlet_proof.unwrap_or_default(),
+            config_heart_of_the_furnace: self.config_heart_of_the_furnace.unwrap_or_default(),
         }
     }
 }
@@ -409,6 +415,16 @@ impl ArtifactEffectConfigBuilder {
 
     pub fn disenchantment_in_deep_shadow(&mut self, rate: f64) -> &mut Self {
         self.config.config_disenchantment_in_deep_shadow.rate = rate;
+        self
+    }
+
+    pub fn scarlet_proof(&mut self, rate: f64) -> &mut Self {
+        self.config.config_scarlet_proof.rate = rate;
+        self
+    }
+
+    pub fn heart_of_the_furnace(&mut self, rate: f64) -> &mut Self {
+        self.config.config_heart_of_the_furnace.rate = rate;
         self
     }
 

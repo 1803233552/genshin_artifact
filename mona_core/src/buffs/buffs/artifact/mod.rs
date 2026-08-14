@@ -9,6 +9,7 @@ pub mod song_of_days_past;
 pub mod spin_moon_serenade;
 pub mod realm_mirror_night;
 pub mod heavens_gift;
+pub mod heart_of_the_furnace;
 
 pub use instructor::BuffInstructor4;
 pub use noblesse_oblige::BuffNoblesseOblige4;
@@ -21,3 +22,4 @@ pub use song_of_days_past::BuffSongOfDaysPast4;
 pub use spin_moon_serenade::BuffSpinMoonSerenade;
 pub use realm_mirror_night::BuffRealmMirrorNight;
 pub use heavens_gift::BuffHeavensGift4;
+pub use heart_of_the_furnace::BuffHeartOfTheFurnace4;

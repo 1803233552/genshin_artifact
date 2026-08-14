@@ -272,6 +272,18 @@ lazy_static! {
             ("UI_RelicIcon_20006_5", "6a0cf98d/565e8c41da8461607ffa137dfcbd6904"),
             ("UI_RelicIcon_20006_1", "6a0cf98d/c42aae4ce2d630ed9772d26024702554"),
             ("UI_RelicIcon_20006_3", "6a0cf98d/9ddda9f5ce2a9b32318a2040598cc8f1"),
+            // 血红之证
+            ("UI_RelicIcon_20007_4", "6a7ba976/80425abeeb96bfefbfcb2b49cd5339db"),
+            ("UI_RelicIcon_20007_2", "6a7ba976/f60c04735c5a36d349a2802b51e9b6fc"),
+            ("UI_RelicIcon_20007_5", "6a7ba976/f378887dafcdfd8b72457765732a0828"),
+            ("UI_RelicIcon_20007_1", "6a7ba976/d653c3aa684c882bbf09757f695ab533"),
+            ("UI_RelicIcon_20007_3", "6a7ba976/11eeed27d2d7fbb0ab34f03c87325688"),
+            // 炉火融炼之心
+            ("UI_RelicIcon_20008_4", "6a7ba976/09729586ce0f78f5111f9ee8d25eb431"),
+            ("UI_RelicIcon_20008_2", "6a7ba976/6d43279928ae731e4199ff123ecd210e"),
+            ("UI_RelicIcon_20008_5", "6a7ba976/0119db4ca0f7c650686e2da11b9c6a1d"),
+            ("UI_RelicIcon_20008_1", "6a7ba976/18d9f6208daf36d98d1a5f2ede22bc6b"),
+            ("UI_RelicIcon_20008_3", "6a7ba976/2aece34359e0f99802feced2f25ee01b"),
         ];
 
         data.into_iter().collect()

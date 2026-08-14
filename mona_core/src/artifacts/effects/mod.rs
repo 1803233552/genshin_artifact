@@ -125,11 +125,15 @@ pub mod aubade_of_morningstar_and_moon;
 pub mod a_day_carved_from_rising_winds;
 pub mod heavens_gift;
 pub mod disenchantment_in_deep_shadow;
+pub mod scarlet_proof;
+pub mod heart_of_the_furnace;
 
 pub use aubade_of_morningstar_and_moon::AubadeOfMorningstarAndMoon;
 pub use a_day_carved_from_rising_winds::ADayCarvedFromRisingWinds;
 pub use heavens_gift::HeavensGift;
 pub use disenchantment_in_deep_shadow::DisenchantmentInDeepShadow;
+pub use scarlet_proof::ScarletProof;
+pub use heart_of_the_furnace::HeartOfTheFurnace;
 
 pub fn get_effect<T: Attribute>(name: ArtifactSetName, config: &ArtifactEffectConfig, character: &Character<T>) -> Box<dyn ArtifactEffect<T>> {
     name.create_effect(config, &character.common_data)

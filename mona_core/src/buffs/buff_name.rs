@@ -252,4 +252,5 @@ pub enum BuffName {
     SymphonistOfScents,
     FracturedHalo,
     HeavensGift4,
+    HeartOfTheFurnace4,
 }

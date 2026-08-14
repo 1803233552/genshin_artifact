@@ -196,6 +196,7 @@ pub enum BuffConfig {
     SymphonistOfScents { refine: usize, rate: f64 },
     FracturedHalo { refine: usize, rate: f64 },
     HeavensGift4 { elements1: ConfigElements8Multi, elements2: ConfigElements8Multi, is_secret_arts: bool, rate: f64 },
+    HeartOfTheFurnace4 { rate: f64 },
 
     NoConfig,
 }

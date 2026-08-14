@@ -85,6 +85,8 @@ pub enum ArtifactSetName {
     ADayCarvedFromRisingWinds,
     HeavensGift,
     DisenchantmentInDeepShadow,
+    ScarletProof,
+    HeartOfTheFurnace,
 }
 
 impl ArtifactSetName {

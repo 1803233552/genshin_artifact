@@ -256,6 +256,7 @@ pub enum AttributeName {
 
     // 星烁反应 (Stellar Glimmer Reaction) 通用属性
     ElevateStellarGlimmerReaction, // 星烁反应伤害擢升，作用于全部星超导和星扩散伤害
+    EnhanceStellarGlimmerReaction, // 星烁反应增伤%，加入星超导和星扩散各自的增伤乘区
 }
 
 impl AttributeName {

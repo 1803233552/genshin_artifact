@@ -1179,6 +1179,7 @@ impl ComplicatedDamageBuilder {
     /// 星超导增伤组成（包含精通加成 6EM/(EM+2000)）
     fn get_enhance_stellarconduct_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         let mut comp = attribute.get_attribute_composition(AttributeName::EnhanceStellarConduct);
+        comp.merge(&attribute.get_attribute_composition(AttributeName::EnhanceStellarGlimmerReaction));
         let em = self.extra_em.sum() + attribute.get_em_all();
         if em > 0.0 {
             comp.add_value("精通", 6.0 * em / (em + 2000.0));
@@ -1201,6 +1202,7 @@ impl ComplicatedDamageBuilder {
     /// 星扩散增伤组成（包含精通加成 6EM/(EM+2000)）
     fn get_enhance_stellarswirl_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         let mut comp = attribute.get_attribute_composition(AttributeName::EnhanceStellarSwirl);
+        comp.merge(&attribute.get_attribute_composition(AttributeName::EnhanceStellarGlimmerReaction));
         let em = self.extra_em.sum() + attribute.get_em_all();
         if em > 0.0 {
             comp.add_value("精通", 6.0 * em / (em + 2000.0));

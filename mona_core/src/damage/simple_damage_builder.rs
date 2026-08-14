@@ -343,7 +343,8 @@ impl DamageBuilder for SimpleDamageBuilder {
         // 此处返回单个角色按自身属性计算的反应伤害，队伍 3/5、3/10、1/20、1/20 加权由队伍目标函数负责。
         let (stellarswirl_anemo_damage, stellarswirl_cryo_damage) = if element == Element::Anemo || element == Element::Cryo {
             let ss_base_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirlBase);
-            let ss_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirl);
+            let ss_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirl)
+                + attribute.get_value(AttributeName::EnhanceStellarGlimmerReaction);
             let elevate_ss = attribute.get_value(AttributeName::ElevateStellarSwirl);
             let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
             let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
@@ -596,7 +597,8 @@ impl DamageBuilder for SimpleDamageBuilder {
         // 伤害元素由触发技能决定：雷元素技能用雷抗，否则用冰抗（默认冰）
         let direct_stellarconduct_damage = if self.direct_stellarconduct_ratio > 0.0 {
             let sc_base_enhance = attribute.get_value(AttributeName::EnhanceStellarConductBase);
-            let sc_enhance = attribute.get_value(AttributeName::EnhanceStellarConduct);
+            let sc_enhance = attribute.get_value(AttributeName::EnhanceStellarConduct)
+                + attribute.get_value(AttributeName::EnhanceStellarGlimmerReaction);
             let elevate_sc = attribute.get_value(AttributeName::ElevateStellarConduct);
             let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
             let sc_extra_fixed_damage = attribute.get_value(AttributeName::StellarConductExtraFixedDmg);
@@ -638,7 +640,8 @@ impl DamageBuilder for SimpleDamageBuilder {
         // 伤害元素：暂沿用造成该直伤的技能元素；反应星扩散的风伤与冰伤需由独立分支计算
         let direct_stellarswirl_damage = if self.direct_stellarswirl_ratio > 0.0 {
             let ss_base_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirlBase);
-            let ss_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirl);
+            let ss_enhance = attribute.get_value(AttributeName::EnhanceStellarSwirl)
+                + attribute.get_value(AttributeName::EnhanceStellarGlimmerReaction);
             let elevate_ss = attribute.get_value(AttributeName::ElevateStellarSwirl);
             let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
             let ss_extra_fixed_damage = attribute.get_value(AttributeName::StellarSwirlExtraFixedDmg);

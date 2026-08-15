@@ -179,6 +179,10 @@ pub enum CharacterConfig {
         #[serde(default)] c1_team_stellar: bool,
         #[serde(default)] c6_elevate_active: bool,
     },
+    Alyosha {
+        #[serde(default)] hunter_precision_stacks: usize,
+        #[serde(default)] stellar_conduct_state: bool,
+    },
     YaeMiko {
         #[serde(default)] stellar_conduct_state: bool,
         #[serde(default)] sakura_level: f64,

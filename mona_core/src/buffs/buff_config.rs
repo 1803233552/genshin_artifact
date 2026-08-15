@@ -155,6 +155,7 @@ pub enum BuffConfig {
     NicoleC6 { rate: f64 },
     SandroneTalent1 { atk: f64 },
     SandroneC1,
+    AlyoshaHunterPrecision { skill_level: usize, stacks: usize, stellar_conduct: bool, c6: bool },
 
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },

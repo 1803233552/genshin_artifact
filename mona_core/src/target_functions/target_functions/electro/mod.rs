@@ -15,6 +15,7 @@ mod varesa_default;
 pub mod ineffa_default;
 pub mod flins_default;
 pub mod ororon_default;
+pub mod alyosha_default;
 
 pub use beidou_default::BeidouDefaultTargetFunction;
 pub use fischl_default::FischlDefaultTargetFunction;
@@ -33,4 +34,5 @@ pub use varesa_default::VaresaDefaultTargetFunction;
 pub use ineffa_default::IneffaDefaultTargetFunction;
 pub use flins_default::FlinsDefaultTargetFunction;
 pub use ororon_default::OroronDefaultTargetFunction;
+pub use alyosha_default::AlyoshaDefaultTargetFunction;
 pub use super::pyro::manekina_default::ManekinaElectroDefaultTargetFunction;

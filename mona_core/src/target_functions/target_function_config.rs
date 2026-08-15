@@ -102,5 +102,6 @@ pub enum TargetFunctionConfig {
     KaeyaDefault { melt_rate: f64 },
     AetherDendroDefault { spread_rate: f64 },
     SandroneDefault,
+    AlyoshaDefault,
     NoConfig,
 }

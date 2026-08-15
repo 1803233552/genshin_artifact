@@ -156,4 +156,5 @@ pub enum CharacterName {
     Lohen,
     Nicole,
     Sandrone,
+    Alyosha,
 }

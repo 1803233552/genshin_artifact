@@ -207,6 +207,7 @@ pub enum BuffName {
     NicoleC6,
     SandroneTalent1,
     SandroneC1,
+    AlyoshaHunterPrecision,
 
     // weapon
     FreedomSworn,

@@ -98,6 +98,26 @@
                     title="元素精通倍率"
                 ></damage-analysis-util>
                 <damage-analysis-util
+                    v-if="!hasExplicitStatScaling && damageType === 'direct_moonelectro' && directMoonElectroRatioState.length > 0"
+                    :arr="directMoonElectroRatioState"
+                    title="直伤月感电倍率"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="!hasExplicitStatScaling && damageType === 'direct_moonbloom' && directMoonbloomRatioState.length > 0"
+                    :arr="directMoonbloomRatioState"
+                    title="直伤月绽放倍率"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="!hasExplicitStatScaling && damageType === 'direct_stellarconduct' && directStellarConductRatioState.length > 0"
+                    :arr="directStellarConductRatioState"
+                    title="直伤星超导倍率"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="!hasExplicitStatScaling && damageType === 'direct_stellarswirl' && directStellarSwirlRatioState.length > 0"
+                    :arr="directStellarSwirlRatioState"
+                    title="直伤星扩散倍率"
+                ></damage-analysis-util>
+                <damage-analysis-util
                     v-if="extraDamageState.length > 0"
                     :arr="extraDamageState"
                     title="其他"
@@ -216,11 +236,6 @@
                 ></damage-analysis-util>
                 <damage-analysis-util
                     v-if="damageType === 'direct_moonelectro'"
-                    :arr="directMoonElectroRatioState"
-                    title="直伤月感电倍率"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_moonelectro'"
                     :arr="directMoonElectroExtraFixedState"
                     title="直伤月感电固定伤害"
                 ></damage-analysis-util>
@@ -326,11 +341,6 @@
                 ></damage-analysis-util>
                 <damage-analysis-util
                     v-if="damageType === 'direct_stellarconduct'"
-                    :arr="directStellarConductRatioState"
-                    title="直伤星超导倍率"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_stellarconduct'"
                     :arr="directStellarConductExtraFixedState"
                     title="直伤星超导固定伤害"
                 ></damage-analysis-util>
@@ -343,11 +353,6 @@
                     v-if="damageType === 'direct_stellarswirl' || isStellarSwirlReaction"
                     :arr="stellarSwirlBaseState"
                     title="星扩散基础提升%"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_stellarswirl'"
-                    :arr="directStellarSwirlRatioState"
-                    title="直伤星扩散倍率"
                 ></damage-analysis-util>
                 <damage-analysis-util
                     v-if="damageType === 'direct_stellarswirl'"
@@ -991,6 +996,13 @@ export default {
 
         emRatio() {
             return sum(this.emRatioState)
+        },
+
+        hasExplicitStatScaling() {
+            return this.atk * this.atkRatio
+                + this.def * this.defRatio
+                + this.hp * this.hpRatio
+                + this.em * this.emRatio > 0
         },
 
         extraDamage() {

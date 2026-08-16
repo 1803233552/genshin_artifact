@@ -78,6 +78,7 @@ pub struct DamageAnalysis {
     pub independent_multiplier: HashMap<String, f64>, // 独立乘区
     pub independent_damage_multiplier: HashMap<String, f64>, // 造成原本伤害%
     pub moon_reaction_damage_multiplier: HashMap<String, f64>, // 月曜反应-造成原本伤害%
+    pub stellar_glimmer_reaction_damage_multiplier: HashMap<String, f64>, // 星烁反应-造成原本伤害%
 
     pub def_minus: HashMap<String, f64>,
     pub def_penetration: HashMap<String, f64>,

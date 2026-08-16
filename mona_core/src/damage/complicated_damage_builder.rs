@@ -348,6 +348,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let elevate_stellarswirl = elevate_stellarswirl_comp.sum();
         let elevate_stellar_glimmer_reaction_comp = self.get_elevate_stellar_glimmer_reaction_composition(attribute);
         let elevate_stellar_glimmer_reaction = elevate_stellar_glimmer_reaction_comp.sum();
+        let stellar_glimmer_reaction_damage_multiplier_comp =
+            attribute.get_attribute_composition(AttributeName::StellarGlimmerReactionDamageMultiplier);
+        let stellar_glimmer_reaction_damage_multiplier =
+            1.0 + stellar_glimmer_reaction_damage_multiplier_comp.sum();
 
         // 月曜反应-造成原本伤害%
         let moon_reaction_dmg_mul = 1.0 + attribute.get_value(AttributeName::MoonReactionDamageMultiplier);
@@ -422,7 +426,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let base_damage = LEVEL_MULTIPLIER[character_level - 1]
                     * base_multiplier
                     * (1.0 + stellarswirl_base_enhance)
-                    * (1.0 + stellarswirl_enhance);
+                    * (1.0 + stellarswirl_enhance)
+                    * stellar_glimmer_reaction_damage_multiplier;
                 let reaction_res_minus = self.extra_res_minus.sum()
                     + attribute.get_enemy_res_minus(reaction_element, skill);
                 let resistance = enemy.get_resistance_ratio(reaction_element, reaction_res_minus);
@@ -733,7 +738,9 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * atk_value };
 
                 // stellarconduct_enhance 已包含精通加成 (6×EM)/(EM+2000)
-                let direct_stellarconduct_base_damage = self.direct_stellarconduct_base * final_stat_base * (1.0 + stellarconduct_base_enhance) * (1.0 + stellarconduct_enhance);
+                let direct_stellarconduct_base_damage = self.direct_stellarconduct_base * final_stat_base
+                    * (1.0 + stellarconduct_base_enhance) * (1.0 + stellarconduct_enhance)
+                    * stellar_glimmer_reaction_damage_multiplier;
 
                 let extra_fixed_damage = self.get_stellarconduct_extra_fixed_composition(attribute).sum();
                 let final_damage = direct_stellarconduct_base_damage + extra_fixed_damage;
@@ -777,7 +784,9 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * atk_value };
 
                 // stellarswirl_enhance 已包含精通加成 (6×EM)/(EM+2000)
-                let direct_stellarswirl_base_damage = self.direct_stellarswirl_base * final_stat_base * (1.0 + stellarswirl_base_enhance) * (1.0 + stellarswirl_enhance);
+                let direct_stellarswirl_base_damage = self.direct_stellarswirl_base * final_stat_base
+                    * (1.0 + stellarswirl_base_enhance) * (1.0 + stellarswirl_enhance)
+                    * stellar_glimmer_reaction_damage_multiplier;
 
                 let extra_fixed_damage = self.get_stellarswirl_extra_fixed_composition(attribute).sum();
                 let final_damage = direct_stellarswirl_base_damage + extra_fixed_damage;
@@ -882,6 +891,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             independent_multiplier: independent_multiplier_comp.0,
             independent_damage_multiplier: attribute.get_attribute_composition(AttributeName::IndependentDamageMultiplier).0,
             moon_reaction_damage_multiplier: attribute.get_attribute_composition(AttributeName::MoonReactionDamageMultiplier).0,
+            stellar_glimmer_reaction_damage_multiplier: stellar_glimmer_reaction_damage_multiplier_comp.0,
 
             melt_enhance: melt_enhance_comp.0,
             vaporize_enhance: vaporize_enhance_comp.0,
@@ -1004,6 +1014,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             independent_multiplier: HashMap::new(),
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
+            stellar_glimmer_reaction_damage_multiplier: HashMap::new(),
 
             bonus: HashMap::new(),
             critical: HashMap::new(),
@@ -1134,6 +1145,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             independent_multiplier: independent_multiplier_comp.0,
             independent_damage_multiplier: HashMap::new(),
             moon_reaction_damage_multiplier: HashMap::new(),
+            stellar_glimmer_reaction_damage_multiplier: HashMap::new(),
 
             bonus: HashMap::new(),
             critical: HashMap::new(),

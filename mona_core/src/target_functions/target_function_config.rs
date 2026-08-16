@@ -103,5 +103,6 @@ pub enum TargetFunctionConfig {
     AetherDendroDefault { spread_rate: f64 },
     SandroneDefault,
     AlyoshaDefault,
+    OdetteDefault,
     NoConfig,
 }

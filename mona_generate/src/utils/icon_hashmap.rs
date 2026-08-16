@@ -176,6 +176,7 @@ lazy_static! {
             ("Prune", "6a0cf98d/e1a65f12e336519381e38a4068d537d3"),
             ("Sandrone","6a44588e/417922ce01627959571b3355b9f462ac"),
             ("Alyosha", "6a7ba976/faa96b61235674d245e3134c4175f684"),
+            ("Odette", "6a7ba976/38c83cb1b5c605921b3d773d9e5dffc2"),
             // 武器
             ("AThousandBlazingSuns", "67c7f6c8/6e57c13f34e89eae3339461e4f1afe3f"),
             ("FangOfTheMountainKing", "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8"),

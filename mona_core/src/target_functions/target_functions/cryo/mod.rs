@@ -38,3 +38,5 @@ pub use super::pyro::manekina_default::ManekinaCryoDefaultTargetFunction;
 pub use lohen_default::LohenDefaultTargetFunction;
 pub mod sandrone_default;
 pub use sandrone_default::SandroneDefaultTargetFunction;
+pub mod odette_default;
+pub use odette_default::OdetteDefaultTargetFunction;

@@ -347,6 +347,8 @@ impl DamageBuilder for SimpleDamageBuilder {
                 + attribute.get_value(AttributeName::EnhanceStellarGlimmerReaction);
             let elevate_ss = attribute.get_value(AttributeName::ElevateStellarSwirl);
             let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
+            let stellar_glimmer_damage_multiplier = 1.0
+                + attribute.get_value(AttributeName::StellarGlimmerReactionDamageMultiplier);
             let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
             let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
             let em_multiplier = if em > 0.0 { 6.0 * em / (em + 2000.0) } else { 0.0 };
@@ -357,7 +359,8 @@ impl DamageBuilder for SimpleDamageBuilder {
                 let base_damage = LEVEL_MULTIPLIER[character_level - 1]
                     * base_multiplier
                     * (1.0 + ss_base_enhance)
-                    * (1.0 + em_multiplier + ss_enhance);
+                    * (1.0 + em_multiplier + ss_enhance)
+                    * stellar_glimmer_damage_multiplier;
                 let res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(reaction_element, skill);
                 let resistance = enemy.get_resistance_ratio(reaction_element, res_minus);
                 DamageResult {
@@ -601,6 +604,8 @@ impl DamageBuilder for SimpleDamageBuilder {
                 + attribute.get_value(AttributeName::EnhanceStellarGlimmerReaction);
             let elevate_sc = attribute.get_value(AttributeName::ElevateStellarConduct);
             let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
+            let stellar_glimmer_damage_multiplier = 1.0
+                + attribute.get_value(AttributeName::StellarGlimmerReactionDamageMultiplier);
             let sc_extra_fixed_damage = attribute.get_value(AttributeName::StellarConductExtraFixedDmg);
             let sc_crit_rate = attribute.get_value(AttributeName::CriticalStellarConduct);
             let sc_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarConduct);
@@ -612,7 +617,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             let stat_base = self.ratio_atk * atk + self.ratio_def * def + self.ratio_hp * hp + self.ratio_em * em;
             let final_stat_base = if stat_base > 0.0 { stat_base } else { self.direct_stellarconduct_ratio * atk };
 
-            let base_damage = self.direct_stellarconduct_base * final_stat_base * (1.0 + sc_base_enhance) * (1.0 + em_multiplier + sc_enhance);
+            let base_damage = self.direct_stellarconduct_base * final_stat_base * (1.0 + sc_base_enhance)
+                * (1.0 + em_multiplier + sc_enhance) * stellar_glimmer_damage_multiplier;
             let final_damage = base_damage + sc_extra_fixed_damage;
 
             // 伤害元素：雷元素技能用雷抗，否则用冰抗（默认冰）
@@ -644,6 +650,8 @@ impl DamageBuilder for SimpleDamageBuilder {
                 + attribute.get_value(AttributeName::EnhanceStellarGlimmerReaction);
             let elevate_ss = attribute.get_value(AttributeName::ElevateStellarSwirl);
             let elevate_stellar_glimmer = attribute.get_value(AttributeName::ElevateStellarGlimmerReaction);
+            let stellar_glimmer_damage_multiplier = 1.0
+                + attribute.get_value(AttributeName::StellarGlimmerReactionDamageMultiplier);
             let ss_extra_fixed_damage = attribute.get_value(AttributeName::StellarSwirlExtraFixedDmg);
             let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
             let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
@@ -655,7 +663,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             let stat_base = self.ratio_atk * atk + self.ratio_def * def + self.ratio_hp * hp + self.ratio_em * em;
             let final_stat_base = if stat_base > 0.0 { stat_base } else { self.direct_stellarswirl_ratio * atk };
 
-            let base_damage = self.direct_stellarswirl_base * final_stat_base * (1.0 + ss_base_enhance) * (1.0 + em_multiplier + ss_enhance);
+            let base_damage = self.direct_stellarswirl_base * final_stat_base * (1.0 + ss_base_enhance)
+                * (1.0 + em_multiplier + ss_enhance) * stellar_glimmer_damage_multiplier;
             let final_damage = base_damage + ss_extra_fixed_damage;
 
             // 伤害元素：沿用触发技能自身的元素属性

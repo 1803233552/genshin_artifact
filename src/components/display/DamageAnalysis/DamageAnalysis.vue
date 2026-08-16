@@ -150,33 +150,33 @@
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_moonelectro'" style="min-width: 100px">
-                    <div class="big-title quicken-region">直伤月感电基础</div>
+                    <div class="big-title quicken-region">直伤月感电基础倍率</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
-                        <span>{{ Math.round(3.0 * 100000) / 100000 }}倍</span>
+                        <span>{{ Math.round(3.0 * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_mooncrystallize'" style="min-width: 100px">
-                    <div class="big-title quicken-region">直伤月结晶基础</div>
+                    <div class="big-title quicken-region">直伤月结晶基础倍率</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
-                        <span>{{ Math.round(1.6 * 100000) / 100000 }}倍</span>
+                        <span>{{ Math.round(1.6 * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_stellarconduct'" style="min-width: 100px">
-                    <div class="big-title quicken-region">直伤星超导基础</div>
+                    <div class="big-title quicken-region">直伤星超导基础倍率</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
-                        <span>{{ Math.round(stellarConductBaseMultiplier * 1000) / 1000 }}倍</span>
+                        <span>{{ Math.round(stellarConductBaseMultiplier * 1000) / 1000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_stellarswirl'" style="min-width: 100px">
-                    <div class="big-title quicken-region">直伤星扩散基础</div>
+                    <div class="big-title quicken-region">直伤星扩散基础倍率</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
-                        <span>{{ Math.round(stellarSwirlBaseMultiplier * 1000) / 1000 }}倍</span>
+                        <span>{{ Math.round(stellarSwirlBaseMultiplier * 1000) / 1000 }}</span>
                     </div>
                 </div>
                 <div v-if="isStellarSwirlReaction" style="min-width: 100px">
                     <div class="big-title quicken-region">反应星扩散基础倍率</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
-                        <span>{{ stellarSwirlReactionBaseMultiplier }}倍</span>
+                        <span>{{ stellarSwirlReactionBaseMultiplier }}</span>
                     </div>
                 </div>
                 <damage-analysis-util
@@ -313,6 +313,11 @@
                     v-if="damageType === 'direct_stellarconduct'"
                     :arr="directStellarConductState"
                     title="直伤星超导增伤"
+                ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="(damageType === 'direct_stellarconduct' || damageType === 'direct_stellarswirl' || isStellarSwirlReaction) && stellarGlimmerReactionDamageMultiplierState.length > 0"
+                    :arr="stellarGlimmerReactionDamageMultiplierState"
+                    title="星烁反应-造成原本伤害%"
                 ></damage-analysis-util>
                 <damage-analysis-util
                     v-if="damageType === 'direct_stellarconduct'"
@@ -649,6 +654,7 @@ export default {
             directStellarSwirlExtraFixedState: [], // 直伤星扩散固定伤害状态
             elevateStellarSwirlState: [], // 星扩散整体增伤状态
             elevateStellarGlimmerReactionState: [], // 星烁反应伤害擢升状态（星超导/星扩散通用）
+            stellarGlimmerReactionDamageMultiplierState: [], // 星烁反应-造成原本伤害%状态
             criticalStellarSwirlState: [], // 星扩散专属暴击率状态
             criticalDamageStellarSwirlState: [], // 星扩散专属暴击伤害状态
             stellarSwirlVortexCoefficient: 1,
@@ -737,6 +743,7 @@ export default {
                 "directStellarSwirlExtraFixedState": "direct_stellarswirl_extra_fixed", // 直伤星扩散固定伤害映射
                 "elevateStellarSwirlState": "elevate_stellarswirl_compose", // 星扩散擢升映射（独立乘区）
                 "elevateStellarGlimmerReactionState": "elevate_stellar_glimmer_reaction_compose", // 星烁反应伤害擢升映射
+                "stellarGlimmerReactionDamageMultiplierState": "stellar_glimmer_reaction_damage_multiplier", // 星烁反应-造成原本伤害%映射
                 "criticalStellarSwirlState": "critical_stellarswirl", // 星扩散专属暴击率映射
                 "criticalDamageStellarSwirlState": "critical_damage_stellarswirl", // 星扩散专属暴击伤害映射
                 "stellarSwirlAnemoResMinusState": "stellarswirl_anemo_res_minus",
@@ -1062,6 +1069,10 @@ export default {
             return 1.0 + sum(this.moonReactionDamageMultiplierState)
         },
 
+        stellarGlimmerReactionDmgMul() {
+            return 1.0 + sum(this.stellarGlimmerReactionDamageMultiplierState)
+        },
+
         meltEnhance() {
             return sum(this.meltEnhanceState)
         },
@@ -1342,7 +1353,7 @@ export default {
             const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.em * totalRatio;
 
             // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%) * 月曜造成原本伤害%
-            const directMoonbloomBase = (statBase + baseDamageBonus) * 
+            const directMoonbloomBase = (statBase + baseDamageBonus) *
                 (1.0 + moonbloomBaseEnhance) * (1.0 + totalReactionEnhance) * (1.0 + moonbloomVeilEnhance) * this.moonReactionDmgMul
             
             // 额外提升 = EM × 额外倍率 + 固定额外伤害
@@ -1394,7 +1405,7 @@ export default {
             const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.em * totalRatio;
 
             // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%) * 月曜造成原本伤害%
-            const directMoonbloomBase = (statBase + baseDamageBonus) * 
+            const directMoonbloomBase = (statBase + baseDamageBonus) *
                 (1.0 + moonbloomBaseEnhance) * (1.0 + totalReactionEnhance) * (1.0 + moonbloomVeilEnhance) * this.moonReactionDmgMul
             
             // 额外提升 = EM × 额外倍率 + 固定额外伤害
@@ -1468,7 +1479,7 @@ export default {
             const extraFixedDamage = sum(this.directStellarConductExtraFixedState)
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio
             const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio
-            const baseDamage = this.stellarConductBaseMultiplier * statBase * (1.0 + baseEnhance) * (1.0 + stellarConductEnhance)
+            const baseDamage = this.stellarConductBaseMultiplier * statBase * (1.0 + baseEnhance) * (1.0 + stellarConductEnhance) * this.stellarGlimmerReactionDmgMul
             return baseDamage + extraFixedDamage
         },
 
@@ -1499,7 +1510,7 @@ export default {
             const extraFixedDamage = sum(this.directStellarSwirlExtraFixedState)
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio
             const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio
-            const baseDamage = this.stellarSwirlBaseMultiplier * statBase * (1.0 + baseEnhance) * (1.0 + stellarSwirlEnhance)
+            const baseDamage = this.stellarSwirlBaseMultiplier * statBase * (1.0 + baseEnhance) * (1.0 + stellarSwirlEnhance) * this.stellarGlimmerReactionDmgMul
             return baseDamage + extraFixedDamage
         },
 
@@ -1527,6 +1538,7 @@ export default {
                 * this.stellarSwirlReactionBaseMultiplier
                 * (1.0 + this.stellarSwirlBaseEnhance)
                 * (1.0 + sum(this.directStellarSwirlState))
+                * this.stellarGlimmerReactionDmgMul
         },
 
         damageStellarSwirlReaction() {

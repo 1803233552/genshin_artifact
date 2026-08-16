@@ -183,6 +183,12 @@ pub enum CharacterConfig {
         #[serde(default)] hunter_precision_stacks: usize,
         #[serde(default)] stellar_conduct_state: bool,
     },
+    Odette {
+        #[serde(default)] radiance_mode: usize,
+        #[serde(default)] marvelous_splendor_stacks: usize,
+        #[serde(default)] snow_swan_dream: bool,
+        #[serde(default)] solo_dance_double: bool,
+    },
     YaeMiko {
         #[serde(default)] stellar_conduct_state: bool,
         #[serde(default)] sakura_level: f64,

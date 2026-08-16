@@ -140,4 +140,5 @@ pub enum TargetFunctionName {
     AetherDendroDefault,
     SandroneDefault,
     AlyoshaDefault,
+    OdetteDefault,
 }

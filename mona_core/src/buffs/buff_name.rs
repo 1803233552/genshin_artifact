@@ -208,6 +208,7 @@ pub enum BuffName {
     SandroneTalent1,
     SandroneC1,
     AlyoshaHunterPrecision,
+    OdetteSupport,
 
     // weapon
     FreedomSworn,

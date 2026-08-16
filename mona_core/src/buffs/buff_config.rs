@@ -156,6 +156,15 @@ pub enum BuffConfig {
     SandroneTalent1 { atk: f64 },
     SandroneC1,
     AlyoshaHunterPrecision { skill_level: usize, stacks: usize, stellar_conduct: bool, c6: bool },
+    OdetteSupport {
+        atk: f64,
+        radiance_mode: usize,
+        marvelous_splendor_stacks: usize,
+        constellation: usize,
+        burst_level: usize,
+        snow_swan_dream: bool,
+        solo_dance_double: bool,
+    },
 
     FreedomSworn { refine: usize },
     SongOfBrokenPines { refine: usize },

@@ -42,6 +42,8 @@ pub use master_key::MasterKey;
 pub use gest_of_the_mighty_wolf::GestOfTheMightyWolf;
 pub use flame_forged_insight::FlameForgedInsight;
 pub use a_teaspoon_of_transcendence::ATeaspoonOfTranscendence;
+pub use forged_by_the_golden_melody::ForgedByTheGoldenMelody;
+pub use blade_of_atonement::BladeOfAtonement;
 
 pub mod wolfs_gravestone;
 pub mod skyward_pride;
@@ -87,3 +89,5 @@ mod master_key;
 mod gest_of_the_mighty_wolf;
 mod flame_forged_insight;
 mod a_teaspoon_of_transcendence;
+mod forged_by_the_golden_melody;
+mod blade_of_atonement;

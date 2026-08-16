@@ -66,6 +66,10 @@ pub enum WeaponName {
     MoonweaverDawn,
     SerenitysCall,
     LightbearingMoonshard,
+    HereticsMoltenBlade,
+    Emberwell,
+    WhitelakeFrostfeather,
+    ExaiphanesBlade,
 
     // claymore
     WolfsGravestone,
@@ -112,6 +116,8 @@ pub enum WeaponName {
     GestOfTheMightyWolf,
     FlameForgedInsight,
     ATeaspoonOfTranscendence,
+    ForgedByTheGoldenMelody,
+    BladeOfAtonement,
 
     // polearm
     EngulfingLightning,
@@ -155,6 +161,8 @@ pub enum WeaponName {
     SacrificersStaff,
     ProspectorsShovel,
     DisasterAndRemorse,
+    Frostbreath,
+    SongOfTheVigil,
     // catalyst
     LostPrayerToTheSacredWinds,
     SkywardAtlas,
@@ -208,6 +216,8 @@ pub enum WeaponName {
     BlackmarrowLantern,
     NocturnesCurtainCall,
     AngelosHeptades,
+    ClashOfKings,
+    EchoesOfTheHeart,
 
     // bows
     PolarStar,
@@ -258,4 +268,6 @@ pub enum WeaponName {
     SnareHook,
     DaybreakChronicles,
     GoldenFrostboundOath,
+    JadeVista,
+    CovenantOfFrostAndSnow,
 }

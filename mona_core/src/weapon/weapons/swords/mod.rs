@@ -51,6 +51,10 @@ pub use azurelight::Azurelight;
 pub use moonweaver_dawn::MoonweaverDawn;
 pub use serenitys_call::SerenitysCall;
 pub use lightbearing_moonshard::LightbearingMoonshard;
+pub use heretics_molten_blade::HereticsMoltenBlade;
+pub use emberwell::Emberwell;
+pub use whitelake_frostfeather::WhitelakeFrostfeather;
+pub use exaiphanes_blade::ExaiphanesBlade;
 
 pub mod mistsplitter_reforged;
 pub mod aquila_favonia;
@@ -105,3 +109,7 @@ mod azurelight;
 mod moonweaver_dawn;
 mod serenitys_call;
 pub mod lightbearing_moonshard;
+mod heretics_molten_blade;
+mod emberwell;
+mod whitelake_frostfeather;
+mod exaiphanes_blade;

@@ -225,6 +225,18 @@ lazy_static! {
             ("AngelosHeptades", "6a0cf98d/8bc74e76d3888a46a6279ba1a765978b"),
             ("DisasterAndRemorse", "6a0cf98d/fce1c32ef5e9cd3bd775dfdf5c0de06c"),
             ("ATeaspoonOfTranscendence","6a44588e/0ce22fa824865975f716bc620a24a0d8"),
+            ("HereticsMoltenBlade", "6a7ba976/87d27550c758abfcfe4295bf1feaa7f3"),
+            ("Emberwell", "6a7ba976/b994ba18cd4931b61958de51b5395d67"),
+            ("WhitelakeFrostfeather", "6a7ba976/8ddba75e7fec894e50aa646f1f0fe069"),
+            ("ExaiphanesBlade", "6a7ba976/8ec89cd8827583d02662704f5738efc8"),
+            ("ForgedByTheGoldenMelody", "6a7ba976/f3831aed5e415c960fe1b6ad8f6024e5"),
+            ("BladeOfAtonement", "6a7ba976/7f31b15690c0c7d5f3fc385b7ad0bf8d"),
+            ("Frostbreath", "6a7ba976/42f9925ccf0ed36513ab375d0ccd606f"),
+            ("SongOfTheVigil", "6a7ba976/1c4ebc0821298a77ebd8cf5ef487b871"),
+            ("ClashOfKings", "6a7ba976/741f589153ef2d22307233be14b00e12"),
+            ("EchoesOfTheHeart", "6a7ba976/93c5de39db16c894abaf1df56b710dd5"),
+            ("JadeVista", "6a7ba976/0f601bcd039f213598bb9d89842c982e"),
+            ("CovenantOfFrostAndSnow", "6a7ba976/2865b59789886b72f1a9a9bcf3e731de"),
             // 圣遗物
             // 深廊终曲
             ("UI_RelicIcon_15040_4", "67e3357c/7254abd4aa1d0d5ebd33f17f4ab0af83"),

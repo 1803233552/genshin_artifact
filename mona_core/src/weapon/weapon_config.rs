@@ -1,5 +1,9 @@
 use serde::{Deserialize, Serialize};
 
+fn default_exaiphanes_resonated_elements() -> usize {
+    7
+}
+
 #[derive(Serialize, Deserialize)]
 pub enum WeaponConfig {
     NoConfig,
@@ -42,6 +46,14 @@ pub enum WeaponConfig {
     MoonweaverDawn { max_energy: f64 },
     SerenitysCall { rate: f64, full_moon: bool },
     LightbearingMoonshard { extra_active: bool },
+    HereticsMoltenBlade { movement_rate: f64 },
+    Emberwell { reaction_active: bool, stellar_active: bool },
+    WhitelakeFrostfeather { stack: f64 },
+    ExaiphanesBlade {
+        active: bool,
+        #[serde(default = "default_exaiphanes_resonated_elements")]
+        resonated_elements: usize,
+    },
 
     // claymore
     WolfsGravestone { rate: f64 },
@@ -75,6 +87,8 @@ pub enum WeaponConfig {
     MasterKey { enable: bool, moon_state: u8 },
     GestOfTheMightyWolf { stack: f64, ritual_active: bool },
     ATeaspoonOfTranscendence { atk_active: bool, transcend_stacks: f64 },
+    ForgedByTheGoldenMelody { state: usize, counterpoint_active: bool },
+    BladeOfAtonement { reaction_active: bool, stellar_active: bool },
 
     // Polearm
     EngulfingLightning { rate: f64 },
@@ -105,6 +119,8 @@ pub enum WeaponConfig {
     SacrificersStaff { stack: f64 },
     ProspectorsShovel { moon_state: u8 },
     DisasterAndRemorse { rate_wushe: f64, rate_wuyu: f64, is_secret_arts: bool },
+    Frostbreath { active: bool },
+    SongOfTheVigil { stellar_active: bool },
     // Catalyst
     LostPrayerToTheSacredWinds { stack: f64 },
     MemoryOfDust { stack: f64, shield_rate: f64 },
@@ -144,6 +160,8 @@ pub enum WeaponConfig {
     BlackmarrowLantern { moon_state: u8 },
     NocturnesCurtainCall { sacred_wine_uptime: f64 },
     AngelosHeptades { shield_rate: f64 },
+    ClashOfKings { active: bool },
+    EchoesOfTheHeart { reaction_active: bool, stellar_active: bool },
 
     // bow
     PolarStar { stack: usize },
@@ -182,6 +200,8 @@ pub enum WeaponConfig {
     SnareHook { enable: bool, moon_state: u8 },
     DaybreakChronicles { #[serde(default)] rate: f64, #[serde(default)] magus: bool },
     GoldenFrostboundOath { #[serde(default)] rate: f64, #[serde(default)] rate2: f64 },
+    JadeVista { same_count: usize, diff_count: usize },
+    CovenantOfFrostAndSnow { active: bool },
 }
 
 impl Default for WeaponConfig {

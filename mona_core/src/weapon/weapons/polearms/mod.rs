@@ -39,6 +39,8 @@ pub use bloodsoaked_ruins::BloodsoakedRuins;
 pub use sacrificers_staff::SacrificersStaff;
 pub use prospectors_shovel::ProspectorsShovel;
 pub use disaster_and_remorse::DisasterAndRemorse;
+pub use frostbreath::Frostbreath;
+pub use song_of_the_vigil::SongOfTheVigil;
 
 pub mod engulfing_lightning;
 pub mod skyward_spine;
@@ -81,3 +83,5 @@ mod bloodsoaked_ruins;
 mod sacrificers_staff;
 mod prospectors_shovel;
 mod disaster_and_remorse;
+mod frostbreath;
+mod song_of_the_vigil;

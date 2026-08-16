@@ -189,7 +189,7 @@ impl CharacterTrait for Alyosha {
         ItemConfig {
             name: "hunter_precision_stacks",
             title: locale!(zh_cn: "猎者之准层数", en: "Hunter's Precision Stacks"),
-            config: ItemConfigType::Int { min: 0, max: 2, default: 1 },
+            config: ItemConfigType::Int { min: 0, max: 2, default: 2 },
         },
         ItemConfig {
             name: "stellar_conduct_state",

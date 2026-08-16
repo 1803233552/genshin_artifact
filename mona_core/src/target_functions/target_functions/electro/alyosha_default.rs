@@ -54,7 +54,10 @@ impl TargetFunction for AlyoshaDefaultTargetFunction {
     }
 
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
-        ArtifactEffectConfigBuilder::new().heart_of_the_furnace(1.0).build()
+        ArtifactEffectConfigBuilder::new()
+            .noblesse_oblige(1.0)
+            .heart_of_the_furnace(1.0)
+            .build()
     }
 
     fn target(

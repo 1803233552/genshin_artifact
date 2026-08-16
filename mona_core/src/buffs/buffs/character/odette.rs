@@ -85,7 +85,7 @@ impl BuffMeta for BuffOdetteSupport {
     #[cfg(not(target_family = "wasm"))]
     const META_DATA: BuffMetaData = BuffMetaData {
         name: BuffName::OdetteSupport,
-        name_locale: locale!(zh_cn: "奥黛塔-星烁支援", en: "Odette - Stellar Glimmer Support"),
+        name_locale: locale!(zh_cn: "奥黛塔-「凛冽之花」", en: "Odette - Frigid Flower"),
         image: BuffImage::Avatar(CharacterName::Odette),
         genre: BuffGenre::Character,
         description: Some(locale!(
@@ -100,7 +100,7 @@ impl BuffMeta for BuffOdetteSupport {
         ItemConfig {
             name: "atk",
             title: locale!(zh_cn: "奥黛塔攻击力", en: "Odette's ATK"),
-            config: ItemConfigType::Float { min: 0.0, max: 5000.0, default: 2000.0 },
+            config: ItemConfigType::Float { min: 0.0, max: 10000.0, default: 3000.0 },
         },
         ItemConfig {
             name: "radiance_mode",

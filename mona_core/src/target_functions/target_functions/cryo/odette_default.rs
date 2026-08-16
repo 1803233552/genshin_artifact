@@ -75,7 +75,11 @@ impl TargetFunction for OdetteDefaultTargetFunction {
     }
 
     fn get_default_artifact_config(&self, _team_config: &TeamQuantization) -> ArtifactEffectConfig {
-        ArtifactEffectConfigBuilder::new().build()
+        ArtifactEffectConfigBuilder::new()
+            .tenacity_of_the_millelith(1.0)
+            .heart_of_the_furnace(1.0)
+            .disenchantment_in_deep_shadow(1.0)
+            .build()
     }
 
     fn target(&self, attribute: &SimpleAttributeGraph2, character: &Character<SimpleAttributeGraph2>, _weapon: &Weapon<SimpleAttributeGraph2>, _artifacts: &[&Artifact], enemy: &Enemy) -> f64 {

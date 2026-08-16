@@ -283,7 +283,7 @@ impl CharacterTrait for Odette {
         ItemConfig {
             name: "marvelous_splendor_stacks",
             title: locale!(zh_cn: "华彩层数", en: "Marvelous Splendor Stacks"),
-            config: ItemConfigType::Int { min: 0, max: 6, default: 4 },
+            config: ItemConfigType::Int { min: 0, max: 6, default: 6 },
         },
         ItemConfig {
             name: "snow_swan_dream",

@@ -27,8 +27,8 @@ impl BuffMeta for BuffYaeMikoC1 {
         image: BuffImage::Avatar(CharacterName::YaeMiko),
         genre: BuffGenre::Character,
         description: Some(crate::common::i18n::locale!(
-            zh_cn: "八重神子命座1（辉映·星超导）：触发超导/星超导或造成星超导伤害后，队伍中附近的所有角色获得50%雷元素伤害加成和50%星超导伤害加成，持续8秒。",
-            en: "Yae C1 (Stellar Conduct): After triggering Superconduct/Stellar Conduct, nearby party members gain 50% Electro DMG Bonus and 50% Stellar Conduct DMG Bonus for 8s.",
+            zh_cn: "八重神子命座1（辉映·星超导）：八重神子触发超导/星超导反应或造成星超导反应伤害后，队伍中附近的角色获得50%雷元素伤害加成和50%星超导伤害加成，持续10秒，重复触发刷新持续时间。",
+            en: "Yae C1 (Stellar Conduct): After Yae Miko triggers Superconduct/Stellar Conduct or deals Stellar Conduct reaction DMG, nearby party members gain 50% Electro DMG Bonus and 50% Stellar Conduct DMG Bonus for 10s. Repeated triggers refresh the duration.",
         )),
         from: BuffFrom::Character(CharacterName::YaeMiko)
     };
@@ -59,8 +59,8 @@ impl BuffMeta for BuffYaeMikoC2 {
         image: BuffImage::Avatar(CharacterName::YaeMiko),
         genre: BuffGenre::Character,
         description: Some(crate::common::i18n::locale!(
-            zh_cn: "八重神子命座2（辉映·星超导）：杀生樱在场时，根据其位阶使场上角色的元素精通提升60/90/120/200点。",
-            en: "Yae C2 (Stellar Conduct): While Sesshou Sakura are on field, active characters gain 60/90/120/200 Elemental Mastery based on their level.",
+            zh_cn: "八重神子命座2（辉映·星超导）：杀生樱在场时，根据其位阶使八重神子与队伍中自己的当前场上角色的元素精通提升60/90/120/200点。",
+            en: "Yae C2 (Stellar Conduct): While Sesshou Sakura are on the field, Yae Miko and your own active character gain 60/90/120/200 Elemental Mastery based on the Sakura's level.",
         )),
         from: BuffFrom::Character(CharacterName::YaeMiko)
     };
@@ -109,7 +109,7 @@ impl BuffMeta for BuffYaeMikoC4 {
         genre: BuffGenre::Character,
         description: Some(crate::common::i18n::locale!(
             zh_cn: "八重神子命座4：杀生樱的落雷命中敌人后，队伍中附近的所有角色获得20%雷元素伤害加成，持续5秒。",
-            en: "八重神子命座4：杀生樱的落雷命中敌人后，队伍中附近的所有角色获得20%雷元素伤害加成，持续5秒。",
+            en: "Yae Miko C4: When Sesshou Sakura lightning hits an opponent, all nearby party members gain a 20% Electro DMG Bonus for 5s.",
         )),
         from: BuffFrom::Character(CharacterName::YaeMiko)
     };

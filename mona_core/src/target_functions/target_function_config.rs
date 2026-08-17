@@ -45,6 +45,7 @@ pub enum TargetFunctionConfig {
     XingqiuDefault { recharge_demand: f64 },
     XinyanDefault { recharge_demand: f64, damage_demand: f64 },
     YaeMikoDefault { recharge_requirement: f64, combo: usize, aggravate_rate: f64, hyperbloom_rate: f64 },
+    YaeMikoSakuraStellar,
     YelanDefault { recharge_demand: f64, vaporize_rate: f64 },
     YoimiyaDefault { vaporize_rate: f64, melt_rate: f64 },
     YunjinDefault { recharge_demand: f64 },

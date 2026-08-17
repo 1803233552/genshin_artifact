@@ -9,7 +9,7 @@ use crate::common::{ChangeAttribute, Element, SkillType, WeaponType};
 use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::damage::damage_builder::DamageBuilder;
 use crate::damage::DamageContext;
-use crate::target_functions::target_functions::YaeMikoDefaultTargetFunction;
+use crate::target_functions::target_functions::YaeMikoSakuraStellarTargetFunction;
 use crate::target_functions::TargetFunction;
 use crate::team::TeamQuantization;
 use crate::weapon::weapon_common_data::WeaponCommonData;
@@ -100,7 +100,8 @@ impl YaeMikoDamageEnum {
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
             E1 | E2 | E3 | E4 => SkillType::ElementalSkill,
             Q1 | Q2 => SkillType::ElementalBurst,
-            A1Lightning | A1LightningStellar | A4LightningBonus | A4LightningStellar => SkillType::ElementalSkill,
+            A4LightningBonus | A1LightningStellar | A4LightningStellar => SkillType::ElementalSkill,
+            A1Lightning => SkillType::NoneType,
         }
     }
 }
@@ -184,7 +185,7 @@ impl CharacterTrait for YaeMiko {
                 zh_cn: "辉映·星超导状态（处于极星辉域）",
                 en: "Stellar Conduct State (in Stellar Domain)"
             ),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "sakura_level",
@@ -249,7 +250,7 @@ impl CharacterTrait for YaeMiko {
             A1Lightning => { builder.add_atk_ratio("神篱之御荫：额外雷击", 0.40); },
             A1LightningStellar => { builder.add_direct_stellarconduct_ratio("神篱之御荫：额外雷击·星超导", 0.50); },
             A4LightningBonus => { builder.add_atk_ratio("祓所之讬宣：强化落雷", 0.80); },
-            A4LightningStellar => { builder.add_direct_stellarconduct_ratio("祓所之讬宣：落雷·星超导", 1.25); },
+            A4LightningStellar => { builder.add_direct_stellarconduct_ratio("祓所之讬宣：落雷·星超导", 2.0); },
         }
 
         if context.character_common_data.has_talent2 && skill_type == SkillType::ElementalSkill {
@@ -298,7 +299,7 @@ impl CharacterTrait for YaeMiko {
         }
     }
 
-    fn get_target_function_by_role(role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
-        unimplemented!()
+    fn get_target_function_by_role(_role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
+        Box::new(YaeMikoSakuraStellarTargetFunction)
     }
 }

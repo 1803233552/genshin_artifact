@@ -141,4 +141,5 @@ pub enum TargetFunctionName {
     SandroneDefault,
     AlyoshaDefault,
     OdetteDefault,
+    YaeMikoSakuraStellar,
 }

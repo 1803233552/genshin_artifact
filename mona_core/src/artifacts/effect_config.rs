@@ -22,6 +22,22 @@ impl Default for ConfigArchaicPetra {
 
 #[derive(Serialize, Deserialize)]
 #[derive(Debug, Clone)]
+pub struct ConfigViridescentVenerer {
+    pub element: Element,
+    pub rate: f64,
+}
+
+impl Default for ConfigViridescentVenerer {
+    fn default() -> Self {
+        ConfigViridescentVenerer {
+            element: Element::Electro,
+            rate: 0.0,
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct ConfigBlizzardStrayer {
     pub critical_bonus: f64,
 }
@@ -245,6 +261,7 @@ pub struct ArtifactEffectConfig {
     pub config_spin_moon_serenade: ConfigSpinMoonSerenade,
     pub config_realm_mirror_night: ConfigRealmMirrorNight,
     pub config_archaic_petra: ConfigArchaicPetra,
+    pub config_viridescent_venerer: ConfigViridescentVenerer,
     pub config_berserker: ConfigRate,
     pub config_blizzard_strayer: ConfigBlizzardStrayer,
     pub config_bloodstained_chivalry: ConfigRate,
@@ -293,6 +310,7 @@ pub struct ArtifactConfigInterface {
     pub config_spin_moon_serenade: Option<ConfigSpinMoonSerenade>,
     pub config_realm_mirror_night: Option<ConfigRealmMirrorNight>,
     pub config_archaic_petra: Option<ConfigArchaicPetra>,
+    pub config_viridescent_venerer: Option<ConfigViridescentVenerer>,
     pub config_berserker: Option<ConfigRate>,
     pub config_blizzard_strayer: Option<ConfigBlizzardStrayer>,
     pub config_bloodstained_chivalry: Option<ConfigRate>,
@@ -339,6 +357,7 @@ impl ArtifactConfigInterface {
             config_aubade_of_morningstar_and_moon: self.config_aubade_of_morningstar_and_moon.unwrap_or_default(),
             config_a_day_carved_from_rising_winds: self.config_a_day_carved_from_rising_winds.unwrap_or_default(),
             config_archaic_petra: self.config_archaic_petra.unwrap_or_default(),
+            config_viridescent_venerer: self.config_viridescent_venerer.unwrap_or_default(),
             config_berserker: self.config_berserker.unwrap_or_default(),
             config_blizzard_strayer: self.config_blizzard_strayer.unwrap_or(Default::default()),
             config_bloodstained_chivalry: self.config_bloodstained_chivalry.unwrap_or(Default::default()),
@@ -388,6 +407,12 @@ pub struct ArtifactEffectConfigBuilder {
 }
 
 impl ArtifactEffectConfigBuilder {
+    pub fn viridescent_venerer(&mut self, element: Element, rate: f64) -> &mut Self {
+        self.config.config_viridescent_venerer.element = element;
+        self.config.config_viridescent_venerer.rate = rate;
+        self
+    }
+
     pub fn spin_moon_serenade(&mut self, moon_state: u8, moon_reaction_bonus: u8) -> &mut Self {
         self.config.config_spin_moon_serenade.moon_state = moon_state;
         self.config.config_spin_moon_serenade.moon_reaction_bonus = moon_reaction_bonus;

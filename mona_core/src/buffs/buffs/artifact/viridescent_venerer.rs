@@ -9,13 +9,13 @@ use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::enemies::Enemy;
 
 pub struct BuffViridescentVenerer4 {
-    pub element: Element
+    pub element: Element,
 }
 
 impl<A: Attribute> Buff<A> for BuffViridescentVenerer4 {
     fn change_attribute(&self, attribute: &mut A) {
         let name = AttributeName::res_minus_name_by_element(self.element);
-        attribute.set_value_by(name, "BUFF: 翠绿之影4", 0.4);
+        attribute.set_value_by(name, "BUFF: 翠绿之影4·扩散减抗", 0.4);
     }
 }
 
@@ -30,8 +30,8 @@ impl BuffMeta for BuffViridescentVenerer4 {
         image: BuffImage::Artifact(ArtifactSetName::ViridescentVenerer),
         genre: BuffGenre::Artifact,
         description: Some(crate::common::i18n::locale!(
-            zh_cn: "根据扩散的元素类型，降低受到影响的敌人40%的对应元素抗性，持续10秒。",
-            en: "根据扩散的元素类型，降低受到影响的敌人40%的对应元素抗性，持续10秒。",
+            zh_cn: "根据扩散的元素类型，降低受到影响的敌人40%的对应元素抗性，持续10秒。对敌人触发星扩散反应时，也会降低其40%的冰元素抗性。同元素类型的抗性降低效果无法叠加。",
+            en: "Decreases affected opponents' corresponding Elemental RES by 40% for 10s based on the Swirled element. Triggering Stellar Swirl on an opponent also decreases their Cryo RES by 40%. RES reductions of the same Elemental Type cannot stack.",
         )),
         from: BuffFrom::Artifact(ArtifactSetName::ViridescentVenerer),
     };
@@ -51,11 +51,11 @@ impl BuffMeta for BuffViridescentVenerer4 {
     fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
         let element = match *b {
             BuffConfig::ViridescentVenerer4 { element } => element,
-            _ => Element::Electro
+            _ => Element::Electro,
         };
 
         Box::new(BuffViridescentVenerer4 {
-            element
+            element,
         })
     }
 }

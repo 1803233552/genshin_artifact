@@ -19,8 +19,8 @@
             :model-value="modelValue[resNameMap[ele]]"
             @update:modelValue="handleInput(ele, $event)"
             class="input"
-            :min="-1"
-            :max="1"
+            :min="-2"
+            :max="2"
             :step="0.1"
             :show-input="true"
         ></el-slider>

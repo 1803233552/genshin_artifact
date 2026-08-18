@@ -56,7 +56,14 @@ pub enum CharacterConfig {
         #[serde(default)] electro_charged_rate: f64,
         #[serde(default)] coordinated_attack_rate: f64 
     },
-    YumemizukiMizuki { talent2_rate: f64 },
+    YumemizukiMizuki {
+        #[serde(default)]
+        talent2_rate: f64,
+        #[serde(default)]
+        enhanced_state: bool,
+        #[serde(default)]
+        c1_reaction_active: bool,
+    },
     Iansan { talent1_rate: f64 },
     Varesa { talent1_rate: f64, talent2_stack: f64, passion: bool },
     Skirk { death_crossing_stacks: usize, team_has_hydro_cryo: bool, c2_atk_bonus: bool },

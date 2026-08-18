@@ -163,6 +163,8 @@ pub enum BuffName {
     YumemizukiMizukiC1,
     YumemizukiMizukiC2,
     YumemizukiMizukiC6,
+    YumemizukiMizukiE,
+    YumemizukiMizukiEnhancedEM,
     IansanTalent2,
     ChevreuseTalent1,
     ChevreuseTalent2,

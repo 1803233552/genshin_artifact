@@ -419,6 +419,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let (damage_stellarswirl_anemo, damage_stellarswirl_cryo) = if element == Element::Anemo || element == Element::Cryo {
             let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
             let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
+            let ss_extra_damage = attribute.get_value(AttributeName::StellarSwirlReactionExtraDmg);
             let total_crit_rate = (critical + ss_crit_rate).min(1.0);
             let total_crit_dmg = critical_damage + ss_crit_dmg + self.extra_critical_damage_stellarswirl.sum();
 
@@ -427,7 +428,8 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                     * base_multiplier
                     * (1.0 + stellarswirl_base_enhance)
                     * (1.0 + stellarswirl_enhance)
-                    * stellar_glimmer_reaction_damage_multiplier;
+                    * stellar_glimmer_reaction_damage_multiplier
+                    + ss_extra_damage;
                 let reaction_res_minus = self.extra_res_minus.sum()
                     + attribute.get_enemy_res_minus(reaction_element, skill);
                 let resistance = enemy.get_resistance_ratio(reaction_element, reaction_res_minus);
@@ -850,6 +852,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_stellarswirl_base_multiplier: self.direct_stellarswirl_base,
             direct_stellarswirl_ratio: self.direct_stellarswirl_ratio.0.clone(),
             direct_stellarswirl_extra_fixed: self.get_stellarswirl_extra_fixed_composition(attribute).0,
+            stellarswirl_reaction_extra_fixed: attribute.get_attribute_composition(AttributeName::StellarSwirlReactionExtraDmg).0,
             critical_stellarswirl: attribute.get_attribute_composition(AttributeName::CriticalStellarSwirl).0,
             critical_damage_stellarswirl: {
                 let mut comp = attribute.get_attribute_composition(AttributeName::CriticalDamageStellarSwirl);
@@ -1004,6 +1007,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_stellarswirl_base_multiplier: 1.0,
             direct_stellarswirl_ratio: HashMap::new(),
             direct_stellarswirl_extra_fixed: HashMap::new(),
+            stellarswirl_reaction_extra_fixed: HashMap::new(),
             critical_stellarswirl: HashMap::new(),
             critical_damage_stellarswirl: HashMap::new(),
             elevate_stellarswirl_compose: HashMap::new(),
@@ -1135,6 +1139,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_stellarswirl_base_multiplier: 1.0,
             direct_stellarswirl_ratio: HashMap::new(),
             direct_stellarswirl_extra_fixed: HashMap::new(),
+            stellarswirl_reaction_extra_fixed: HashMap::new(),
             critical_stellarswirl: HashMap::new(),
             critical_damage_stellarswirl: HashMap::new(),
             elevate_stellarswirl_compose: HashMap::new(),

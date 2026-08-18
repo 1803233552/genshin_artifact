@@ -164,6 +164,9 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
 
     // introduced by Yumemizuki Mizuki C1
     let swirl_extra_dmg = attribute.get_value(AttributeName::SwirlExtraDmg);
+    let swirl_crit_rate = attribute.get_value(AttributeName::CriticalSwirl).clamp(0.0, 1.0);
+    let swirl_crit_damage = attribute.get_value(AttributeName::CriticalDamageSwirl);
+    let swirl_crit_multiplier = 1.0 + swirl_crit_rate * swirl_crit_damage;
 
     let base_overload = get_transformative_base(level, TransformativeType::Overload);
     let base_superconduct = get_transformative_base(level, TransformativeType::Superconduct);
@@ -192,10 +195,10 @@ pub fn transformative_damage<A: Attribute>(level: usize, attribute: &A, enemy: &
     let res_ratio_physical = enemy.get_resistance_ratio(Element::Physical, res_physical);
     let res_ratio_dendro = enemy.get_resistance_ratio(Element::Dendro, res_dendro);
 
-    let dmg_swirl_pyro = (base_swirl * (1.0 + em_bonus + enhance_swirl_pyro) + swirl_extra_dmg) * res_ratio_pyro;
-    let dmg_swirl_cryo = (base_swirl * (1.0 + em_bonus + enhance_swirl_cryo) + swirl_extra_dmg) * res_ratio_cryo;
-    let dmg_swirl_electro = (base_swirl * (1.0 + em_bonus + enhance_swirl_electro) + swirl_extra_dmg) * res_ratio_electro;
-    let dmg_swirl_hydro = (base_swirl * (1.0 + em_bonus + enhance_swirl_hydro) + swirl_extra_dmg) * res_ratio_hydro;
+    let dmg_swirl_pyro = (base_swirl * (1.0 + em_bonus + enhance_swirl_pyro) + swirl_extra_dmg) * res_ratio_pyro * swirl_crit_multiplier;
+    let dmg_swirl_cryo = (base_swirl * (1.0 + em_bonus + enhance_swirl_cryo) + swirl_extra_dmg) * res_ratio_cryo * swirl_crit_multiplier;
+    let dmg_swirl_electro = (base_swirl * (1.0 + em_bonus + enhance_swirl_electro) + swirl_extra_dmg) * res_ratio_electro * swirl_crit_multiplier;
+    let dmg_swirl_hydro = (base_swirl * (1.0 + em_bonus + enhance_swirl_hydro) + swirl_extra_dmg) * res_ratio_hydro * swirl_crit_multiplier;
     let dmg_overload = base_overload * res_ratio_pyro * (1.0 + em_bonus + enhance_overload);
     let dmg_superconduct = base_superconduct * res_ratio_cryo * (1.0 + em_bonus + enhance_superconduct);
     let dmg_shatter = base_shatter * res_ratio_physical * (1.0 + em_bonus + enhance_shatter);
@@ -295,10 +298,12 @@ pub fn swirl_without_element<A: Attribute>(level: usize, attribute: &A, res_rati
     let enhance_swirl_base = attribute.get_value(AttributeName::EnhanceSwirlBase);
     let em = attribute.get_em_all();
     let em_bonus = get_em_bonus(em);
+    let crit_rate = attribute.get_value(AttributeName::CriticalSwirl).clamp(0.0, 1.0);
+    let crit_damage = attribute.get_value(AttributeName::CriticalDamageSwirl);
 
     let base = get_transformative_base(level, TransformativeType::SwirlPyro) as f64;
 
-    base * res_ratio * (1.0 + em_bonus + enhance_swirl_base)
+    base * res_ratio * (1.0 + em_bonus + enhance_swirl_base) * (1.0 + crit_rate * crit_damage)
 }
 
 /// 获取绽放反应的详细伤害构成（用于前端显示详细信息）

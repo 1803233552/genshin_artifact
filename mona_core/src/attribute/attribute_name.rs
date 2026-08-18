@@ -258,6 +258,10 @@ pub enum AttributeName {
     ElevateStellarGlimmerReaction, // 星烁反应伤害擢升，作用于全部星超导和星扩散伤害
     EnhanceStellarGlimmerReaction, // 星烁反应增伤%，加入星超导和星扩散各自的增伤乘区
     StellarGlimmerReactionDamageMultiplier, // 星烁反应-造成原本伤害%
+
+    CriticalSwirl, // 普通扩散专属暴击率
+    CriticalDamageSwirl, // 普通扩散专属暴击伤害
+    StellarSwirlReactionExtraDmg, // 反应星扩散额外固定伤害（乘法区之后）
 }
 
 impl AttributeName {

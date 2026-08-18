@@ -359,6 +359,11 @@
                     :arr="directStellarSwirlExtraFixedState"
                     title="直伤星扩散固定伤害"
                 ></damage-analysis-util>
+                <damage-analysis-util
+                    v-if="isStellarSwirlReaction && stellarSwirlReactionExtraFixedState.length > 0"
+                    :arr="stellarSwirlReactionExtraFixedState"
+                    title="其他"
+                ></damage-analysis-util>
             </div>
         </div>
         <div v-show="isDamage">
@@ -657,6 +662,7 @@ export default {
             stellarSwirlBaseMultiplierValue: 1.0, // 星扩散基础倍率
             directStellarSwirlRatioState: [], // 直伤星扩散倍率状态
             directStellarSwirlExtraFixedState: [], // 直伤星扩散固定伤害状态
+            stellarSwirlReactionExtraFixedState: [], // 反应星扩散固定伤害状态
             elevateStellarSwirlState: [], // 星扩散整体增伤状态
             elevateStellarGlimmerReactionState: [], // 星烁反应伤害擢升状态（星超导/星扩散通用）
             stellarGlimmerReactionDamageMultiplierState: [], // 星烁反应-造成原本伤害%状态
@@ -746,6 +752,7 @@ export default {
                 "stellarSwirlBaseState": "direct_stellarswirl_base_compose", // 星扩散基础提升%映射
                 "directStellarSwirlRatioState": "direct_stellarswirl_ratio", // 直伤星扩散倍率映射
                 "directStellarSwirlExtraFixedState": "direct_stellarswirl_extra_fixed", // 直伤星扩散固定伤害映射
+                "stellarSwirlReactionExtraFixedState": "stellarswirl_reaction_extra_fixed", // 反应星扩散固定伤害映射
                 "elevateStellarSwirlState": "elevate_stellarswirl_compose", // 星扩散擢升映射（独立乘区）
                 "elevateStellarGlimmerReactionState": "elevate_stellar_glimmer_reaction_compose", // 星烁反应伤害擢升映射
                 "stellarGlimmerReactionDamageMultiplierState": "stellar_glimmer_reaction_damage_multiplier", // 星烁反应-造成原本伤害%映射
@@ -854,8 +861,8 @@ export default {
         },
 
         showDirectStellarSwirlOption() {
-            // 仅显示直伤星扩散结果；反应星扩散·风和反应星扩散·冰不在此选项中
-            return (this.element === "Pyro" || this.element === "Hydro" || this.element === "Electro" || this.element === "Cryo") && this.isDamage && this.directStellarSwirlRatioState.length > 0
+            // 仅显示直伤星扩散结果；反应星扩散结果使用独立选项
+            return this.isDamage && this.directStellarSwirlRatioState.length > 0
         },
 
         showStellarSwirlReactionOption() {
@@ -1546,11 +1553,13 @@ export default {
         },
 
         baseDamageStellarSwirlReaction() {
-            return LEVEL_MULTIPLIER[this.characterLevel - 1]
+            const baseDamage = LEVEL_MULTIPLIER[this.characterLevel - 1]
                 * this.stellarSwirlReactionBaseMultiplier
                 * (1.0 + this.stellarSwirlBaseEnhance)
                 * (1.0 + sum(this.directStellarSwirlState))
                 * this.stellarGlimmerReactionDmgMul
+            return baseDamage
+                + sum(this.stellarSwirlReactionExtraFixedState)
         },
 
         damageStellarSwirlReaction() {

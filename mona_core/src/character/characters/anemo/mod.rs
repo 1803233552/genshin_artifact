@@ -31,7 +31,7 @@ pub use lynette::Lynette;
 pub use xianyun::Xianyun;
 pub use chasca::Chasca;
 pub use lanyan::Lanyan;
-pub use yumemizuki_mizuki::YumemizukiMizuki;
+pub use yumemizuki_mizuki::{YumemizukiMizuki, YUMEMIZUKI_MIZUKI_SKILL};
 pub use ifa::Ifa;
 pub use jahoda::Jahoda;
 pub use manekina_anemo::ManekinaAnemo;

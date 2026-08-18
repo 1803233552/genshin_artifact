@@ -1,13 +1,11 @@
-use crate::attribute::{Attribute, AttributeName, AttributeCommon};
+use crate::attribute::{Attribute, AttributeCommon, AttributeName};
 use crate::character::{CharacterConfig, CharacterName, CharacterStaticData};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::character::character_sub_stat::CharacterSubStatFamily;
-use crate::character::characters::arlecchino::ArlecchinoDamageEnum;
-use crate::character::characters::arlecchino::ArlecchinoDamageEnum::{Plunging1, Plunging2, Plunging3};
-use crate::character::macros::{damage_enum, damage_ratio, skill_map, skill_type};
+use crate::character::macros::{damage_enum, skill_map};
 use crate::character::skill_config::CharacterSkillConfig;
 use crate::character::traits::{CharacterSkillMap, CharacterSkillMapItem, CharacterTrait};
-use crate::common::{ChangeAttribute, Element, SkillType, StatName, WeaponType};
+use crate::common::{ChangeAttribute, Element, SkillType, WeaponType};
 use crate::common::i18n::{locale, hit_n_dmg, plunging_dmg, charged_dmg};
 use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::damage::damage_builder::DamageBuilder;
@@ -55,6 +53,9 @@ pub const YUMEMIZUKI_MIZUKI_SKILL: YumemizukiMizukiSkillType = YumemizukiMizukiS
 struct YumemizukiMizukiEffect {
     pub talent2_rate: f64,
     pub e_bonus: f64,
+    pub enhanced_state: bool,
+    pub c1_reaction_active: bool,
+    pub constellation: i32,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for YumemizukiMizukiEffect {
@@ -71,13 +72,117 @@ impl<A: Attribute> ChangeAttribute<A> for YumemizukiMizukiEffect {
 
         for target in targets {
             let e_bonus = self.e_bonus;
-            attribute.add_edge1(
+            attribute.add_edge2(
                 AttributeName::ElementalMastery,
+                AttributeName::ElementalMasteryExtra,
                 target,
-                Box::new(move |em, _| em * e_bonus),
-                Box::new(move |grad, _, _| (grad * e_bonus, 0.0)),
+                Box::new(move |em, em_extra| (em + em_extra) * e_bonus),
+                Box::new(move |grad, _, _| {
+                    let em_grad = grad * e_bonus;
+                    (em_grad, em_grad)
+                }),
                 "梦见月瑞希E技能被动"
             );
+        }
+
+        let stellar_swirl_bonus = self.e_bonus * 0.1;
+        attribute.add_edge2(
+            AttributeName::ElementalMastery,
+            AttributeName::ElementalMasteryExtra,
+            AttributeName::EnhanceStellarSwirl,
+            Box::new(move |em, em_extra| (em + em_extra) * stellar_swirl_bonus),
+            Box::new(move |grad, _, _| {
+                let em_grad = grad * stellar_swirl_bonus;
+                (em_grad, em_grad)
+            }),
+            "梦见月瑞希E技能：星扩散增伤"
+        );
+
+        if self.enhanced_state {
+            attribute.add_edge1(
+                AttributeName::ElementalMastery,
+                AttributeName::ElementalMasteryExtra,
+                Box::new(|em, _| em * 0.1),
+                Box::new(|grad, _, _| (grad * 0.1, 0.0)),
+                "梦见月瑞希天赋「廓然梦生」"
+            );
+
+            if self.constellation >= 2 {
+                for target in [
+                    AttributeName::ResMinusPyro,
+                    AttributeName::ResMinusHydro,
+                    AttributeName::ResMinusCryo,
+                    AttributeName::ResMinusElectro,
+                    AttributeName::ResMinusAnemo,
+                ] {
+                    attribute.set_value_by(target, "梦见月瑞希二命：梦浮减抗", 0.20);
+                }
+            }
+        }
+
+        if self.constellation >= 1 && self.c1_reaction_active {
+            attribute.add_edge1(
+                AttributeName::ElementalMastery,
+                AttributeName::SwirlExtraDmg,
+                Box::new(|em, _| em * 11.0),
+                Box::new(|grad, _, _| (grad * 11.0, 0.0)),
+                "梦见月瑞希一命：二十三夜待·扩散"
+            );
+            attribute.add_edge1(
+                AttributeName::ElementalMasteryExtra,
+                AttributeName::SwirlExtraDmg,
+                Box::new(|em, _| em * 11.0),
+                Box::new(|grad, _, _| (grad * 11.0, 0.0)),
+                "梦见月瑞希一命：二十三夜待·扩散（额外精通）"
+            );
+            attribute.add_edge1(
+                AttributeName::ElementalMastery,
+                AttributeName::StellarSwirlReactionExtraDmg,
+                Box::new(|em, _| em * 5.5),
+                Box::new(|grad, _, _| (grad * 5.5, 0.0)),
+                "梦见月瑞希一命：二十三夜待·星扩散"
+            );
+            attribute.add_edge1(
+                AttributeName::ElementalMasteryExtra,
+                AttributeName::StellarSwirlReactionExtraDmg,
+                Box::new(|em, _| em * 5.5),
+                Box::new(|grad, _, _| (grad * 5.5, 0.0)),
+                "梦见月瑞希一命：二十三夜待·星扩散（额外精通）"
+            );
+        }
+
+        if self.constellation >= 6 {
+            attribute.set_value_by(AttributeName::CriticalSwirl, "梦见月瑞希六命：扩散暴击率", 0.30);
+            attribute.set_value_by(AttributeName::CriticalDamageSwirl, "梦见月瑞希六命：扩散暴击伤害", 1.00);
+            attribute.set_value_by(AttributeName::CriticalStellarSwirl, "梦见月瑞希六命：星扩散暴击率", 0.10);
+            attribute.set_value_by(AttributeName::CriticalDamageStellarSwirl, "梦见月瑞希六命：星扩散暴击伤害", 0.20);
+
+            if self.enhanced_state {
+                attribute.add_edge2(
+                    AttributeName::ElementalMastery,
+                    AttributeName::ElementalMasteryExtra,
+                    AttributeName::CriticalBase,
+                    Box::new(|em, em_extra| (((em + em_extra) - 500.0).max(0.0) * 0.0004).min(0.20)),
+                    Box::new(|grad, em, em_extra| {
+                        let value = (((em + em_extra) - 500.0).max(0.0) * 0.0004).min(0.20);
+                        let em_grad = if value <= 0.0 || value >= 0.20 { 0.0 } else { grad * 0.0004 };
+                        (em_grad, em_grad)
+                    }),
+                    "梦见月瑞希六命：精通转暴击率"
+                );
+                attribute.add_edge2(
+                    AttributeName::ElementalMastery,
+                    AttributeName::ElementalMasteryExtra,
+                    AttributeName::CriticalDamageBase,
+                    Box::new(|em, em_extra| (((em + em_extra) - 500.0).max(0.0) * 0.0016).min(0.80)),
+                    Box::new(|grad, em, em_extra| {
+                        let value = (((em + em_extra) - 500.0).max(0.0) * 0.0016).min(0.80);
+                        let em_grad = if value <= 0.0 || value >= 0.80 { 0.0 } else { grad * 0.0016 };
+                        (em_grad, em_grad)
+                    }),
+                    "梦见月瑞希六命：精通转暴击伤害"
+                );
+            }
         }
     }
 }
@@ -97,6 +202,10 @@ damage_enum!(
     Q1
     Q2
     QHeal
+    C4ExtraHeal
+    TalentStellarSwirl
+    C1StellarSwirl
+    TalentEnhancedAttack
 );
 
 impl YumemizukiMizukiDamageEnum {
@@ -107,9 +216,10 @@ impl YumemizukiMizukiDamageEnum {
             Charged => SkillType::ChargedAttack,
             Plunging1 => SkillType::PlungingAttackInAction,
             Plunging2 | Plunging3 => SkillType::PlungingAttackOnGround,
-            E1 | E2 => SkillType::ElementalSkill,
+            E1 | E2 | TalentEnhancedAttack => SkillType::ElementalSkill,
             C1Extra => SkillType::ElementalSkill,
-            Q1 | Q2 | QHeal => SkillType::ElementalBurst
+            Q1 | Q2 | QHeal | C4ExtraHeal => SkillType::ElementalBurst,
+            TalentStellarSwirl | C1StellarSwirl => SkillType::NoneType,
         }
     }
 }
@@ -165,13 +275,17 @@ impl CharacterTrait for YumemizukiMizuki {
             YumemizukiMizukiDamageEnum
             E1 locale!(zh_cn: "技能伤害", en: "Skill DMG")
             E2 locale!(zh_cn: "持续攻击伤害", en: "Continuous Attack DMG")
+            TalentEnhancedAttack locale!(zh_cn: "廓然梦生：强化持续攻击", en: "Unclouded Dream: Enhanced Continuous Attack")
+            TalentStellarSwirl locale!(zh_cn: "廓然梦生：额外星扩散伤害", en: "Unclouded Dream: Additional Stellar Swirl DMG")
             C1Extra locale!(zh_cn: "一命：二十三夜待额外风伤", en: "C1: Extra Anemo DMG")
+            C1StellarSwirl locale!(zh_cn: "一命：二十三夜待额外星扩散伤害", en: "C1: Additional Stellar Swirl DMG")
         ),
         skill3: skill_map!(
             YumemizukiMizukiDamageEnum
             Q1 locale!(zh_cn: "技能伤害", en: "Skill DMG")
-            Q1 locale!(zh_cn: "梦念冲击波伤害", en: "Munen Shockwave DMG")
+            Q2 locale!(zh_cn: "梦念冲击波伤害", en: "Munen Shockwave DMG")
             QHeal locale!(zh_cn: "拾取点心回复生命值", en: "Snack Pick-Up HP Regeneration")
+            C4ExtraHeal locale!(zh_cn: "四命：额外治疗量", en: "C4: Additional Healing")
         ),
     };
 
@@ -184,6 +298,22 @@ impl CharacterTrait for YumemizukiMizuki {
                 en: "Talent 2 Rate"
             ),
             config: ItemConfigType::Float { min: 0.0, max: 1.0, default: 0.0 }
+        },
+        ItemConfig {
+            name: "enhanced_state",
+            title: locale!(
+                zh_cn: "强化状态（辉映·星扩散）",
+                en: "Buffed State (Radiance: Stellar Swirl)"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        },
+        ItemConfig {
+            name: "c1_reaction_active",
+            title: locale!(
+                zh_cn: "一命「二十三夜待」生效",
+                en: "C1 Twenty-Three Nights' Awaiting Active"
+            ),
+            config: ItemConfigType::Bool { default: true }
         }
     ]);
 
@@ -204,8 +334,15 @@ impl CharacterTrait for YumemizukiMizuki {
             return builder.heal(&context.attribute);
         }
 
+        if s == C4ExtraHeal {
+            builder.add_em_ratio("四命：额外治疗", 2.66);
+            return builder.heal(&context.attribute);
+        }
+
         if s == C1Extra {
-            builder.add_em_ratio("一命：二十三夜待额外攻击", 10.0);
+            if context.character_common_data.constellation >= 1 {
+                builder.add_em_ratio("一命：二十三夜待额外攻击", 10.0);
+            }
             return builder.damage(
                 &context.attribute,
                 &context.enemy,
@@ -215,6 +352,51 @@ impl CharacterTrait for YumemizukiMizuki {
                 fumo
             );
         }
+
+        if s == C1StellarSwirl {
+            if context.character_common_data.constellation >= 1 {
+                builder.add_em_ratio("一命：二十三夜待额外星扩散伤害", 4.0);
+                builder.add_direct_stellarswirl_ratio("一命：二十三夜待额外星扩散伤害", 4.0);
+            }
+            return builder.damage(
+                &context.attribute,
+                &context.enemy,
+                Element::Anemo,
+                SkillType::NoneType,
+                context.character_common_data.level,
+                fumo
+            );
+        }
+
+        if s == TalentEnhancedAttack {
+            builder.add_atk_ratio("持续攻击技能倍率", YUMEMIZUKI_MIZUKI_SKILL.e_dmg2[s2]);
+            builder.add_em_ratio(
+                "廓然梦生：基础伤害提升",
+                10.0,
+            );
+            return builder.damage(
+                &context.attribute,
+                &context.enemy,
+                Element::Anemo,
+                SkillType::ElementalSkill,
+                context.character_common_data.level,
+                fumo
+            );
+        }
+
+        if s == TalentStellarSwirl {
+            builder.add_em_ratio("辉映·星扩散额外伤害", 10.0);
+            builder.add_direct_stellarswirl_ratio("辉映·星扩散额外伤害", 10.0);
+            return builder.damage(
+                &context.attribute,
+                &context.enemy,
+                Element::Anemo,
+                SkillType::NoneType,
+                context.character_common_data.level,
+                fumo
+            );
+        }
+
 
         let rate = match s {
             Normal1 => YUMEMIZUKI_MIZUKI_SKILL.normal_dmg1[s1],
@@ -244,19 +426,22 @@ impl CharacterTrait for YumemizukiMizuki {
 
     fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
         match *config {
-            CharacterConfig::YumemizukiMizuki { talent2_rate } => {
-                let s2 = common_data.skill2;
+            CharacterConfig::YumemizukiMizuki { talent2_rate, enhanced_state, c1_reaction_active } => {
+                let (_, s2, _) = common_data.get_3_skill();
                 let e_bonus = YUMEMIZUKI_MIZUKI_SKILL.e_bonus[s2];
                 Some(Box::new(YumemizukiMizukiEffect {
                     talent2_rate,
-                    e_bonus
+                    e_bonus,
+                    enhanced_state,
+                    c1_reaction_active,
+                    constellation: common_data.constellation,
                 }))
             },
             _ => None
         }
     }
 
-    fn get_target_function_by_role(role_index: usize, team: &TeamQuantization, c: &CharacterCommonData, w: &WeaponCommonData) -> Box<dyn TargetFunction> {
-        unimplemented!()
+    fn get_target_function_by_role(_role_index: usize, _team: &TeamQuantization, _c: &CharacterCommonData, _w: &WeaponCommonData) -> Box<dyn TargetFunction> {
+        Box::new(crate::target_functions::target_functions::YumemizukiMizukiDefaultTargetFunction)
     }
 }

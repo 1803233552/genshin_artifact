@@ -1449,6 +1449,45 @@ interface TargetFunctionDSLInfo {
 
 const targetFunctionDSLs = ref<TargetFunctionDSLInfo[]>([
     {
+        charName: 'Odette',
+        charChs: '奥黛塔',
+        title: '破晓终奏',
+        description: '最大化破晓终奏星超导期望伤害。可通过 polestar_field_stacks 设置极星辉域层数，来调整到对应的星超导基础倍率。',
+        code: `// 奥黛塔 - 破晓终奏
+// 默认目标：破晓终奏星超导期望伤害
+// polestar_field_stacks：极星辉域层数，范围 0-12
+
+    dmg coda = Odette.CodaStellarConduct({
+    polestar_field_stacks: 0.0
+    })
+
+result = coda.direct_stellarconduct.e`
+    },
+    {
+        charName: 'Alyosha',
+        charChs: '阿罗夏',
+        title: '守猎进踞',
+        description: '最大化一次元素战技与完整元素爆发期间的伤害及治疗总量。默认按0-1命的7次攻击计算；二命及以上将 attack_count 改为10，四命及以上将 c4_enabled 改为1。',
+        code: `// 阿罗夏 - 守猎进踞
+// 默认目标：一次元素战技 + 完整元素爆发期间的伤害与治疗总量
+// 0-1命：attack_count = 7，c4_enabled = 0
+// 2-3命：attack_count = 10，c4_enabled = 0
+// 4命及以上：attack_count = 10，c4_enabled = 1
+
+attack_count = 7
+c4_enabled = 0
+
+dmg e = Alyosha.EPress
+dmg field = Alyosha.QField
+dmg tugarin = Alyosha.QTugarin
+dmg heal = Alyosha.QTugarinHeal
+dmg c4_heal = Alyosha.C4TugarinHeal
+
+result = e.normal.e
+       + attack_count * (field.normal.e + tugarin.normal.e)
+       + attack_count * (heal.normal.e + c4_heal.normal.e * c4_enabled)`
+    },
+    {
         charName: 'Nicole',
         charChs: '尼可',
         title: '喧寂于心',
@@ -1650,6 +1689,26 @@ burst_total = burst1.normal.e + burst2.normal.e
 
 // 计算总期望伤害
 result = skill_total + illusion_total + burst_total`
+    },
+    {
+        charName: 'YaeMiko',
+        charChs: '八重神子',
+        title: '杀生樱·星超导',
+        description: '三次杀生樱伤害与一次「祓所之讬宣：落雷·星超导」的总期望伤害。默认使用叁阶杀生樱；二命及以上将 c2_enabled 改为 1，切换为肆阶杀生樱。',
+        code: `// 八重神子 - 杀生樱·星超导
+// 目标：杀生樱伤害 ×3 + 祓所之讬宣：落雷·星超导
+// 0-1命：c2_enabled = 0，使用叁阶杀生樱
+// 2命及以上：c2_enabled = 1，使用肆阶杀生樱
+
+c2_enabled = 0
+
+dmg sakura3 = YaeMiko.E3
+dmg sakura4 = YaeMiko.E4
+dmg stellar = YaeMiko.A4LightningStellar
+
+sakura = select(c2_enabled > 0, sakura4.normal.e, sakura3.normal.e)
+
+result = sakura * 3 + stellar.direct_stellarconduct.e`
     },
     {
         charName: 'Ganyu',

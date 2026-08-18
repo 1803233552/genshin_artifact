@@ -347,7 +347,7 @@ impl CharacterTrait for Sandrone {
                 }
             },
             ChargedRayStellar => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("重击冷凝射线·星超导伤害", SANDRONE_SKILL.charged_ray_stellar[s1]);
                 if c2_ray_crit_dmg > 0.0 {
                     builder.add_extra_critical_damage_stellarconduct("二命：回望镜中", c2_ray_crit_dmg);
@@ -359,22 +359,22 @@ impl CharacterTrait for Sandrone {
             Plunging3 => { builder.add_atk_ratio("高空坠地冲击伤害", SANDRONE_SKILL.plunging_dmg3[s1]); },
             SkillPrism => { builder.add_atk_ratio("棱晶弹伤害", SANDRONE_SKILL.prism_bomb[s2]); },
             SkillPrismStellar => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("棱晶弹·星超导伤害", SANDRONE_SKILL.prism_bomb_stellar[s2] * prism_stellar_mult);
             },
             BurstBombard => { builder.add_atk_ratio("轰炸伤害（3段）", SANDRONE_SKILL.burst_bombard[s3] * 3.0); },
             BurstBeam => { builder.add_atk_ratio("聚能光束伤害", SANDRONE_SKILL.burst_beam[s3] * beam_tactics_mult); },
             BurstBeamStellar => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("聚能光束·星超导伤害", SANDRONE_SKILL.burst_beam_stellar[s3] * beam_tactics_mult);
             },
             C4Resonator => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("四命：棱晶谐振炮", 1.25);
             },
             C6Cluster => { builder.add_atk_ratio("六命：集束型冷凝射线（单段）", 1.0); },
             C6ClusterStellar => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("六命：集束型冷凝射线·星超导（单段）", 0.80);
             },
         }

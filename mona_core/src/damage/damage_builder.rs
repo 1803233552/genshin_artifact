@@ -70,6 +70,8 @@ pub trait DamageBuilder {
 
     fn set_direct_stellarconduct_base(&mut self, value: f64);
 
+    fn add_direct_stellarconduct_base_bonus(&mut self, key: &str, value: f64);
+
     fn add_direct_stellarswirl_ratio(&mut self, key: &str, value: f64);
 
     fn add_extra_critical_damage_stellarswirl(&mut self, key: &str, value: f64);
@@ -77,6 +79,8 @@ pub trait DamageBuilder {
     fn set_direct_stellarswirl_base(&mut self, value: f64);
 
     fn set_stellarswirl_vortex_coefficient(&mut self, value: f64);
+
+    fn add_stellarswirl_reaction_cryo_base_bonus(&mut self, key: &str, value: f64);
 
     fn set_grass_count(&mut self, count: f64);
 

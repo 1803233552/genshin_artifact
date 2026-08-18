@@ -33,6 +33,8 @@ pub enum BuffName {
     CustomElementalBonus,
     IndependentDamageMultiplier,
     MoonReactionDamageMultiplier,
+    StellarConductBaseMultiplier,
+    StellarSwirlReactionCryoBaseMultiplier,
 
     // character
     AlbedoTalent2,

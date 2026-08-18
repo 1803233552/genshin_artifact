@@ -44,12 +44,14 @@ pub struct SimpleDamageBuilder {
 
     pub direct_stellarconduct_ratio: f64,  // 直伤星超导技能倍率
     pub direct_stellarconduct_base: f64,   // 星超导基础倍率（hit数相关，默认1.0）
+    pub direct_stellarconduct_base_bonus: f64, // 技能提供的星超导基础倍率增量
     pub extra_critical_damage_stellarconduct: f64,
 
     pub direct_stellarswirl_ratio: f64,  // 直伤星扩散技能倍率
     pub direct_stellarswirl_base: f64,   // 星扩散基础倍率（默认1.0）
     pub extra_critical_damage_stellarswirl: f64,
     pub stellarswirl_vortex_coefficient: f64, // 反应星扩散风涡系数（1~6）
+    pub stellarswirl_reaction_cryo_base_bonus: f64, // 技能提供的反应星扩散·冰基础倍率增量
 }
 
 impl DamageBuilder for SimpleDamageBuilder {
@@ -180,6 +182,10 @@ impl DamageBuilder for SimpleDamageBuilder {
         self.direct_stellarconduct_base = value
     }
 
+    fn add_direct_stellarconduct_base_bonus(&mut self, _key: &str, value: f64) {
+        self.direct_stellarconduct_base_bonus += value;
+    }
+
     fn add_direct_stellarswirl_ratio(&mut self, _key: &str, value: f64) {
         self.direct_stellarswirl_ratio += value
     }
@@ -194,6 +200,10 @@ impl DamageBuilder for SimpleDamageBuilder {
 
     fn set_stellarswirl_vortex_coefficient(&mut self, value: f64) {
         self.stellarswirl_vortex_coefficient = value.clamp(1.0, 6.0)
+    }
+
+    fn add_stellarswirl_reaction_cryo_base_bonus(&mut self, _key: &str, value: f64) {
+        self.stellarswirl_reaction_cryo_base_bonus += value;
     }
 
     fn set_grass_count(&mut self, count: f64) {
@@ -375,7 +385,10 @@ impl DamageBuilder for SimpleDamageBuilder {
             };
 
             let vortex = self.stellarswirl_vortex_coefficient.clamp(1.0, 6.0);
-            let cryo_multiplier = if vortex <= 2.0 { 2.0 } else { 3.0 };
+            let cryo_multiplier = 2.0
+                + if vortex <= 2.0 { 0.0 } else { 1.0 }
+                + self.stellarswirl_reaction_cryo_base_bonus
+                + attribute.get_value(AttributeName::StellarSwirlReactionCryoBaseMultiplier);
             (Some(make_damage(0.75, Element::Anemo)), Some(make_damage(cryo_multiplier, Element::Cryo)))
         } else {
             (None, None)
@@ -619,7 +632,10 @@ impl DamageBuilder for SimpleDamageBuilder {
             let stat_base = self.ratio_atk * atk + self.ratio_def * def + self.ratio_hp * hp + self.ratio_em * em;
             let final_stat_base = if stat_base > 0.0 { stat_base } else { self.direct_stellarconduct_ratio * atk };
 
-            let base_damage = self.direct_stellarconduct_base * final_stat_base * (1.0 + sc_base_enhance)
+            let base_multiplier = self.direct_stellarconduct_base
+                + self.direct_stellarconduct_base_bonus
+                + attribute.get_value(AttributeName::StellarConductBaseMultiplier);
+            let base_damage = base_multiplier * final_stat_base * (1.0 + sc_base_enhance)
                 * (1.0 + em_multiplier + sc_enhance) * stellar_glimmer_damage_multiplier;
             let final_damage = base_damage + sc_extra_fixed_damage;
 
@@ -826,10 +842,12 @@ impl SimpleDamageBuilder {
 
             direct_stellarconduct_ratio: 0.0,
             direct_stellarconduct_base: 1.0,
+            direct_stellarconduct_base_bonus: 0.0,
             extra_critical_damage_stellarconduct: 0.0,
 
             direct_stellarswirl_ratio: 0.0,
             direct_stellarswirl_base: 1.0,
+            stellarswirl_reaction_cryo_base_bonus: 0.0,
             extra_critical_damage_stellarswirl: 0.0,
             stellarswirl_vortex_coefficient: 1.0,
         }

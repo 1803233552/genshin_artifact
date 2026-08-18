@@ -349,31 +349,31 @@ impl CharacterTrait for Odette {
             Skill => builder.add_atk_ratio("柔板·幻灵夜舞", ODETTE_SKILL.skill_dmg[s2]),
             CodaContinuous => builder.add_atk_ratio("破晓终奏持续伤害", ODETTE_SKILL.coda_continuous_dmg[s2]),
             CodaStellarConduct => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("破晓终奏·星超导", ODETTE_SKILL.coda_stellarconduct_dmg[s2]);
             }
             CodaStellarSwirl => builder.add_direct_stellarswirl_ratio("破晓终奏·星扩散", ODETTE_SKILL.coda_stellarswirl_dmg[s2]),
             Plume => builder.add_atk_ratio("拂羽舞步", ODETTE_SKILL.plume_dmg[s2]),
             PlumeStellarConduct => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("拂羽舞步·星超导", ODETTE_SKILL.plume_stellarconduct_dmg[s2]);
             }
             PlumeStellarSwirl => builder.add_direct_stellarswirl_ratio("拂羽舞步·星扩散", ODETTE_SKILL.plume_stellarswirl_dmg[s2]),
             Wing => builder.add_atk_ratio("旋翼舞步", ODETTE_SKILL.wing_dmg[s2]),
             WingStellarConduct => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("旋翼舞步·星超导", ODETTE_SKILL.wing_stellarconduct_dmg[s2]);
             }
             WingStellarSwirl => builder.add_direct_stellarswirl_ratio("旋翼舞步·星扩散", ODETTE_SKILL.wing_stellarswirl_dmg[s2]),
             BurstSlash => builder.add_atk_ratio("爆发斩击（3段）", ODETTE_SKILL.burst_slash_dmg[s3] * 3.0),
             BurstFinal => builder.add_atk_ratio("爆发最终斩击", ODETTE_SKILL.burst_final_dmg[s3]),
             C1StellarConduct => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("一命额外星超导", 3.0);
             }
             C1StellarSwirl => builder.add_direct_stellarswirl_ratio("一命额外星扩散", 4.5),
             C4StellarConduct => {
-                builder.set_direct_stellarconduct_base(stellarconduct_base);
+                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("四命协同星超导", 0.66);
             }
             C4StellarSwirl => builder.add_direct_stellarswirl_ratio("四命协同星扩散", 0.99),

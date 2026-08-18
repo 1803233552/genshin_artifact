@@ -239,6 +239,7 @@ pub enum AttributeName {
     MoonelectroExtraFixedDmg, // 月感电额外固定伤害（乘法区之后）
 
     // 星超导 (Stellar-Conduct) 专属属性
+    StellarConductBaseMultiplier, // 星超导基础倍率额外增量
     EnhanceStellarConduct, // 星超导增伤%
     EnhanceStellarConductBase, // 星超导基础伤害提升%
     ElevateStellarConduct, // 星超导擢升（独立乘区，作用于最终伤害）
@@ -247,6 +248,7 @@ pub enum AttributeName {
     StellarConductExtraFixedDmg, // 星超导额外固定伤害（乘法区之后）
 
     // 星扩散 (Stellar-Swirl) 专属属性
+    StellarSwirlReactionCryoBaseMultiplier, // 反应星扩散·冰基础倍率额外增量
     EnhanceStellarSwirl, // 星扩散增伤%
     EnhanceStellarSwirlBase, // 星扩散基础伤害提升%
     ElevateStellarSwirl, // 星扩散擢升（独立乘区，作用于最终伤害）

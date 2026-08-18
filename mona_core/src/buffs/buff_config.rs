@@ -32,6 +32,8 @@ pub enum BuffConfig {
     CustomElementalBonus { element: Element, p: f64 },
     IndependentDamageMultiplier { p: f64 },
     MoonReactionDamageMultiplier { p: f64 },
+    StellarConductBaseMultiplier { value: f64 },
+    StellarSwirlReactionCryoBaseMultiplier { value: f64 },
 
     BennettQ { base_atk: f64, c1: bool, skill3: usize },
     EscoffierTalent3 { hydro_cryo_count: usize },

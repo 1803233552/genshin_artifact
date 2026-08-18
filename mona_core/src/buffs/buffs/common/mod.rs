@@ -22,6 +22,7 @@ pub mod critical_moon_reaction;
 pub mod critical_damage_moon_reaction;
 pub mod independent_damage_multiplier;
 pub mod moon_reaction_damage_multiplier;
+pub mod stellar_reaction_base_multiplier;
 
 pub use atk_percentage::BuffATKPercentage;
 pub use def_percentage::BuffDEFPercentage;
@@ -47,3 +48,7 @@ pub use critical_moon_reaction::BuffCriticalMoonReaction;
 pub use critical_damage_moon_reaction::BuffCriticalDamageMoonReaction;
 pub use independent_damage_multiplier::BuffIndependentDamageMultiplier;
 pub use moon_reaction_damage_multiplier::BuffMoonReactionDamageMultiplier;
+pub use stellar_reaction_base_multiplier::{
+	BuffStellarConductBaseMultiplier,
+	BuffStellarSwirlReactionCryoBaseMultiplier,
+};

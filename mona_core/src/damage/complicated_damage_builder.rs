@@ -57,6 +57,7 @@ pub struct ComplicatedDamageBuilder {
     pub extra_critical_damage_stellarconduct: EntryType,
     // 星超导基础倍率（hit数相关，默认1.0）
     pub direct_stellarconduct_base: f64,
+    pub direct_stellarconduct_base_bonus: EntryType,
     // 直伤星扩散倍率设置
     pub direct_stellarswirl_ratio: EntryType,
     // 直伤星扩散专属暴击伤害（builder层级，仅影响当前直伤星扩散）
@@ -65,6 +66,7 @@ pub struct ComplicatedDamageBuilder {
     pub direct_stellarswirl_base: f64,
     // 反应星扩散风涡系数（1~6）
     pub stellarswirl_vortex_coefficient: f64,
+    pub stellarswirl_reaction_cryo_base_bonus: EntryType,
     // 草露数（默认1）
     pub grass_count: f64,
 }
@@ -178,6 +180,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         self.direct_stellarconduct_base = value;
     }
 
+    fn add_direct_stellarconduct_base_bonus(&mut self, key: &str, value: f64) {
+        *self.direct_stellarconduct_base_bonus.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
     fn add_direct_stellarswirl_ratio(&mut self, key: &str, value: f64) {
         *self.direct_stellarswirl_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
     }
@@ -192,6 +198,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
     fn set_stellarswirl_vortex_coefficient(&mut self, value: f64) {
         self.stellarswirl_vortex_coefficient = value.clamp(1.0, 6.0);
+    }
+
+    fn add_stellarswirl_reaction_cryo_base_bonus(&mut self, key: &str, value: f64) {
+        *self.stellarswirl_reaction_cryo_base_bonus.0.entry(String::from(key)).or_insert(0.0) += value;
     }
 
     fn add_direct_mooncrystallize_ratio(&mut self, key: &str, value: f64) {
@@ -443,7 +453,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             };
 
             let vortex = self.stellarswirl_vortex_coefficient.clamp(1.0, 6.0);
-            let cryo_multiplier = if vortex <= 2.0 { 2.0 } else { 3.0 };
+            let cryo_multiplier = 2.0
+                + if vortex <= 2.0 { 0.0 } else { 1.0 }
+                + self.stellarswirl_reaction_cryo_base_bonus.sum()
+                + attribute.get_value(AttributeName::StellarSwirlReactionCryoBaseMultiplier);
             (Some(make_damage(0.75, Element::Anemo)), Some(make_damage(cryo_multiplier, Element::Cryo)))
         } else {
             (None, None)
@@ -740,7 +753,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * atk_value };
 
                 // stellarconduct_enhance 已包含精通加成 (6×EM)/(EM+2000)
-                let direct_stellarconduct_base_damage = self.direct_stellarconduct_base * final_stat_base
+                let stellarconduct_base_multiplier = self.direct_stellarconduct_base
+                    + self.direct_stellarconduct_base_bonus.sum()
+                    + attribute.get_value(AttributeName::StellarConductBaseMultiplier);
+                let direct_stellarconduct_base_damage = stellarconduct_base_multiplier * final_stat_base
                     * (1.0 + stellarconduct_base_enhance) * (1.0 + stellarconduct_enhance)
                     * stellar_glimmer_reaction_damage_multiplier;
 
@@ -837,7 +853,9 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonelectro_extra_fixed: self.get_moonelectro_extra_fixed_composition(attribute).0,
             direct_stellarconduct_compose: stellarconduct_enhance_comp.0,
             direct_stellarconduct_base_compose: stellarconduct_base_enhance_comp.0,
-            direct_stellarconduct_base_multiplier: self.direct_stellarconduct_base,
+            direct_stellarconduct_base_multiplier: self.direct_stellarconduct_base
+                + self.direct_stellarconduct_base_bonus.sum()
+                + attribute.get_value(AttributeName::StellarConductBaseMultiplier),
             direct_stellarconduct_ratio: self.direct_stellarconduct_ratio.0.clone(),
             direct_stellarconduct_extra_fixed: self.get_stellarconduct_extra_fixed_composition(attribute).0,
             critical_stellarconduct: attribute.get_attribute_composition(AttributeName::CriticalStellarConduct).0,

@@ -98,22 +98,22 @@
                     title="元素精通倍率"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="!hasExplicitStatScaling && damageType === 'direct_moonelectro' && directMoonElectroRatioState.length > 0"
+                    v-if="!hasConfiguredStatScaling && damageType === 'direct_moonelectro' && directMoonElectroRatioState.length > 0"
                     :arr="directMoonElectroRatioState"
                     title="直伤月感电倍率"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="!hasExplicitStatScaling && damageType === 'direct_moonbloom' && directMoonbloomRatioState.length > 0"
+                    v-if="!hasConfiguredStatScaling && damageType === 'direct_moonbloom' && directMoonbloomRatioState.length > 0"
                     :arr="directMoonbloomRatioState"
                     title="直伤月绽放倍率"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="!hasExplicitStatScaling && damageType === 'direct_stellarconduct' && directStellarConductRatioState.length > 0"
+                    v-if="!hasConfiguredStatScaling && damageType === 'direct_stellarconduct' && directStellarConductRatioState.length > 0"
                     :arr="directStellarConductRatioState"
                     title="直伤星超导倍率"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    v-if="!hasExplicitStatScaling && damageType === 'direct_stellarswirl' && directStellarSwirlRatioState.length > 0"
+                    v-if="!hasConfiguredStatScaling && damageType === 'direct_stellarswirl' && directStellarSwirlRatioState.length > 0"
                     :arr="directStellarSwirlRatioState"
                     title="直伤星扩散倍率"
                 ></damage-analysis-util>
@@ -166,7 +166,7 @@
                 <div v-if="damageType === 'direct_mooncrystallize'" style="min-width: 100px">
                     <div class="big-title quicken-region">直伤月结晶基础伤害</div>
                     <div class="header-row" style="height: 100%; display: flex; align-items: center; justify-content: center">
-                        <span>{{ Math.round(baseDamageMoonCrystallize * 100000) / 100000 }}</span>
+                        <span>{{ Math.round(baseDamageDirectMoonCrystallize * 100000) / 100000 }}</span>
                     </div>
                 </div>
                 <div v-if="damageType === 'direct_moonelectro'" style="min-width: 100px">
@@ -1005,11 +1005,11 @@ export default {
             return sum(this.emRatioState)
         },
 
-        hasExplicitStatScaling() {
-            return this.atk * this.atkRatio
-                + this.def * this.defRatio
-                + this.hp * this.hpRatio
-                + this.em * this.emRatio > 0
+        hasConfiguredStatScaling() {
+            return this.atkRatioState.length > 0
+                || this.defRatioState.length > 0
+                || this.hpRatioState.length > 0
+                || this.emRatioState.length > 0
         },
 
         extraDamage() {
@@ -1189,7 +1189,7 @@ export default {
             // 基础数值：优先使用显式指定的倍率（如生命值缩放），否则退回到默认的攻击力缩放
             // 注意：月曜反应不应包含extraDamage（如ExtraDmgElectro等元素伤害加成）
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
-            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio;
+            const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.atk * totalRatio;
             const baseDamage = multiplier3x * statBase * (1.0 + directMoonElectroEnhance + this.enhanceMoonReaction)
             
             return baseDamage * (1.0 + this.moonElectroBaseEnhance) * this.moonReactionDmgMul + extraFixedDamage
@@ -1218,7 +1218,7 @@ export default {
             // 基础数值：优先使用显式倍率（适配生命值缩放角色），否则fallback到攻击力缩放
             // 注意：月曜反应不应包含extraDamage（如ExtraDmgGeo等元素伤害加成）
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
-            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio;
+            const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.atk * totalRatio;
 
             // 直伤基础
             const directMoonCrystallizeBase = (1.6 * statBase + mooncrystallizeBaseDamageBonus) * 
@@ -1327,7 +1327,7 @@ export default {
             // 基础数值：优先使用显式指定的倍率（如生命值缩放），否则退回到默认的攻击力缩放
             // 注意：月曜反应不应包含extraDamage（如ExtraDmgElectro等元素伤害加成）
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
-            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio;
+            const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.atk * totalRatio;
             const directMoonelectroBaseDamage = multiplier3x * statBase * (1.0 + this.moonElectroBaseEnhance) * (1.0 + directMoonElectroEnhance + this.enhanceMoonReaction) * this.moonReactionDmgMul
             
             const finalBaseDamage = directMoonelectroBaseDamage + extraFixedDamage
@@ -1369,7 +1369,7 @@ export default {
             // 基础数值：优先使用显式倍率（适配生命值缩放角色），否则fallback到精通缩放
             // 注意：月曜反应不应包含extraDamage（如ExtraDmgDendro等元素伤害加成）
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
-            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.em * totalRatio;
+            const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.em * totalRatio;
 
             // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%) * 月曜造成原本伤害%
             const directMoonbloomBase = (statBase + baseDamageBonus) *
@@ -1421,7 +1421,7 @@ export default {
             // 基础数值：优先使用显式倍率（适配生命值缩放角色），否则fallback到精通缩放
             // 注意：月曜反应不应包含extraDamage（如ExtraDmgDendro等元素伤害加成）
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio;
-            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.em * totalRatio;
+            const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.em * totalRatio;
 
             // 直伤基础 = (statBase + baseDamageBonus) * (1+基础%) * (1+总反应提升%) * (1+伪秘之帷%) * 月曜造成原本伤害%
             const directMoonbloomBase = (statBase + baseDamageBonus) *
@@ -1497,7 +1497,7 @@ export default {
             const baseEnhance = this.stellarConductBaseEnhance
             const extraFixedDamage = sum(this.directStellarConductExtraFixedState)
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio
-            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio
+            const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.atk * totalRatio
             const baseDamage = this.stellarConductBaseMultiplier * statBase * (1.0 + baseEnhance) * (1.0 + stellarConductEnhance) * this.stellarGlimmerReactionDmgMul
             return baseDamage + extraFixedDamage
         },
@@ -1528,7 +1528,7 @@ export default {
             const baseEnhance = this.stellarSwirlBaseEnhance
             const extraFixedDamage = sum(this.directStellarSwirlExtraFixedState)
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio
-            const statBase = baseDamageNoExtra > 0 ? baseDamageNoExtra : this.atk * totalRatio
+            const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.atk * totalRatio
             const baseDamage = this.stellarSwirlBaseMultiplier * statBase * (1.0 + baseEnhance) * (1.0 + stellarSwirlEnhance) * this.stellarGlimmerReactionDmgMul
             return baseDamage + extraFixedDamage
         },

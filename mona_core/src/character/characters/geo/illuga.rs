@@ -261,8 +261,28 @@ impl<A: Attribute> ChangeAttribute<A> for IllugaEffect {
             let total_geo_ratio = geo_ratio + p3_geo_inc;
             let total_moon_ratio = moon_ratio + p3_moon_inc;
 
-            attribute.add_edge1(AttributeName::ElementalMastery, AttributeName::ExtraDmgGeo, Box::new(move |em, _| em * total_geo_ratio), Box::new(move |grad, _, _| (grad * total_geo_ratio, 0.0)), "叶洛亚：魇夜的莺歌");
-            attribute.add_edge1(AttributeName::ElementalMastery, AttributeName::MoonCrystallizeExtraFixedDmg, Box::new(move |em, _| em * total_moon_ratio), Box::new(move |grad, _, _| (grad * total_moon_ratio, 0.0)), "叶洛亚：魇夜的莺歌(月结晶)");
+            attribute.add_edge2(
+                AttributeName::ElementalMastery,
+                AttributeName::ElementalMasteryExtra,
+                AttributeName::ExtraDmgGeo,
+                Box::new(move |em, em_extra| (em + em_extra) * total_geo_ratio),
+                Box::new(move |grad, _, _| {
+                    let em_grad = grad * total_geo_ratio;
+                    (em_grad, em_grad)
+                }),
+                "叶洛亚：魇夜的莺歌",
+            );
+            attribute.add_edge2(
+                AttributeName::ElementalMastery,
+                AttributeName::ElementalMasteryExtra,
+                AttributeName::MoonCrystallizeExtraFixedDmg,
+                Box::new(move |em, em_extra| (em + em_extra) * total_moon_ratio),
+                Box::new(move |grad, _, _| {
+                    let em_grad = grad * total_moon_ratio;
+                    (em_grad, em_grad)
+                }),
+                "叶洛亚：魇夜的莺歌(月结晶)",
+            );
         }
 
         if is_c4 && self.q_buff_active {

@@ -385,8 +385,9 @@ impl DamageBuilder for SimpleDamageBuilder {
             };
 
             let vortex = self.stellarswirl_vortex_coefficient.clamp(1.0, 6.0);
-            let cryo_multiplier = 2.0
-                + if vortex <= 2.0 { 0.0 } else { 1.0 }
+            let cryo_base_multiplier = 2.0
+                + if vortex > 2.0 { 1.0 } else { 0.0 };
+            let cryo_multiplier = cryo_base_multiplier
                 + self.stellarswirl_reaction_cryo_base_bonus
                 + attribute.get_value(AttributeName::StellarSwirlReactionCryoBaseMultiplier);
             (Some(make_damage(0.75, Element::Anemo)), Some(make_damage(cryo_multiplier, Element::Cryo)))

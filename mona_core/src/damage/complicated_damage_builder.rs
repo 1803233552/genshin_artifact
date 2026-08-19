@@ -426,6 +426,13 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
         // 反应星扩散
         // 本结果表示当前角色按自身属性贡献的未加权反应伤害；队伍伤害排序与 3/5、3/10、1/20、1/20 权重由队伍目标函数处理。
+        let vortex = self.stellarswirl_vortex_coefficient.clamp(1.0, 6.0);
+        let stellarswirl_reaction_cryo_base = 2.0
+            + if vortex > 2.0 { 1.0 } else { 0.0 };
+        let stellarswirl_reaction_cryo_base_multiplier = stellarswirl_reaction_cryo_base
+            + self.stellarswirl_reaction_cryo_base_bonus.sum()
+            + attribute.get_value(AttributeName::StellarSwirlReactionCryoBaseMultiplier);
+
         let (damage_stellarswirl_anemo, damage_stellarswirl_cryo) = if element == Element::Anemo || element == Element::Cryo {
             let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
             let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
@@ -452,12 +459,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 } * resistance * (1.0 + elevate_stellarswirl + elevate_stellar_glimmer_reaction)
             };
 
-            let vortex = self.stellarswirl_vortex_coefficient.clamp(1.0, 6.0);
-            let cryo_multiplier = 2.0
-                + if vortex <= 2.0 { 0.0 } else { 1.0 }
-                + self.stellarswirl_reaction_cryo_base_bonus.sum()
-                + attribute.get_value(AttributeName::StellarSwirlReactionCryoBaseMultiplier);
-            (Some(make_damage(0.75, Element::Anemo)), Some(make_damage(cryo_multiplier, Element::Cryo)))
+            (Some(make_damage(0.75, Element::Anemo)), Some(make_damage(stellarswirl_reaction_cryo_base_multiplier, Element::Cryo)))
         } else {
             (None, None)
         };
@@ -880,6 +882,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             elevate_stellarswirl_compose: elevate_stellarswirl_comp.0,
             elevate_stellar_glimmer_reaction_compose: elevate_stellar_glimmer_reaction_comp.0,
             stellarswirl_vortex_coefficient: self.stellarswirl_vortex_coefficient,
+            stellarswirl_reaction_cryo_base_multiplier,
             stellarswirl_anemo_res_minus: self.get_res_minus_composition(attribute, Element::Anemo).0,
             stellarswirl_cryo_res_minus: self.get_res_minus_composition(attribute, Element::Cryo).0,
             moonbloom_compose: moonbloom_enhance_comp.0,
@@ -1031,6 +1034,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             elevate_stellarswirl_compose: HashMap::new(),
             elevate_stellar_glimmer_reaction_compose: HashMap::new(),
             stellarswirl_vortex_coefficient: 1.0,
+            stellarswirl_reaction_cryo_base_multiplier: 0.0,
             stellarswirl_anemo_res_minus: HashMap::new(),
             stellarswirl_cryo_res_minus: HashMap::new(),
             independent_multiplier: HashMap::new(),
@@ -1163,6 +1167,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             elevate_stellarswirl_compose: HashMap::new(),
             elevate_stellar_glimmer_reaction_compose: HashMap::new(),
             stellarswirl_vortex_coefficient: 1.0,
+            stellarswirl_reaction_cryo_base_multiplier: 0.0,
             stellarswirl_anemo_res_minus: HashMap::new(),
             stellarswirl_cryo_res_minus: HashMap::new(),
             independent_multiplier: independent_multiplier_comp.0,

@@ -57,6 +57,7 @@ pub struct DamageAnalysis {
     pub elevate_stellarswirl_compose: HashMap<String, f64>, // 星扩散擢升组成（独立乘区）
     pub elevate_stellar_glimmer_reaction_compose: HashMap<String, f64>, // 星烁反应伤害擢升组成（星超导/星扩散通用）
     pub stellarswirl_vortex_coefficient: f64, // 反应星扩散风涡系数（1~6）
+    pub stellarswirl_reaction_cryo_base_multiplier: f64, // 反应星扩散·冰基础倍率
     pub stellarswirl_anemo_res_minus: HashMap<String, f64>, // 反应星扩散·风减抗组成
     pub stellarswirl_cryo_res_minus: HashMap<String, f64>, // 反应星扩散·冰减抗组成
     pub moonbloom_compose: HashMap<String, f64>, // 月绽放增伤组成

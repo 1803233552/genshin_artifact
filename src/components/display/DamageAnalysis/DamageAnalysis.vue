@@ -660,6 +660,7 @@ export default {
             directStellarSwirlState: [], // 直伤星扩散增伤状态
             stellarSwirlBaseState: [], // 星扩散基础提升%状态
             stellarSwirlBaseMultiplierValue: 1.0, // 星扩散基础倍率
+            stellarSwirlReactionCryoBaseMultiplierValue: 0.0, // 反应星扩散·冰基础倍率
             directStellarSwirlRatioState: [], // 直伤星扩散倍率状态
             directStellarSwirlExtraFixedState: [], // 直伤星扩散固定伤害状态
             stellarSwirlReactionExtraFixedState: [], // 反应星扩散固定伤害状态
@@ -782,9 +783,10 @@ export default {
                 }
                 this[key] = temp
             }
-            this.stellarConductBaseMultiplierValue = analysis.direct_stellarconduct_base_multiplier || 1.0
-            this.stellarSwirlBaseMultiplierValue = analysis.direct_stellarswirl_base_multiplier || 1.0
-            this.stellarSwirlVortexCoefficient = analysis.stellarswirl_vortex_coefficient || 1
+            this.stellarConductBaseMultiplierValue = analysis.direct_stellarconduct_base_multiplier
+            this.stellarSwirlBaseMultiplierValue = analysis.direct_stellarswirl_base_multiplier
+            this.stellarSwirlVortexCoefficient = analysis.stellarswirl_vortex_coefficient
+            this.stellarSwirlReactionCryoBaseMultiplierValue = analysis.stellarswirl_reaction_cryo_base_multiplier
 
             if (this.isShield) {
                 this.absorptionMatchState = [
@@ -885,7 +887,7 @@ export default {
 
         stellarSwirlReactionBaseMultiplier() {
             if (this.damageType === "stellarswirl_anemo") return 0.75
-            return this.stellarSwirlVortexCoefficient <= 2 ? 2.0 : 3.0
+            return this.stellarSwirlReactionCryoBaseMultiplierValue
         },
 
         elevateStellarConduct() {
@@ -901,7 +903,7 @@ export default {
         },
 
         stellarConductBaseMultiplier() {
-            return this.stellarConductBaseMultiplierValue || 1.0
+            return this.stellarConductBaseMultiplierValue
         },
 
         stellarConductBaseEnhance() {
@@ -925,7 +927,7 @@ export default {
         },
 
         stellarSwirlBaseMultiplier() {
-            return this.stellarSwirlBaseMultiplierValue || 1.0
+            return this.stellarSwirlBaseMultiplierValue
         },
 
         stellarSwirlBaseEnhance() {

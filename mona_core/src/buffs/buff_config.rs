@@ -199,6 +199,7 @@ pub enum BuffConfig {
     ResonanceGeo2 { rate1: f64, rate2: f64 },
     ResonanceDendro2 { rate1: f64, rate2: f64 },
     ResonanceMoonOmen { element: Element, value: f64 },
+    ResonancePolestarField { stacks: f64 },
 
     ArchaicPetra4 { element: Element },
     ViridescentVenerer4 { element: Element },

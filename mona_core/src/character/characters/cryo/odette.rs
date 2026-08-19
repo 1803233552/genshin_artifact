@@ -297,44 +297,13 @@ impl CharacterTrait for Odette {
         },
     ]);
 
-    #[cfg(not(target_family = "wasm"))]
-    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
-        ItemConfig {
-            name: "polestar_field_stacks",
-            title: locale!(
-                zh_cn: "极星辉域层数",
-                en: "Polestar Field Stacks"
-            ),
-            config: ItemConfigType::Float { min: 0.0, max: 12.0, default: 0.0 },
-        },
-    ]);
-
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: OdetteDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
         let (s1, s2, s3) = context.character_common_data.get_3_skill();
-        let polestar_field_stacks = match *config {
-            CharacterSkillConfig::Odette { polestar_field_stacks } => polestar_field_stacks,
-            _ => 0.0,
-        };
-        // 星超导基础倍率随极星辉域层数提升。
-        let stellarconduct_base = match polestar_field_stacks.round().clamp(0.0, 12.0) as usize {
-            0 => 1.00,
-            1 => 1.45,
-            2 => 1.50,
-            3 => 1.54,
-            4 => 1.60,
-            5 => 1.64,
-            6 => 1.70,
-            7 => 1.75,
-            8 => 1.79,
-            9 => 1.85,
-            10 => 1.89,
-            11 => 1.95,
-            _ => 2.00,
-        };
         use OdetteDamageEnum::*;
 
         let mut builder = D::new();
+
         match s {
             Normal1 => builder.add_atk_ratio("一段伤害", ODETTE_SKILL.normal_dmg1[s1]),
             Normal2 => builder.add_atk_ratio("二段伤害", ODETTE_SKILL.normal_dmg2[s1]),
@@ -349,31 +318,26 @@ impl CharacterTrait for Odette {
             Skill => builder.add_atk_ratio("柔板·幻灵夜舞", ODETTE_SKILL.skill_dmg[s2]),
             CodaContinuous => builder.add_atk_ratio("破晓终奏持续伤害", ODETTE_SKILL.coda_continuous_dmg[s2]),
             CodaStellarConduct => {
-                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("破晓终奏·星超导", ODETTE_SKILL.coda_stellarconduct_dmg[s2]);
             }
             CodaStellarSwirl => builder.add_direct_stellarswirl_ratio("破晓终奏·星扩散", ODETTE_SKILL.coda_stellarswirl_dmg[s2]),
             Plume => builder.add_atk_ratio("拂羽舞步", ODETTE_SKILL.plume_dmg[s2]),
             PlumeStellarConduct => {
-                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("拂羽舞步·星超导", ODETTE_SKILL.plume_stellarconduct_dmg[s2]);
             }
             PlumeStellarSwirl => builder.add_direct_stellarswirl_ratio("拂羽舞步·星扩散", ODETTE_SKILL.plume_stellarswirl_dmg[s2]),
             Wing => builder.add_atk_ratio("旋翼舞步", ODETTE_SKILL.wing_dmg[s2]),
             WingStellarConduct => {
-                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("旋翼舞步·星超导", ODETTE_SKILL.wing_stellarconduct_dmg[s2]);
             }
             WingStellarSwirl => builder.add_direct_stellarswirl_ratio("旋翼舞步·星扩散", ODETTE_SKILL.wing_stellarswirl_dmg[s2]),
             BurstSlash => builder.add_atk_ratio("爆发斩击（3段）", ODETTE_SKILL.burst_slash_dmg[s3] * 3.0),
             BurstFinal => builder.add_atk_ratio("爆发最终斩击", ODETTE_SKILL.burst_final_dmg[s3]),
             C1StellarConduct => {
-                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("一命额外星超导", 3.0);
             }
             C1StellarSwirl => builder.add_direct_stellarswirl_ratio("一命额外星扩散", 4.5),
             C4StellarConduct => {
-                builder.add_direct_stellarconduct_base_bonus("极星辉域层数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("四命协同星超导", 0.66);
             }
             C4StellarSwirl => builder.add_direct_stellarswirl_ratio("四命协同星扩散", 0.99),

@@ -7,6 +7,29 @@ use crate::common::Element;
 use crate::common::item_config_type::{ItemConfig, ItemConfigType};
 use crate::enemies::Enemy;
 
+struct PolestarFieldEffect {
+    stellarconduct_base: f64,
+    elemental_bonus: f64,
+}
+
+fn get_polestar_field_effect(stacks: f64) -> PolestarFieldEffect {
+    match stacks.round().clamp(0.0, 12.0) as usize {
+        0 => PolestarFieldEffect { stellarconduct_base: 1.00, elemental_bonus: 0.20 },
+        1 => PolestarFieldEffect { stellarconduct_base: 1.45, elemental_bonus: 0.29 },
+        2 => PolestarFieldEffect { stellarconduct_base: 1.50, elemental_bonus: 0.30 },
+        3 => PolestarFieldEffect { stellarconduct_base: 1.54, elemental_bonus: 0.31 },
+        4 => PolestarFieldEffect { stellarconduct_base: 1.60, elemental_bonus: 0.32 },
+        5 => PolestarFieldEffect { stellarconduct_base: 1.64, elemental_bonus: 0.33 },
+        6 => PolestarFieldEffect { stellarconduct_base: 1.70, elemental_bonus: 0.34 },
+        7 => PolestarFieldEffect { stellarconduct_base: 1.75, elemental_bonus: 0.35 },
+        8 => PolestarFieldEffect { stellarconduct_base: 1.79, elemental_bonus: 0.36 },
+        9 => PolestarFieldEffect { stellarconduct_base: 1.85, elemental_bonus: 0.37 },
+        10 => PolestarFieldEffect { stellarconduct_base: 1.89, elemental_bonus: 0.38 },
+        11 => PolestarFieldEffect { stellarconduct_base: 1.95, elemental_bonus: 0.39 },
+        _ => PolestarFieldEffect { stellarconduct_base: 2.00, elemental_bonus: 0.40 },
+    }
+}
+
 pub struct BuffResonancePyro2;
 
 impl<A: Attribute> Buff<A> for BuffResonancePyro2 {
@@ -248,6 +271,63 @@ impl BuffMeta for BuffResonanceDendro2 {
 pub struct BuffResonanceMoonOmen {
     pub element: crate::common::Element,
     pub value: f64,
+}
+
+pub struct BuffResonancePolestarField {
+    pub stacks: f64,
+}
+
+impl<A: Attribute> Buff<A> for BuffResonancePolestarField {
+    fn change_attribute(&self, attribute: &mut A) {
+        let effect = get_polestar_field_effect(self.stacks);
+
+        attribute.set_value_by(
+            AttributeName::StellarConductBaseMultiplier,
+            "元素共鸣-极星辉域",
+            effect.stellarconduct_base - 1.0,
+        );
+        attribute.set_value_by(AttributeName::BonusCryo, "元素共鸣-极星辉域", effect.elemental_bonus);
+        attribute.set_value_by(AttributeName::BonusElectro, "元素共鸣-极星辉域", effect.elemental_bonus);
+        attribute.set_value_by(AttributeName::ResMinusPhysical, "元素共鸣-极星辉域", 0.40);
+    }
+}
+
+impl BuffMeta for BuffResonancePolestarField {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::ResonancePolestarField,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "元素共鸣-极星辉域",
+            en: "Resonance-Polestar Field",
+        ),
+        image: BuffImage::Misc("cryo"),
+        genre: BuffGenre::Resonance,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "根据极星辉域层数，提高冰、雷元素伤害与星超导基础倍率，并使敌人的物理抗性降低40%。",
+            en: "Increases Cryo and Electro DMG and Stellar Conduct base multiplier based on Polestar Field stacks, and decreases enemy Physical RES by 40%.",
+        )),
+        from: BuffFrom::Resonance,
+    };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "stacks",
+            title: crate::common::i18n::locale!(
+                zh_cn: "极星辉域层数",
+                en: "Polestar Field Stacks",
+            ),
+            config: ItemConfigType::Float { min: 0.0, max: 12.0, default: 0.0 },
+        },
+    ]);
+
+    fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
+        let stacks = match *b {
+            BuffConfig::ResonancePolestarField { stacks } => stacks,
+            _ => 0.0,
+        };
+        Box::new(Self { stacks })
+    }
 }
 
 impl<A: Attribute> Buff<A> for BuffResonanceMoonOmen {

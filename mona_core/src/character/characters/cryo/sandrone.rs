@@ -274,14 +274,6 @@ impl CharacterTrait for Sandrone {
             ),
             config: ItemConfigType::Float { min: 0.0, max: 10.0, default: 0.0 }
         },
-        ItemConfig {
-            name: "stellarconduct_hits",
-            title: locale!(
-                zh_cn: "星超导伤害次数",
-                en: "Stellar Conduct DMG Count"
-            ),
-            config: ItemConfigType::Float { min: 0.0, max: 12.0, default: 0.0 }
-        }
     ]);
 
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
@@ -301,10 +293,6 @@ impl CharacterTrait for Sandrone {
             CharacterSkillConfig::Sandrone { burst_tactics_stacks, .. } => burst_tactics_stacks,
             _ => 0.0,
         };
-        let stellarconduct_hits = match *config {
-            CharacterSkillConfig::Sandrone { stellarconduct_hits, .. } => stellarconduct_hits,
-            _ => 0.0,
-        };
         // 二命：回望镜中 - 冷凝射线暴击伤害提升40%，每次发射额外20%，至多3层
         let c2_ray_crit_dmg = if constellation >= 2 {
             0.4 + 0.2 * c2_ray_stacks.min(3.0)
@@ -315,23 +303,6 @@ impl CharacterTrait for Sandrone {
         let prism_stellar_mult = if prism_overcharge { 4.0 } else { 1.0 };
         // 悠久的演算机关 - 聚能光束造成原本 100% + 层数*10% 的伤害（至多+100%）
         let beam_tactics_mult = 1.0 + 0.1 * burst_tactics_stacks.min(10.0);
-        // 星超导基础倍率与星超导伤害次数相关：0/1/2/.../12 -> 1.00/1.45/1.50/.../2.00
-        let stellarconduct_base = match stellarconduct_hits.round().clamp(0.0, 12.0) as usize {
-            0 => 1.00,
-            1 => 1.45,
-            2 => 1.50,
-            3 => 1.54,
-            4 => 1.60,
-            5 => 1.64,
-            6 => 1.70,
-            7 => 1.75,
-            8 => 1.79,
-            9 => 1.85,
-            10 => 1.89,
-            11 => 1.95,
-            _ => 2.00,
-        };
-
         use SandroneDamageEnum::*;
         let mut builder = D::new();
 
@@ -347,7 +318,6 @@ impl CharacterTrait for Sandrone {
                 }
             },
             ChargedRayStellar => {
-                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("重击冷凝射线·星超导伤害", SANDRONE_SKILL.charged_ray_stellar[s1]);
                 if c2_ray_crit_dmg > 0.0 {
                     builder.add_extra_critical_damage_stellarconduct("二命：回望镜中", c2_ray_crit_dmg);
@@ -359,22 +329,18 @@ impl CharacterTrait for Sandrone {
             Plunging3 => { builder.add_atk_ratio("高空坠地冲击伤害", SANDRONE_SKILL.plunging_dmg3[s1]); },
             SkillPrism => { builder.add_atk_ratio("棱晶弹伤害", SANDRONE_SKILL.prism_bomb[s2]); },
             SkillPrismStellar => {
-                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("棱晶弹·星超导伤害", SANDRONE_SKILL.prism_bomb_stellar[s2] * prism_stellar_mult);
             },
             BurstBombard => { builder.add_atk_ratio("轰炸伤害（3段）", SANDRONE_SKILL.burst_bombard[s3] * 3.0); },
             BurstBeam => { builder.add_atk_ratio("聚能光束伤害", SANDRONE_SKILL.burst_beam[s3] * beam_tactics_mult); },
             BurstBeamStellar => {
-                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("聚能光束·星超导伤害", SANDRONE_SKILL.burst_beam_stellar[s3] * beam_tactics_mult);
             },
             C4Resonator => {
-                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("四命：棱晶谐振炮", 1.25);
             },
             C6Cluster => { builder.add_atk_ratio("六命：集束型冷凝射线（单段）", 1.0); },
             C6ClusterStellar => {
-                builder.add_direct_stellarconduct_base_bonus("星超导伤害次数", stellarconduct_base - 1.0);
                 builder.add_direct_stellarconduct_ratio("六命：集束型冷凝射线·星超导（单段）", 0.80);
             },
         }

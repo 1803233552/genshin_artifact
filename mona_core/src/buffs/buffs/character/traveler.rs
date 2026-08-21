@@ -42,6 +42,64 @@ impl<A: Attribute> Buff<A> for BuffTravelerElements {
     }
 }
 
+pub struct BuffTravelerEnhancedAttribute {
+    pub first: bool,
+    pub second: bool,
+}
+
+impl<A: Attribute> Buff<A> for BuffTravelerEnhancedAttribute {
+    fn change_attribute(&self, attribute: &mut A) {
+        if self.first {
+            attribute.set_value_by(AttributeName::ATKBase, "BUFF: 旅行者-强化属性（第一项）", 3.0);
+        }
+        if self.second {
+            attribute.set_value_by(AttributeName::ATKBase, "BUFF: 旅行者-强化属性（第二项）", 7.0);
+            attribute.set_value_by(AttributeName::ElementalMastery, "BUFF: 旅行者-强化属性（第二项）", 15.0);
+            attribute.set_value_by(AttributeName::HPBase, "BUFF: 旅行者-强化属性（第二项）", 50.0);
+        }
+    }
+}
+
+impl BuffMeta for BuffTravelerEnhancedAttribute {
+    #[cfg(not(target_family = "wasm"))]
+    const META_DATA: BuffMetaData = BuffMetaData {
+        name: BuffName::TravelerEnhancedAttribute,
+        name_locale: crate::common::i18n::locale!(
+            zh_cn: "旅行者-强化属性",
+            en: "Traveler-Enhanced Attributes",
+        ),
+        image: BuffImage::Avatar(CharacterName::AetherAnemo),
+        genre: BuffGenre::Character,
+        description: Some(crate::common::i18n::locale!(
+            zh_cn: "第一项强化：基础攻击力+3；第二项强化：基础攻击力+7、元素精通+15、基础生命值+50。",
+            en: "First Enhancement: Base ATK +3; Second Enhancement: Base ATK +7, Elemental Mastery +15, and Base HP +50.",
+        )),
+        from: BuffFrom::Character(CharacterName::AetherAnemo),
+    };
+
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "first",
+            title: crate::common::i18n::locale!(zh_cn: "第一项强化：基础攻击力+3", en: "First Enhancement: Base ATK +3"),
+            config: ItemConfigType::Bool { default: true },
+        },
+        ItemConfig {
+            name: "second",
+            title: crate::common::i18n::locale!(zh_cn: "第二项强化：基础攻击力+7、元素精通+15、基础生命值+50", en: "Second Enhancement: Base ATK +7, Elemental Mastery +15, Base HP +50"),
+            config: ItemConfigType::Bool { default: true },
+        },
+    ]);
+
+    fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
+        let (first, second) = match *b {
+            BuffConfig::TravelerEnhancedAttribute { first, second } => (first, second),
+            _ => (false, false),
+        };
+        Box::new(BuffTravelerEnhancedAttribute { first, second })
+    }
+}
+
 impl BuffMeta for BuffTravelerElements {
     #[cfg(not(target_family = "wasm"))]
     const META_DATA: BuffMetaData = BuffMetaData {
@@ -64,37 +122,37 @@ impl BuffMeta for BuffTravelerElements {
         ItemConfig {
             name: "anemo",
             title: crate::common::i18n::locale!(zh_cn: "风元素共鸣 (10%暴击)", en: "Anemo Resonance"),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "geo",
             title: crate::common::i18n::locale!(zh_cn: "岩元素共鸣 (20%防御)", en: "Geo Resonance"),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "electro",
             title: crate::common::i18n::locale!(zh_cn: "雷元素共鸣 (20%充能)", en: "Electro Resonance"),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "dendro",
             title: crate::common::i18n::locale!(zh_cn: "草元素共鸣 (60精通)", en: "Dendro Resonance"),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "hydro",
             title: crate::common::i18n::locale!(zh_cn: "水元素共鸣 (20%生命)", en: "Hydro Resonance"),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "pyro",
             title: crate::common::i18n::locale!(zh_cn: "火元素共鸣 (20%攻击)", en: "Pyro Resonance"),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "cryo",
             title: crate::common::i18n::locale!(zh_cn: "冰元素共鸣 (20%爆伤)", en: "Cryo Resonance"),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
     ]);
 

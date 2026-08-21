@@ -90,6 +90,8 @@ pub struct OdetteEffect {
     pub solo_dance_double: bool,
     pub burst_level: usize,
     pub constellation: usize,
+    pub has_talent1: bool,
+    pub has_talent2: bool,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for OdetteEffect {
@@ -115,21 +117,23 @@ impl<A: Attribute> ChangeAttribute<A> for OdetteEffect {
         }
 
         // 赤忱者的悲歌：超过1000点的攻击力每100点使星烁反应额外造成原本1.5%的伤害，至多30%。
-        attribute.add_edge1(
-            AttributeName::ATK,
-            AttributeName::StellarGlimmerReactionDamageMultiplier,
-            Box::new(|atk, _| (((atk - 1000.0).max(0.0) / 100.0) * 0.015).min(0.30)),
-            Box::new(|grad, atk, _| {
-                let value = (((atk - 1000.0).max(0.0) / 100.0) * 0.015).min(0.30);
-                let atk_grad = if value <= 0.0 || value >= 0.30 { 0.0 } else { grad * 0.015 / 100.0 };
-                (atk_grad, 0.0)
-            }),
-            "奥黛塔天赋：赤忱者的悲歌",
-        );
+        if self.has_talent2 {
+            attribute.add_edge1(
+                AttributeName::ATK,
+                AttributeName::StellarGlimmerReactionDamageMultiplier,
+                Box::new(|atk, _| (((atk - 1000.0).max(0.0) / 100.0) * 0.015).min(0.30)),
+                Box::new(|grad, atk, _| {
+                    let value = (((atk - 1000.0).max(0.0) / 100.0) * 0.015).min(0.30);
+                    let atk_grad = if value <= 0.0 || value >= 0.30 { 0.0 } else { grad * 0.015 / 100.0 };
+                    (atk_grad, 0.0)
+                }),
+                "奥黛塔天赋：赤忱者的悲歌",
+            );
+        }
 
         let max_stacks = if self.constellation >= 1 { 6 } else { 4 };
         let stacks = self.marvelous_splendor_stacks.min(max_stacks);
-        if stacks > 0 {
+        if self.has_talent1 && stacks > 0 {
             attribute.set_value_by(
                 AttributeName::EnhanceStellarGlimmerReaction,
                 "奥黛塔天赋：华彩",
@@ -287,12 +291,12 @@ impl CharacterTrait for Odette {
         },
         ItemConfig {
             name: "snow_swan_dream",
-            title: locale!(zh_cn: "雪鹄之梦生效", en: "Snow Swan's Dream Active"),
+            title: locale!(zh_cn: "元素爆发「雪鹄之梦」", en: "Snow Swan's Dream (Self)"),
             config: ItemConfigType::Bool { default: true },
         },
         ItemConfig {
             name: "solo_dance_double",
-            title: locale!(zh_cn: "独舞倒影在场", en: "Solo Dance Double on Field"),
+            title: locale!(zh_cn: "「独舞倒影」二命减抗", en: "Solo Dance Reflection C2 RES Reduction"),
             config: ItemConfigType::Bool { default: true },
         },
     ]);
@@ -368,6 +372,8 @@ impl CharacterTrait for Odette {
             solo_dance_double,
             burst_level,
             constellation: common_data.constellation.max(0) as usize,
+            has_talent1: common_data.has_talent1,
+            has_talent2: common_data.has_talent2,
         }))
     }
 

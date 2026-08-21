@@ -60,7 +60,7 @@ pub use nahida::{BuffNahidaTalent1, BuffNahidaC2};
 pub use nicole::{BuffNicoleE, BuffNicoleC2, BuffNicoleC4, BuffNicoleC6};
 pub use sandrone::{BuffSandroneTalent1, BuffSandroneC1};
 pub use alyosha::BuffAlyoshaHunterPrecision;
-pub use odette::BuffOdetteSupport;
+pub use odette::{BuffOdetteC2MarvelousSplendor, BuffOdetteC2SoloDance, BuffOdetteC4SnowSwanDream, BuffOdetteC6MarvelousSplendor, BuffOdetteMarvelousSplendor, BuffOdetteTalent1};
 pub use faruzan::BuffFaruzanQ;
 pub use mika::BuffMika;
 pub use kaveh::BuffKavehQ;

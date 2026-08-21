@@ -1452,14 +1452,12 @@ const targetFunctionDSLs = ref<TargetFunctionDSLInfo[]>([
         charName: 'Odette',
         charChs: '奥黛塔',
         title: '破晓终奏',
-        description: '最大化破晓终奏星超导期望伤害。可通过 polestar_field_stacks 设置极星辉域层数，来调整到对应的星超导基础倍率。',
+        description: '最大化破晓终奏星超导期望伤害。极星辉域层数由元素共鸣 Buff 配置，DSL 只负责声明技能伤害。',
         code: `// 奥黛塔 - 破晓终奏
 // 默认目标：破晓终奏星超导期望伤害
-// polestar_field_stacks：极星辉域层数，范围 0-12
+// 极星辉域层数请在元素共鸣 Buff 中配置，范围 0-12
 
-    dmg coda = Odette.CodaStellarConduct({
-    polestar_field_stacks: 0.0
-    })
+    dmg coda = Odette.CodaStellarConduct
 
 result = coda.direct_stellarconduct.e`
     },
@@ -1507,16 +1505,15 @@ result = atk_excl * recharge_eff`
         charName: 'Sandrone',
         charChs: '桑多涅',
         title: '镜水析谬',
-        description: '输出型角色：最大化重击「冷凝射线·星超导」期望伤害。可通过 stellarconduct_hits 调整星超导伤害次数对应的基础倍率。',
+        description: '输出型角色：最大化重击「冷凝射线·星超导」期望伤害。星超导基础倍率由元素共鸣 Buff 中的极星辉域层数决定。',
         code: `// 桑多涅 - 镜水析谬
 // 目标：重击冷凝射线·星超导期望伤害
 // 参数说明：
 // c2_ray_stacks       二命冷凝射线暴击伤害层数，范围 0-3
-// stellarconduct_hits 星超导伤害次数，范围 0-12；12 对应最高基础倍率
+// 极星辉域层数请在元素共鸣 Buff 中配置，范围 0-12
 
 dmg ray = Sandrone.ChargedRayStellar({
-    c2_ray_stacks: 0.0,
-    stellarconduct_hits: 0.0
+    c2_ray_stacks: 0.0
 })
 
 result = ray.direct_stellarconduct.e`

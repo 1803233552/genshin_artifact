@@ -12,7 +12,7 @@ pub fn get_potential(artifacts: &[Artifact], pf_interface: &PotentialFunctionInt
 
     let mut results = Vec::new();
     for artifact in artifacts.iter() {
-        let score = calc_potential(&potential_function, artifact);
+        let score = calc_potential(potential_function.as_ref(), artifact);
         results.push((artifact.id, score));
     }
 

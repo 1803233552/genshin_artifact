@@ -1,9 +1,11 @@
-use crate::artifacts::Artifact;
 use crate::artifacts::eff::ARTIFACT_EFF5;
+use crate::artifacts::Artifact;
 use crate::common::item_config_type::ItemConfig;
 use crate::common::StatName;
 use crate::potential_function::potential_function_config::PotentialFunctionConfig;
-use crate::potential_function::potential_function_engine::{ExpectationPotentialFunctionEngine, PotentialFunctionEngine};
+use crate::potential_function::potential_function_engine::{
+    ExpectationPotentialFunctionEngine, PotentialFunctionEngine,
+};
 use crate::potential_function::potential_function_name::PotentialFunctionName;
 
 pub trait PotentialFunction {
@@ -33,7 +35,7 @@ pub trait PotentialFunctionMeta {
     fn create(config: &PotentialFunctionConfig) -> Box<dyn PotentialFunction>;
 }
 
-pub fn calc_potential(pf: &Box<dyn PotentialFunction>, artifact: &Artifact) -> f64 {
+pub fn calc_potential(pf: &dyn PotentialFunction, artifact: &Artifact) -> f64 {
     let engine = pf.get_engine();
-    engine.value(&pf, &artifact)
+    engine.value(pf, artifact)
 }

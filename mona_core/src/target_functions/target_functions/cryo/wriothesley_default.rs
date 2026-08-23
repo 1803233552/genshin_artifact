@@ -69,13 +69,19 @@ impl TargetFunction for WriothesleyDefaultTargetFunction {
         let dmg_normal = Wriothesley::damage::<SimpleDamageBuilder>(
             &context,
             S::Normal1,
-            &CharacterSkillConfig::Wriothesley {under_chilling_penalty: true},
+            &CharacterSkillConfig::Wriothesley {
+                under_chilling_penalty: true,
+                stellar_conduct_state: false,
+            },
             None
         );
         let dmg_charged2 = Wriothesley::damage::<SimpleDamageBuilder>(
             &context,
             S::ChargedTalent1,
-            &CharacterSkillConfig::Wriothesley {under_chilling_penalty: true},
+            &CharacterSkillConfig::Wriothesley {
+                under_chilling_penalty: true,
+                stellar_conduct_state: false,
+            },
             None
         );
 

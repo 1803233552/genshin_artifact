@@ -78,6 +78,11 @@ pub enum CharacterConfig {
     AetherGeo { c1_active: bool },
     AetherElectro { amulet_active: bool, c2_active: bool },
     AetherDendro { p1_stacks: usize, burst_transform: usize },
+    AetherCryo {
+        cold_glow_stacks: usize,
+        #[serde(default)] radiance_mode: usize,
+        #[serde(default)] c2_em_state: usize,
+    },
     Durin {
         transmutation: usize,
         magical_mystery: bool,

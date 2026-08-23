@@ -31,6 +31,7 @@ pub enum CharacterName {
     AetherElectro,
     AetherGeo,
     AetherHydro,
+    AetherCryo,
     AetherPyro,
     Albedo,
     Alhaitham,

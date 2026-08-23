@@ -14,6 +14,8 @@ pub mod skirk_default;
 pub mod mika_default;
 pub mod freminet_default;
 pub mod wriothesley_default;
+pub mod wriothesley_stellar_conduct_combo;
+pub mod aether_cryo_default;
 mod citlali_default;
 pub mod lohen_default;
 
@@ -33,6 +35,8 @@ pub use skirk_default::SkirkDefaultTargetFunction;
 pub use mika_default::MikaDefaultTargetFunction;
 pub use freminet_default::FreminetDefaultTargetFunction;
 pub use wriothesley_default::WriothesleyDefaultTargetFunction;
+pub use wriothesley_stellar_conduct_combo::WriothesleyStellarConductComboTargetFunction;
+pub use aether_cryo_default::AetherCryoDefaultTargetFunction;
 pub use citlali_default::CitlaliDefaultTargetFunction;
 pub use super::pyro::manekina_default::ManekinaCryoDefaultTargetFunction;
 pub use lohen_default::LohenDefaultTargetFunction;

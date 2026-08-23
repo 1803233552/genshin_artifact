@@ -38,7 +38,7 @@
             
             <div v-for="(item, index) in thanksList" :key="index" class="item-card theme-card">
                 <div class="item-content">
-                    <el-avatar :size="40" :src="item.avatar" :icon="item.icon" />
+                    <el-avatar :size="40" :src="item.avatar" />
                     <div class="item-text">
                         <div class="item-name">{{ item.name }}</div>
                         <div class="item-desc">{{ item.desc }}</div>
@@ -54,7 +54,7 @@
         <div class="section">
             <div class="section-header">{{ t("helpPage.donatorSection") }}</div>
             <el-card shadow="never" class="donator-card">
-                <p class="donator-thanks">感谢所有通过各种渠道支持莫娜占卜铺的朋友们！</p>
+                <p class="donator-thanks">感谢所有支持莫娜占卜铺的朋友们！</p>
                 
                 <!-- 赞助者名单展示 -->
                 <div class="donator-list">
@@ -77,18 +77,25 @@
 
 <script setup lang="ts">
 import { useI18n } from "@/i18n/i18n"
-import IconFa6BrandsGithub from "~icons/fa6-brands/github"
-import IconEpUser from "~icons/ep/user"
 import { donators } from "./donators"
 
 const version = process.env.MONA_VERSION
 const { t } = useI18n()
 
+
 const open = (url: string) => {
     window.open(url, "_blank")
 }
 
-const thanksList = [
+interface ThanksItem {
+    name: string
+    desc: string
+    avatar: string
+    link?: string
+    buttonLabel?: string
+}
+
+const thanksList: ThanksItem[] = [
     {
         name: "原项目的开发者及相关贡献者",
         desc: "感谢原项目的开发者 wormtql 及所有贡献者们，莫娜占卜铺得以诞生离不开你们的努力！",

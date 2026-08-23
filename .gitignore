@@ -23,3 +23,5 @@ pnpm-debug.log*
 
 dist.tar.gz
 inspect.js
+src-tauri/binaries/yas_artifact.exe
+src-tauri/binaries/irminsul.exe

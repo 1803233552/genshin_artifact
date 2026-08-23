@@ -113,6 +113,11 @@
                     title="直伤星超导倍率"
                 ></damage-analysis-util>
                 <damage-analysis-util
+                    v-if="damageType === 'direct_stellarconduct' && directStellarConductExtraDamageState.length > 0"
+                    :arr="directStellarConductExtraDamageState"
+                    title="直伤星超导基础额外伤害"
+                ></damage-analysis-util>
+                <damage-analysis-util
                     v-if="!hasConfiguredStatScaling && damageType === 'direct_stellarswirl' && directStellarSwirlRatioState.length > 0"
                     :arr="directStellarSwirlRatioState"
                     title="直伤星扩散倍率"
@@ -653,6 +658,7 @@ export default {
             stellarConductBaseState: [], // 星超导基础提升%状态
             stellarConductBaseMultiplierValue: 1.0, // 星超导基础倍率
             directStellarConductRatioState: [], // 直伤星超导倍率状态
+            directStellarConductExtraDamageState: [], // 直伤星超导基础额外伤害状态
             directStellarConductExtraFixedState: [], // 直伤星超导固定伤害状态
             elevateStellarConductState: [], // 星超导整体增伤状态
             criticalStellarConductState: [], // 星超导专属暴击率状态
@@ -745,6 +751,7 @@ export default {
                 "directStellarConductState": "direct_stellarconduct_compose", // 直伤星超导增伤映射
                 "stellarConductBaseState": "direct_stellarconduct_base_compose", // 星超导基础提升%映射
                 "directStellarConductRatioState": "direct_stellarconduct_ratio", // 直伤星超导倍率映射
+                "directStellarConductExtraDamageState": "direct_stellarconduct_extra_damage", // 直伤星超导基础额外伤害映射
                 "directStellarConductExtraFixedState": "direct_stellarconduct_extra_fixed", // 直伤星超导固定伤害映射
                 "elevateStellarConductState": "elevate_stellarconduct_compose", // 星超导擢升映射（独立乘区）
                 "criticalStellarConductState": "critical_stellarconduct", // 星超导专属暴击率映射

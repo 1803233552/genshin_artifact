@@ -8,6 +8,7 @@
 - [内置功能](./builtin/builtin.md)
   - [内置函数](./builtin/builtin_function.md)
 - [例子](./examples/examples.md)
+  - [风系角色](./examples/anemo.md)
   - [冰系角色](./examples/cryo.md)
   - [草系角色与月曜反应](./examples/dendro.md)
   - [雷系角色与月曜反应](./examples/electro.md)

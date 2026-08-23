@@ -765,7 +765,7 @@ export default {
                 "directStellarSwirlState": "direct_stellarswirl_compose", // 直伤星扩散增伤映射
                 "stellarSwirlBaseState": "direct_stellarswirl_base_compose", // 星扩散基础提升%映射
                 "directStellarSwirlRatioState": "direct_stellarswirl_ratio", // 直伤星扩散倍率映射
-                    "directStellarSwirlExtraDamageState": "direct_stellarswirl_extra_damage", // 直伤星扩散基础额外伤害映射
+                "directStellarSwirlExtraDamageState": "direct_stellarswirl_extra_damage", // 直伤星扩散基础额外伤害映射
                 "directStellarSwirlExtraFixedState": "direct_stellarswirl_extra_fixed", // 直伤星扩散固定伤害映射
                 "stellarSwirlReactionExtraFixedState": "stellarswirl_reaction_extra_fixed", // 反应星扩散固定伤害映射
                 "elevateStellarSwirlState": "elevate_stellarswirl_compose", // 星扩散擢升映射（独立乘区）
@@ -1507,7 +1507,8 @@ export default {
         },
 
         baseDamageDirectStellarConduct() {
-            // direct_stellarconduct_compose 已含精通加成行，不再重复添加
+            // direct_stellarconduct_compose 已合并精通加成、星超导增伤、星烁反应通用增伤
+            // 星烁反应-造成原本伤害%在基础伤害外层单独相乘。
             const stellarConductEnhance = sum(this.directStellarConductState)
             const totalRatio = sum(this.directStellarConductRatioState)
             const baseEnhance = this.stellarConductBaseEnhance
@@ -1539,7 +1540,8 @@ export default {
         },
 
         baseDamageDirectStellarSwirl() {
-            // direct_stellarswirl_compose 已含精通加成行，不再重复添加
+            // direct_stellarswirl_compose 已合并精通加成、星扩散增伤、星烁反应通用增伤
+            // 星烁反应-造成原本伤害%在基础伤害外层单独相乘。
             const stellarSwirlEnhance = sum(this.directStellarSwirlState)
             const totalRatio = sum(this.directStellarSwirlRatioState)
             const baseEnhance = this.stellarSwirlBaseEnhance

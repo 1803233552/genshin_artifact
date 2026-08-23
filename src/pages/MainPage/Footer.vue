@@ -4,10 +4,10 @@
             <span class="footer-item">©{{ year }} 莫娜占卜铺</span>
             <span class="footer-item">#{{ revision }} {{ date }}</span>
 <!--            <span class="footer-item">{{ date }}</span>-->
-            <span class="footer-item"><a target="_blank" href="https://github.com/wormtql/genshin_artifact">Github</a></span>
+            <span class="footer-item"><a target="_blank" href="https://github.com/1803233552/genshin_artifact">Github</a></span>
 
         </div>
-        <div
+        <!-- <div
             style="text-align: center"
         >
             <a
@@ -17,7 +17,7 @@
                 class="fs-14"
                 style="font-size: 0.8rem"
             >浙ICP备2021004987号-2</a>
-        </div>
+        </div> -->
     </div>
 
 </template>

@@ -84,8 +84,13 @@ const handleToggleMaximize = async () => {
 const handleClose = async () => {
     if (appWindow) {
         try {
-            const { invoke } = await import('@tauri-apps/api/tauri')
-            await invoke('save_window_state')
+            // 若当前最小化，Windows 上 outer_size 会变成仅标题栏的小尺寸（~160x28），
+            // 直接 save 会污染窗口状态。这里跳过 save，让后端 CloseRequested 处理（已对最小化态做过滤）。
+            const minimized = await appWindow.isMinimized().catch(() => false)
+            if (!minimized) {
+                const { invoke } = await import('@tauri-apps/api/tauri')
+                await invoke('save_window_state')
+            }
         } catch (e) {
             console.error('Failed to save window state:', e)
         }

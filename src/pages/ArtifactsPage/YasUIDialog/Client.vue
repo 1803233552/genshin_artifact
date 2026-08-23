@@ -1,10 +1,11 @@
 <template>
     <div :class="$style.client">
         <div class="client-content">
-            <!-- 方案选择界面 (仅在 Tauri 环境且未开始连接时显示) -->
+            <!-- 方案选择界面 -->
             <div v-if="selection && !loading" class="not-found">
                 <div class="title">请选择扫描方案</div>
                 <div class="content">
+                    <template v-if="isTauri">
                     您可以使用内置的扫描方案，或者通过外部插件进行高级操作
                     <div class="absolute-area">
                         <el-button class="start-btn start-gray" @click="useBuiltInYas" style="margin-bottom: 12px">
@@ -44,6 +45,36 @@
                             </div>
                         </el-button>
                     </div>
+                    </template>
+                    <template v-else>
+                    请选择扫描方式
+                    <div class="absolute-area">
+                        <el-button class="start-btn start-gray" @click="enableByType('yas')" style="margin-bottom: 12px">
+                            <div class="l">
+                                <i-ep-cpu />
+                            </div>
+                            <div class="m">
+                                <div class="t">YAS 扫描</div>
+                                <div class="d">通过屏幕识图扫描圣遗物（需要运行 YAS 辅助插件）</div>
+                            </div>
+                            <div class="r">
+                                <i-ep-arrow-right />
+                            </div>
+                        </el-button>
+                        <el-button class="start-btn start-gray" @click="enableByType('irminsul')">
+                            <div class="l">
+                                <i-ep-connection />
+                            </div>
+                            <div class="m">
+                                <div class="t">Irminsul 抓包</div>
+                                <div class="d">通过网络抓包获取圣遗物数据（无需操作游戏窗口）</div>
+                            </div>
+                            <div class="r">
+                                <i-ep-arrow-right />
+                            </div>
+                        </el-button>
+                    </div>
+                    </template>
                 </div>
             </div>
 
@@ -61,53 +92,88 @@
                     <small v-if="needUpdate">(v{{ version }})</small>
                 </div>
                 <div class="content">
-                    由于系统权限限制，网络抓包及自动操作需要辅助插件支持
-                    <a class="dlink" href="/extra/irminsul.exe" target="_blank">
-                        点击此处下载并运行 Irminsul 辅助插件
-                    </a>
-                    <a class="dlink" href="https://gitee.com/a1803233552/genshin-artifact-updater/releases/download/v5.33.49/yas_artifact.exe" target="_blank" style="margin-top: 8px">
-                        B服请点击此处下载yas扫描，运行前请务必调整游戏分辨率为 1920x1080 ，并关闭HDR和AI插帧以确保兼容性，打开游戏背包的圣遗物列表页面后管理员运行程序。扫描完成后，在下载的yas所在目录会生成一个名为「mona.json」的文件，您可以点击右上角的导入，将该文件拖入后确认导入。
-                    </a>
-                    <div style="margin-top: 10px; font-size: 13px; color: #666">
-                        Irminsul 支持网络抓包，无需操作游戏窗口。请在<b>游戏关闭</b>的状态下启动插件，然后再启动游戏并进入世界，即可自动同步圣遗物。
-                    </div>
-                    <div style="margin-top: 8px; font-size: 13px; color: #ff4d4f; font-weight: bold">
-                        首次运行或下载更新后，请务必「右键以管理员身份运行」以完成系统初始化。
-                    </div>
-                    <div style="margin-top: 8px; font-size: 12px; color: #999; line-height: 1.4">
-                        * 程序路径将被登记在系统中。如果后续移动了文件位置导致浏览器无法自动唤起，请在新位置重新以管理员权限运行一次即可。
-                    </div>
-                    <div style="margin-top: 8px; font-size: 12px; color: #f56c6c; line-height: 1.4; font-weight: bold">
-                        * 注意：扫描功能仅支持 Windows 10 及以上系统。
-                    </div>
-                    <div class="absolute-area">
-                        <el-button v-if="isTauri" class="start-btn start-gray" @click="selection = true">
-                            <div class="l">
-                                <i-ep-back />
-                            </div>
-                            <div class="m">
-                                <div class="t">返回方案选择</div>
-                                <div class="d">切换至内置扫描方案</div>
-                            </div>
-                            <div class="r">
-                                <i-ep-arrow-right />
-                            </div>
-                        </el-button>
-                        <el-button class="start-btn start-gray" @click="enable(true)">
-                            <div class="l">
-                                <i-ep-check />
-                            </div>
-                            <div class="m">
-                                <div class="t">
-                                    {{ needUpdate ? '我已更新辅助插件' : '我已下载并准备就绪' }}
+                    <!-- YAS 模式: 原始 cocogoat-control 流程 -->
+                    <template v-if="selectedType === 'yas'">
+                        由于浏览器限制，自动操作无法在网页完成
+                        <a class="dlink" :href="cocogoatControlDownloadUrl" target="_blank">
+                            如果插件没有自动启动，请点击此处下载并运行辅助插件
+                        </a>
+                        <div style="margin-top: 8px; font-size: 13px; color: #ff4d4f; font-weight: bold">
+                            首次运行或下载更新后，请务必「右键以管理员身份运行」以完成系统初始化。
+                        </div>
+                        <div style="margin-top: 8px; font-size: 12px; color: #f56c6c; line-height: 1.4; font-weight: bold">
+                            * 注意：扫描功能仅支持 Windows 10 1903 及以上系统。
+                        </div>
+                        <div class="absolute-area">
+                            <el-button v-if="needUpdate" class="start-btn start-gray" @click="enable(false)">
+                                <div class="l">
+                                    <i-ep-check />
                                 </div>
-                                <div class="d">点击将尝试自动唤起并连接插件</div>
-                            </div>
-                            <div class="r">
-                                <i-ep-arrow-right />
-                            </div>
-                        </el-button>
-                    </div>
+                                <div class="m">
+                                    <div class="t">我已更新并重新运行辅助插件</div>
+                                    <div class="d">记得同意控制键鼠的权限申请</div>
+                                </div>
+                                <div class="r">
+                                    <i-ep-arrow-right />
+                                </div>
+                            </el-button>
+                            <el-alert
+                                v-else
+                                center
+                                show-icon
+                                title="正在等待辅助插件，启动后将自动连接..."
+                                :closable="false"
+                            >
+                            </el-alert>
+                        </div>
+                    </template>
+                    <!-- Irminsul / 其他模式 -->
+                    <template v-else>
+                        由于系统权限限制，网络抓包及自动操作需要辅助插件支持
+                        <a class="dlink" :href="irminsulDownloadUrl" target="_blank">
+                            点击此处下载并运行 Irminsul 辅助插件
+                        </a>
+                        <div style="margin-top: 10px; font-size: 13px; color: #666">
+                            Irminsul 支持网络抓包，无需操作游戏窗口。请在<b>游戏关闭</b>的状态下启动插件，然后再启动游戏并进入世界，即可自动同步圣遗物。
+                        </div>
+                        <div style="margin-top: 8px; font-size: 13px; color: #ff4d4f; font-weight: bold">
+                            首次运行或下载更新后，请务必「右键以管理员身份运行」以完成系统初始化。
+                        </div>
+                        <div style="margin-top: 8px; font-size: 12px; color: #999; line-height: 1.4">
+                            * 程序路径将被登记在系统中。如果后续移动了文件位置导致浏览器无法自动唤起，请在新位置重新以管理员权限运行一次即可。
+                        </div>
+                        <div style="margin-top: 8px; font-size: 12px; color: #f56c6c; line-height: 1.4; font-weight: bold">
+                            * 注意：扫描功能仅支持 Windows 10 1903 及以上系统。
+                        </div>
+                        <div class="absolute-area">
+                            <el-button v-if="isTauri" class="start-btn start-gray" @click="selection = true">
+                                <div class="l">
+                                    <i-ep-back />
+                                </div>
+                                <div class="m">
+                                    <div class="t">返回方案选择</div>
+                                    <div class="d">切换至内置扫描方案</div>
+                                </div>
+                                <div class="r">
+                                    <i-ep-arrow-right />
+                                </div>
+                            </el-button>
+                            <el-button class="start-btn start-gray" @click="enable(true)">
+                                <div class="l">
+                                    <i-ep-check />
+                                </div>
+                                <div class="m">
+                                    <div class="t">
+                                        {{ needUpdate ? '我已更新辅助插件' : '我已下载并准备就绪' }}
+                                    </div>
+                                    <div class="d">点击将尝试自动唤起并连接插件</div>
+                                </div>
+                                <div class="r">
+                                    <i-ep-arrow-right />
+                                </div>
+                            </el-button>
+                        </div>
+                    </template>
                 </div>
             </div>
             <div v-else-if="denied || gameNotFound" class="not-found">
@@ -145,6 +211,39 @@
 // import { ref, defineComponent, toRef, onMounted } from '@vue/composition-api';
 // format: x.x.x
 import { ref, defineComponent, toRef, onMounted, onBeforeUnmount } from 'vue';
+import { ElNotification } from 'element-plus';
+
+const IRMINSUL_METADATA_URL = 'https://gitee.com/a1803233552/genshin-artifact-updater/raw/main/irminsul.json';
+const IRMINSUL_FALLBACK_DOWNLOAD_URL = 'https://gitee.com/a1803233552/genshin-artifact-updater/releases/download/irminsul0.2.1/irminsul.exe';
+const COCOGOAT_CONTROL_DOWNLOAD_URL = 'https://gitee.com/a1803233552/genshin-artifact-updater/releases/download/cocogoat-control/cocogoat-control.exe';
+
+async function fetchIrminsulMetadata() {
+    const separator = IRMINSUL_METADATA_URL.includes('?') ? '&' : '?';
+    const response = await fetch(`${IRMINSUL_METADATA_URL}${separator}t=${Math.floor(Date.now() / 3600000)}`, {
+        cache: 'no-store',
+    });
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+    const metadata = await response.json();
+    let downloadUrl;
+    try {
+        downloadUrl = new URL(metadata?.url);
+    } catch (error) {
+        throw new Error('Irminsul 下载地址无效');
+    }
+    if (
+        !metadata ||
+        typeof metadata.version !== 'string' ||
+        !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(metadata.version) ||
+        downloadUrl.protocol !== 'https:' ||
+        downloadUrl.hostname !== 'gitee.com' ||
+        downloadUrl.pathname !== '/a1803233552/genshin-artifact-updater/releases/download/irminsul-latest/irminsul.exe'
+    ) {
+        throw new Error('Irminsul 更新元数据格式无效');
+    }
+    return metadata;
+}
 
 export function versionCompare(a, b) {
     const aParts = a.split('.');
@@ -186,7 +285,20 @@ export default defineComponent({
         let destroyed = false;
         const activeControl = ref(null);
         const isTauri = ref(typeof window !== 'undefined' && (window.__TAURI__ || navigator.userAgent?.toLowerCase().includes('tauri')));
-        const selection = ref(isTauri.value);
+        const selection = ref(true);
+        const selectedType = ref(null);
+        const waiting = ref(false);
+        const irminsulDownloadUrl = ref(IRMINSUL_FALLBACK_DOWNLOAD_URL);
+        let irminsulMetadataPromise = null;
+        const getIrminsulMetadata = () => {
+            if (!irminsulMetadataPromise) {
+                irminsulMetadataPromise = fetchIrminsulMetadata().catch((error) => {
+                    console.warn('[irminsul] 获取更新元数据失败，将跳过版本提示', error);
+                    return null;
+                });
+            }
+            return irminsulMetadataPromise;
+        };
         onBeforeUnmount(() => {
             destroyed = true;
         });
@@ -213,12 +325,79 @@ export default defineComponent({
                 alert('启动内置 Irminsul 失败: ' + (e.message || e));
             }
         };
+        const enableByType = (type) => {
+            selectedType.value = type;
+            selection.value = false;
+            waiting.value = false;
+            enable(true);
+        };
         let isChecking = false;
         const enable = async (force = false) => {
             if (destroyed || (isChecking && !force)) return;
 
             isChecking = true;
-            // 如果是用户手动点击“我已准备就绪”，显示加载中
+            // YAS 模式 (Web): 使用原始的 cocogoat-control 自动轮询流程
+            if (selectedType.value === 'yas' && !isTauri.value) {
+                const yasControl = controls.value.find(c => c.type === 'yas');
+                if (!yasControl) { isChecking = false; return; }
+
+                if (!waiting.value) loading.value = true;
+                denied.value = false;
+
+                let alive = await yasControl.check();
+                if (!alive && !waiting.value) await yasControl.launch();
+                alive = await yasControl.check();
+
+                if (!alive) {
+                    console.log('[webcontrol] ping timeout');
+                    waiting.value = true;
+                    notFound.value = true;
+                    loading.value = false;
+                    needUpdate.value = false;
+                    isChecking = false;
+                    setTimeout(enable, 2000);
+                    return;
+                } else if (versionCompare(yasControl.version, '1.2.5') < 0) {
+                    needUpdate.value = true;
+                    notFound.value = true;
+                    loading.value = false;
+                    version.value = yasControl.version;
+                    isChecking = false;
+                    return;
+                } else {
+                    needUpdate.value = false;
+                    try {
+                        loading.value = true;
+                        const authorized = await yasControl.authorize();
+                        if (authorized) {
+                            let windows = await yasControl.listWindows();
+                            windows = windows.filter(
+                                (w) => w.title.includes('原神') || w.title.toLowerCase().includes('genshin'),
+                            );
+                            if (windows.length === 0) {
+                                notFound.value = false;
+                                loading.value = false;
+                                gameNotFound.value = true;
+                                isChecking = false;
+                                return;
+                            }
+                            emit('done', { hwnd: windows[0].hWnd, control: yasControl });
+                        } else {
+                            console.log('denied');
+                            denied.value = true;
+                        }
+                        notFound.value = false;
+                    } catch (e) {
+                        notFound.value = true;
+                        console.log(e);
+                    }
+                }
+                loading.value = false;
+                isChecking = false;
+                return;
+            }
+
+            // Irminsul / Tauri / 其他模式: 保持当前逻辑            // 如果是用户手动点击“我已准备就绪”，显示加载中
             if (force) {
                 loading.value = true;
                 notFound.value = false;
@@ -229,7 +408,10 @@ export default defineComponent({
             try {
                 let aliveControl = null;
                 // 1. 先探测当前是否有已运行的实例
-                for (const c of controls.value) {
+                const controlsToCheck = selectedType.value
+                    ? controls.value.filter(c => c.type === selectedType.value)
+                    : controls.value;
+                for (const c of controlsToCheck) {
                     if (await c.check()) {
                         aliveControl = c;
                         if (c.type === 'irminsul') break; 
@@ -238,29 +420,48 @@ export default defineComponent({
 
                 // 2. 如果没找到运行中的，且是 Web 端强制触发，则尝试协议唤起
                 if (!aliveControl && force && !isTauri.value) {
-                    const irminsul = controls.value.find((c) => c.type === 'irminsul');
-                    if (irminsul) {
-                        await irminsul.launch();
+                    const targetType = selectedType.value || 'irminsul';
+                    const target = controls.value.find((c) => c.type === targetType);
+                    if (target) {
+                        await target.launch();
                         await new Promise((r) => setTimeout(r, 2000));
-                        if (await irminsul.check()) {
-                            aliveControl = irminsul;
+                        if (await target.check()) {
+                            aliveControl = target;
                         }
                     }
                 }
 
                 // 3. 再次确认控制权
                 if (!aliveControl) {
-                    // 如果探测失败（可能是 UAC 被拒绝），回滚状态
                     console.log('[webcontrol] no plugin active');
                     notFound.value = true;
                     loading.value = false;
-                    if (isTauri.value) selection.value = true; // Tauri 环境下回到方案选择界面
+                    if (!selectedType.value) {
+                        selection.value = true;
+                    }
                     return;
                 }
                 
                 // 4. 插件已在线，进入授权和窗口检查流程
                 const w = aliveControl;
                 activeControl.value = w;
+
+                // Irminsul 版本更新提示（远端元数据失败时跳过，不影响正常流程）
+                if (w.type === 'irminsul' && w.version) {
+                    const metadata = await getIrminsulMetadata();
+                    if (metadata) {
+                        irminsulDownloadUrl.value = metadata.url;
+                        if (versionCompare(w.version, metadata.version) < 0) {
+                            ElNotification({
+                                title: 'Irminsul 有新版本',
+                                dangerouslyUseHTMLString: true,
+                                message: `当前版本: v${w.version}，最新版本: v${metadata.version}<br/><a href="${metadata.url}" target="_blank" rel="noopener noreferrer" style="color: #409eff; text-decoration: underline;">点击下载更新</a>`,
+                                type: 'warning',
+                                duration: 0,
+                            });
+                        }
+                    }
+                }
 
                 if (w.type !== 'irminsul' && versionCompare(w.version, '1.2.5') < 0) {
                     needUpdate.value = true;
@@ -304,11 +505,10 @@ export default defineComponent({
             }
         };
         onMounted(() => {
-            if (!isTauri.value) {
-                enable(true);
-            } else {
-                loading.value = false;
-            }
+            loading.value = false;
+            getIrminsulMetadata().then((metadata) => {
+                if (metadata) irminsulDownloadUrl.value = metadata.url;
+            });
         });
         return {
             loading,
@@ -320,8 +520,12 @@ export default defineComponent({
             version,
             isTauri,
             selection,
+            selectedType,
             useBuiltInYas,
             useBuiltInIrminsul,
+            enableByType,
+            irminsulDownloadUrl,
+            cocogoatControlDownloadUrl: COCOGOAT_CONTROL_DOWNLOAD_URL,
         };
     },
 });

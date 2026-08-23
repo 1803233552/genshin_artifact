@@ -158,27 +158,25 @@ impl<A: Attribute> ChangeAttribute<A> for YumemizukiMizukiEffect {
             attribute.set_value_by(AttributeName::CriticalDamageStellarSwirl, "梦见月瑞希六命：星扩散暴击伤害", 0.20);
 
             if self.enhanced_state {
-                attribute.add_edge2(
+                attribute.add_edge1(
                     AttributeName::ElementalMastery,
-                    AttributeName::ElementalMasteryExtra,
                     AttributeName::CriticalBase,
-                    Box::new(|em, em_extra| (((em + em_extra) - 500.0).max(0.0) * 0.0004).min(0.20)),
-                    Box::new(|grad, em, em_extra| {
-                        let value = (((em + em_extra) - 500.0).max(0.0) * 0.0004).min(0.20);
+                    Box::new(|em, _| (((em - 500.0).max(0.0)) * 0.0004).min(0.20)),
+                    Box::new(|grad, em, _| {
+                        let value = (((em - 500.0).max(0.0)) * 0.0004).min(0.20);
                         let em_grad = if value <= 0.0 || value >= 0.20 { 0.0 } else { grad * 0.0004 };
-                        (em_grad, em_grad)
+                        (em_grad, 0.0)
                     }),
                     "梦见月瑞希六命：精通转暴击率"
                 );
-                attribute.add_edge2(
+                attribute.add_edge1(
                     AttributeName::ElementalMastery,
-                    AttributeName::ElementalMasteryExtra,
                     AttributeName::CriticalDamageBase,
-                    Box::new(|em, em_extra| (((em + em_extra) - 500.0).max(0.0) * 0.0016).min(0.80)),
-                    Box::new(|grad, em, em_extra| {
-                        let value = (((em + em_extra) - 500.0).max(0.0) * 0.0016).min(0.80);
+                    Box::new(|em, _| (((em - 500.0).max(0.0)) * 0.0016).min(0.80)),
+                    Box::new(|grad, em, _| {
+                        let value = (((em - 500.0).max(0.0)) * 0.0016).min(0.80);
                         let em_grad = if value <= 0.0 || value >= 0.80 { 0.0 } else { grad * 0.0016 };
-                        (em_grad, em_grad)
+                        (em_grad, 0.0)
                     }),
                     "梦见月瑞希六命：精通转暴击伤害"
                 );

@@ -53,6 +53,11 @@ pub struct ComplicatedDamageBuilder {
     pub extra_direct_mooncrystallize_critical_damage: EntryType,
     // 直伤星超导倍率设置
     pub direct_stellarconduct_ratio: EntryType,
+    pub extra_direct_stellarconduct_damage: EntryType,
+    // 额外直伤星超导增伤
+    pub extra_enhance_direct_stellarconduct: EntryType,
+    // 直伤星超导专属暴击率（builder层级，仅影响当前直伤星超导）
+    pub extra_critical_stellarconduct: EntryType,
     // 直伤星超导专属暴击伤害（builder层级，仅影响当前直伤星超导）
     pub extra_critical_damage_stellarconduct: EntryType,
     // 星超导基础倍率（hit数相关，默认1.0）
@@ -60,6 +65,9 @@ pub struct ComplicatedDamageBuilder {
     pub direct_stellarconduct_base_bonus: EntryType,
     // 直伤星扩散倍率设置
     pub direct_stellarswirl_ratio: EntryType,
+    pub extra_direct_stellarswirl_damage: EntryType,
+    // 额外直伤星扩散增伤
+    pub extra_enhance_direct_stellarswirl: EntryType,
     // 直伤星扩散专属暴击伤害（builder层级，仅影响当前直伤星扩散）
     pub extra_critical_damage_stellarswirl: EntryType,
     // 星扩散基础倍率（默认1.0）
@@ -172,6 +180,18 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         *self.direct_stellarconduct_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
     }
 
+    fn add_extra_direct_stellarconduct_damage(&mut self, key: &str, value: f64) {
+        *self.extra_direct_stellarconduct_damage.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_extra_enhance_direct_stellarconduct(&mut self, key: &str, value: f64) {
+        *self.extra_enhance_direct_stellarconduct.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_extra_critical_stellarconduct(&mut self, key: &str, value: f64) {
+        *self.extra_critical_stellarconduct.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
     fn add_extra_critical_damage_stellarconduct(&mut self, key: &str, value: f64) {
         *self.extra_critical_damage_stellarconduct.0.entry(String::from(key)).or_insert(0.0) += value;
     }
@@ -186,6 +206,14 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
     fn add_direct_stellarswirl_ratio(&mut self, key: &str, value: f64) {
         *self.direct_stellarswirl_ratio.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_extra_direct_stellarswirl_damage(&mut self, key: &str, value: f64) {
+        *self.extra_direct_stellarswirl_damage.0.entry(String::from(key)).or_insert(0.0) += value;
+    }
+
+    fn add_extra_enhance_direct_stellarswirl(&mut self, key: &str, value: f64) {
+        *self.extra_enhance_direct_stellarswirl.0.entry(String::from(key)).or_insert(0.0) += value;
     }
 
     fn add_extra_critical_damage_stellarswirl(&mut self, key: &str, value: f64) {
@@ -345,6 +373,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
         let stellarconduct_enhance_comp = self.get_enhance_stellarconduct_composition(attribute);
         let stellarconduct_enhance = stellarconduct_enhance_comp.sum();
+        let direct_stellarconduct_enhance_comp = self.get_enhance_direct_stellarconduct_composition(attribute);
         let stellarconduct_base_enhance_comp = self.get_enhance_stellarconduct_base_composition(attribute);
         let stellarconduct_base_enhance = stellarconduct_base_enhance_comp.sum();
         let elevate_stellarconduct_comp = self.get_elevate_stellarconduct_composition(attribute);
@@ -352,6 +381,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
 
         let stellarswirl_enhance_comp = self.get_enhance_stellarswirl_composition(attribute);
         let stellarswirl_enhance = stellarswirl_enhance_comp.sum();
+        let direct_stellarswirl_enhance_comp = self.get_enhance_direct_stellarswirl_composition(attribute);
         let stellarswirl_base_enhance_comp = self.get_enhance_stellarswirl_base_composition(attribute);
         let stellarswirl_base_enhance = stellarswirl_base_enhance_comp.sum();
         let elevate_stellarswirl_comp = self.get_elevate_stellarswirl_composition(attribute);
@@ -739,8 +769,11 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             }
         };
 
-        // 直伤星超导（星超导反应）：无视防御，受益于元素精通，使用专属增伤/暴击/擢升属性
-        // 公式：直伤星超导 = 星超导基础倍率 × 基础数值 × (1+基础提升%) × (1+精通加成+星超导增伤%) + 固定额外伤害] × 抗性区 × 暴击区 × (1+擢升%)
+        // 直伤星超导（星超导反应）：无视防御，受益于元素精通，使用专属增伤/暴击/擢升属性。
+        // direct_stellarconduct_enhance_comp 已包含精通加成、星超导增伤及星烁反应通用增伤。
+        // 公式：[(星超导基础倍率 × 基础数值 + 基础额外伤害) × (1+基础提升%) ×
+        //        (1+精通加成+星超导增伤+星烁反应增伤) ×
+        //        (1+星烁反应-造成原本伤害%) + 固定额外伤害] × 抗性区 × 暴击区 × (1+擢升%)
         // 伤害元素：雷元素技能用雷抗，否则用冰抗（默认冰）
         let damage_direct_stellarconduct = {
             let total_ratio = self.direct_stellarconduct_ratio.sum();
@@ -754,12 +787,14 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let stat_base = self.ratio_atk.sum() * atk_value + self.ratio_def.sum() * def_value + self.ratio_hp.sum() * hp_value + self.ratio_em.sum() * em_value;
                 let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * atk_value };
 
-                // stellarconduct_enhance 已包含精通加成 (6×EM)/(EM+2000)
+                // direct_stellarconduct_enhance_comp 已包含精通加成、星超导增伤和星烁反应通用增伤
                 let stellarconduct_base_multiplier = self.direct_stellarconduct_base
                     + self.direct_stellarconduct_base_bonus.sum()
                     + attribute.get_value(AttributeName::StellarConductBaseMultiplier);
-                let direct_stellarconduct_base_damage = stellarconduct_base_multiplier * final_stat_base
-                    * (1.0 + stellarconduct_base_enhance) * (1.0 + stellarconduct_enhance)
+                let direct_stellarconduct_base_damage = (stellarconduct_base_multiplier
+                    * final_stat_base
+                    + self.extra_direct_stellarconduct_damage.sum())
+                    * (1.0 + stellarconduct_base_enhance) * (1.0 + direct_stellarconduct_enhance_comp.sum())
                     * stellar_glimmer_reaction_damage_multiplier;
 
                 let extra_fixed_damage = self.get_stellarconduct_extra_fixed_composition(attribute).sum();
@@ -768,7 +803,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 // 星超导专属暴击
                 let sc_crit_rate = attribute.get_value(AttributeName::CriticalStellarConduct);
                 let sc_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarConduct);
-                let total_crit_rate = (critical + sc_crit_rate).min(1.0);
+                let total_crit_rate = (critical + sc_crit_rate + self.extra_critical_stellarconduct.sum()).min(1.0);
                 let total_crit_dmg = critical_damage + sc_crit_dmg + self.extra_critical_damage_stellarconduct.sum();
 
                 // 伤害元素：雷元素技能用雷抗，否则用冰抗
@@ -788,8 +823,11 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             }
         };
 
-        // 直伤星扩散：无视防御，受益于元素精通，使用专属增伤/暴击/擢升属性；不包含反应星扩散·风或反应星扩散·冰
-        // 公式：直伤星扩散 = 星扩散基础倍率 × 基础数值 × (1+基础提升%) × (1+精通加成+星扩散增伤%) + 固定额外伤害] × 抗性区 × 暴击区 × (1+擢升%)
+        // 直伤星扩散：无视防御，受益于元素精通，使用专属增伤/暴击/擢升属性；不包含反应星扩散·风或反应星扩散·冰。
+        // direct_stellarswirl_enhance_comp 已包含精通加成、星扩散增伤及星烁反应通用增伤。
+        // 公式：[(星扩散基础倍率 × 基础数值 + 基础额外伤害) × (1+基础提升%) ×
+        //        (1+精通加成+星扩散增伤+星烁反应增伤) ×
+        //        (1+星烁反应-造成原本伤害%) + 固定额外伤害] × 抗性区 × 暴击区 × (1+擢升%)
         // 伤害元素：暂沿用造成该直伤的技能元素；反应星扩散的风伤与冰伤需由独立分支计算
         let damage_direct_stellarswirl = {
             let total_ratio = self.direct_stellarswirl_ratio.sum();
@@ -804,8 +842,10 @@ impl DamageBuilder for ComplicatedDamageBuilder {
                 let final_stat_base = if stat_base > 0.0 { stat_base } else { total_ratio * atk_value };
 
                 // stellarswirl_enhance 已包含精通加成 (6×EM)/(EM+2000)
-                let direct_stellarswirl_base_damage = self.direct_stellarswirl_base * final_stat_base
-                    * (1.0 + stellarswirl_base_enhance) * (1.0 + stellarswirl_enhance)
+                let direct_stellarswirl_base_damage = (self.direct_stellarswirl_base
+                    * final_stat_base
+                    + self.extra_direct_stellarswirl_damage.sum())
+                    * (1.0 + stellarswirl_base_enhance) * (1.0 + direct_stellarswirl_enhance_comp.sum())
                     * stellar_glimmer_reaction_damage_multiplier;
 
                 let extra_fixed_damage = self.get_stellarswirl_extra_fixed_composition(attribute).sum();
@@ -853,24 +893,30 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_moonelectro_compose: direct_moonelectro_enhance_comp.0,
             direct_moonelectro_ratio: self.direct_moonelectro_ratio.0.clone(),
             direct_moonelectro_extra_fixed: self.get_moonelectro_extra_fixed_composition(attribute).0,
-            direct_stellarconduct_compose: stellarconduct_enhance_comp.0,
+            direct_stellarconduct_compose: direct_stellarconduct_enhance_comp.0,
             direct_stellarconduct_base_compose: stellarconduct_base_enhance_comp.0,
             direct_stellarconduct_base_multiplier: self.direct_stellarconduct_base
                 + self.direct_stellarconduct_base_bonus.sum()
                 + attribute.get_value(AttributeName::StellarConductBaseMultiplier),
             direct_stellarconduct_ratio: self.direct_stellarconduct_ratio.0.clone(),
+            direct_stellarconduct_extra_damage: self.extra_direct_stellarconduct_damage.0.clone(),
             direct_stellarconduct_extra_fixed: self.get_stellarconduct_extra_fixed_composition(attribute).0,
-            critical_stellarconduct: attribute.get_attribute_composition(AttributeName::CriticalStellarConduct).0,
+            critical_stellarconduct: {
+                let mut comp = attribute.get_attribute_composition(AttributeName::CriticalStellarConduct);
+                comp.merge(&self.extra_critical_stellarconduct);
+                comp.0
+            },
             critical_damage_stellarconduct: {
                 let mut comp = attribute.get_attribute_composition(AttributeName::CriticalDamageStellarConduct);
                 comp.merge(&self.extra_critical_damage_stellarconduct);
                 comp.0
             },
             elevate_stellarconduct_compose: elevate_stellarconduct_comp.0,
-            direct_stellarswirl_compose: stellarswirl_enhance_comp.0,
+            direct_stellarswirl_compose: direct_stellarswirl_enhance_comp.0,
             direct_stellarswirl_base_compose: stellarswirl_base_enhance_comp.0,
             direct_stellarswirl_base_multiplier: self.direct_stellarswirl_base,
             direct_stellarswirl_ratio: self.direct_stellarswirl_ratio.0.clone(),
+            direct_stellarswirl_extra_damage: self.extra_direct_stellarswirl_damage.0.clone(),
             direct_stellarswirl_extra_fixed: self.get_stellarswirl_extra_fixed_composition(attribute).0,
             stellarswirl_reaction_extra_fixed: attribute.get_attribute_composition(AttributeName::StellarSwirlReactionExtraDmg).0,
             critical_stellarswirl: attribute.get_attribute_composition(AttributeName::CriticalStellarSwirl).0,
@@ -1019,6 +1065,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_stellarconduct_base_compose: HashMap::new(),
             direct_stellarconduct_base_multiplier: 1.0,
             direct_stellarconduct_ratio: HashMap::new(),
+            direct_stellarconduct_extra_damage: HashMap::new(),
             direct_stellarconduct_extra_fixed: HashMap::new(),
             critical_stellarconduct: HashMap::new(),
             critical_damage_stellarconduct: HashMap::new(),
@@ -1027,6 +1074,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_stellarswirl_base_compose: HashMap::new(),
             direct_stellarswirl_base_multiplier: 1.0,
             direct_stellarswirl_ratio: HashMap::new(),
+            direct_stellarswirl_extra_damage: HashMap::new(),
             direct_stellarswirl_extra_fixed: HashMap::new(),
             stellarswirl_reaction_extra_fixed: HashMap::new(),
             critical_stellarswirl: HashMap::new(),
@@ -1152,6 +1200,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_stellarconduct_base_compose: HashMap::new(),
             direct_stellarconduct_base_multiplier: 1.0,
             direct_stellarconduct_ratio: HashMap::new(),
+            direct_stellarconduct_extra_damage: HashMap::new(),
             direct_stellarconduct_extra_fixed: HashMap::new(),
             critical_stellarconduct: HashMap::new(),
             critical_damage_stellarconduct: HashMap::new(),
@@ -1160,6 +1209,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_stellarswirl_base_compose: HashMap::new(),
             direct_stellarswirl_base_multiplier: 1.0,
             direct_stellarswirl_ratio: HashMap::new(),
+            direct_stellarswirl_extra_damage: HashMap::new(),
             direct_stellarswirl_extra_fixed: HashMap::new(),
             stellarswirl_reaction_extra_fixed: HashMap::new(),
             critical_stellarswirl: HashMap::new(),
@@ -1231,6 +1281,12 @@ impl ComplicatedDamageBuilder {
         attribute.get_attribute_composition(AttributeName::EnhanceStellarConductBase)
     }
 
+    fn get_enhance_direct_stellarconduct_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        let mut comp = self.get_enhance_stellarconduct_composition(attribute);
+        comp.merge(&self.extra_enhance_direct_stellarconduct);
+        comp
+    }
+
     fn get_elevate_stellarconduct_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         attribute.get_attribute_composition(AttributeName::ElevateStellarConduct)
     }
@@ -1254,6 +1310,12 @@ impl ComplicatedDamageBuilder {
         attribute.get_attribute_composition(AttributeName::EnhanceStellarSwirlBase)
     }
 
+    fn get_enhance_direct_stellarswirl_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
+        let mut comp = self.get_enhance_stellarswirl_composition(attribute);
+        comp.merge(&self.extra_enhance_direct_stellarswirl);
+        comp
+    }
+
     fn get_elevate_stellarswirl_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         attribute.get_attribute_composition(AttributeName::ElevateStellarSwirl)
     }
@@ -1265,6 +1327,7 @@ impl ComplicatedDamageBuilder {
     fn get_stellarswirl_extra_fixed_composition(&self, attribute: &ComplicatedAttributeGraph) -> EntryType {
         attribute.get_attribute_composition(AttributeName::StellarSwirlExtraFixedDmg)
     }
+
     /// 添加直伤月感电倍率
     /// key: 来源描述，例如 "天赋：频率超限回路" 或 "二命：辅助清理模块"
     /// value: 倍率，例如 0.65 (65%) 或 3.0 (300%)

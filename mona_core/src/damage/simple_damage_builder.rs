@@ -43,13 +43,18 @@ pub struct SimpleDamageBuilder {
     pub grass_count: f64,  // 草露数，默认为1，用于直伤月绽放计算
 
     pub direct_stellarconduct_ratio: f64,  // 直伤星超导技能倍率
+    pub extra_direct_stellarconduct_damage: f64,  // 直伤星超导基础额外伤害
+    pub extra_enhance_direct_stellarconduct: f64,  // 额外直伤星超导增伤
     pub direct_stellarconduct_base: f64,   // 星超导基础倍率（hit数相关，默认1.0）
     pub direct_stellarconduct_base_bonus: f64, // 技能提供的星超导基础倍率增量
+    pub extra_critical_stellarconduct: f64,  // 直伤星超导专属暴击率
     pub extra_critical_damage_stellarconduct: f64,
 
     pub direct_stellarswirl_ratio: f64,  // 直伤星扩散技能倍率
+    pub extra_direct_stellarswirl_damage: f64,  // 直伤星扩散基础额外伤害
+    pub extra_enhance_direct_stellarswirl: f64,  // 额外直伤星扩散增伤
     pub direct_stellarswirl_base: f64,   // 星扩散基础倍率（默认1.0）
-    pub extra_critical_damage_stellarswirl: f64,
+    pub extra_critical_damage_stellarswirl: f64,  // 直伤星扩散专属暴击伤害
     pub stellarswirl_vortex_coefficient: f64, // 反应星扩散风涡系数（1~6）
     pub stellarswirl_reaction_cryo_base_bonus: f64, // 技能提供的反应星扩散·冰基础倍率增量
 }
@@ -174,6 +179,18 @@ impl DamageBuilder for SimpleDamageBuilder {
         self.direct_stellarconduct_ratio += value
     }
 
+    fn add_extra_direct_stellarconduct_damage(&mut self, _key: &str, value: f64) {
+        self.extra_direct_stellarconduct_damage += value
+    }
+
+    fn add_extra_enhance_direct_stellarconduct(&mut self, _key: &str, value: f64) {
+        self.extra_enhance_direct_stellarconduct += value
+    }
+
+    fn add_extra_critical_stellarconduct(&mut self, _key: &str, value: f64) {
+        self.extra_critical_stellarconduct += value
+    }
+
     fn add_extra_critical_damage_stellarconduct(&mut self, _key: &str, value: f64) {
         self.extra_critical_damage_stellarconduct += value
     }
@@ -188,6 +205,14 @@ impl DamageBuilder for SimpleDamageBuilder {
 
     fn add_direct_stellarswirl_ratio(&mut self, _key: &str, value: f64) {
         self.direct_stellarswirl_ratio += value
+    }
+
+    fn add_extra_direct_stellarswirl_damage(&mut self, _key: &str, value: f64) {
+        self.extra_direct_stellarswirl_damage += value
+    }
+
+    fn add_extra_enhance_direct_stellarswirl(&mut self, _key: &str, value: f64) {
+        self.extra_enhance_direct_stellarswirl += value
     }
 
     fn add_extra_critical_damage_stellarswirl(&mut self, _key: &str, value: f64) {
@@ -636,8 +661,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             let base_multiplier = self.direct_stellarconduct_base
                 + self.direct_stellarconduct_base_bonus
                 + attribute.get_value(AttributeName::StellarConductBaseMultiplier);
-            let base_damage = base_multiplier * final_stat_base * (1.0 + sc_base_enhance)
-                * (1.0 + em_multiplier + sc_enhance) * stellar_glimmer_damage_multiplier;
+            let base_damage = (base_multiplier * final_stat_base + self.extra_direct_stellarconduct_damage) * (1.0 + sc_base_enhance)
+                * (1.0 + em_multiplier + sc_enhance + self.extra_enhance_direct_stellarconduct) * stellar_glimmer_damage_multiplier;
             let final_damage = base_damage + sc_extra_fixed_damage;
 
             // 伤害元素：雷元素技能用雷抗，否则用冰抗（默认冰）
@@ -645,7 +670,7 @@ impl DamageBuilder for SimpleDamageBuilder {
             let sc_res_minus = self.extra_res_minus + attribute.get_enemy_res_minus(sc_element, skill);
             let sc_resistance = enemy.get_resistance_ratio(sc_element, sc_res_minus);
 
-            let total_crit_rate = (critical_rate + sc_crit_rate).min(1.0);
+            let total_crit_rate = (critical_rate + sc_crit_rate + self.extra_critical_stellarconduct).min(1.0);
             let total_crit_dmg = critical_damage + sc_crit_dmg + self.extra_critical_damage_stellarconduct;
 
             let dmg = DamageResult {
@@ -682,8 +707,8 @@ impl DamageBuilder for SimpleDamageBuilder {
             let stat_base = self.ratio_atk * atk + self.ratio_def * def + self.ratio_hp * hp + self.ratio_em * em;
             let final_stat_base = if stat_base > 0.0 { stat_base } else { self.direct_stellarswirl_ratio * atk };
 
-            let base_damage = self.direct_stellarswirl_base * final_stat_base * (1.0 + ss_base_enhance)
-                * (1.0 + em_multiplier + ss_enhance) * stellar_glimmer_damage_multiplier;
+            let base_damage = (self.direct_stellarswirl_base * final_stat_base + self.extra_direct_stellarswirl_damage) * (1.0 + ss_base_enhance)
+                * (1.0 + em_multiplier + ss_enhance + self.extra_enhance_direct_stellarswirl) * stellar_glimmer_damage_multiplier;
             let final_damage = base_damage + ss_extra_fixed_damage;
 
             // 伤害元素：沿用触发技能自身的元素属性
@@ -842,11 +867,16 @@ impl SimpleDamageBuilder {
             grass_count: 1.0,  // 默认草露数为1
 
             direct_stellarconduct_ratio: 0.0,
+            extra_direct_stellarconduct_damage: 0.0,
+            extra_enhance_direct_stellarconduct: 0.0,
             direct_stellarconduct_base: 1.0,
             direct_stellarconduct_base_bonus: 0.0,
+            extra_critical_stellarconduct: 0.0,
             extra_critical_damage_stellarconduct: 0.0,
 
             direct_stellarswirl_ratio: 0.0,
+            extra_direct_stellarswirl_damage: 0.0,
+            extra_enhance_direct_stellarswirl: 0.0,
             direct_stellarswirl_base: 1.0,
             stellarswirl_reaction_cryo_base_bonus: 0.0,
             extra_critical_damage_stellarswirl: 0.0,

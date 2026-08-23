@@ -42,6 +42,7 @@ pub struct DamageAnalysis {
     pub direct_stellarconduct_base_compose: HashMap<String, f64>, // 星超导基础伤害提升组成
     pub direct_stellarconduct_base_multiplier: f64, // 星超导基础倍率
     pub direct_stellarconduct_ratio: HashMap<String, f64>, // 直伤星超导倍率组成
+    pub direct_stellarconduct_extra_damage: HashMap<String, f64>, // 直伤星超导基础额外伤害组成
     pub direct_stellarconduct_extra_fixed: HashMap<String, f64>, // 直伤星超导额外固定伤害（乘法区之后）
     pub critical_stellarconduct: HashMap<String, f64>, // 星超导专属暴击率组成
     pub critical_damage_stellarconduct: HashMap<String, f64>, // 星超导专属暴击伤害组成
@@ -50,6 +51,7 @@ pub struct DamageAnalysis {
     pub direct_stellarswirl_base_compose: HashMap<String, f64>, // 星扩散基础伤害提升组成
     pub direct_stellarswirl_base_multiplier: f64, // 星扩散基础倍率
     pub direct_stellarswirl_ratio: HashMap<String, f64>, // 直伤星扩散倍率组成
+    pub direct_stellarswirl_extra_damage: HashMap<String, f64>, // 直伤星扩散基础额外伤害组成
     pub direct_stellarswirl_extra_fixed: HashMap<String, f64>, // 直伤星扩散额外固定伤害（乘法区之后）
     pub stellarswirl_reaction_extra_fixed: HashMap<String, f64>, // 反应星扩散额外固定伤害（乘法区之后）
     pub critical_stellarswirl: HashMap<String, f64>, // 星扩散专属暴击率组成

@@ -66,6 +66,12 @@ pub trait DamageBuilder {
 
     fn add_direct_stellarconduct_ratio(&mut self, key: &str, value: f64);
 
+    fn add_extra_direct_stellarconduct_damage(&mut self, key: &str, value: f64);
+
+    fn add_extra_enhance_direct_stellarconduct(&mut self, key: &str, value: f64);
+
+    fn add_extra_critical_stellarconduct(&mut self, key: &str, value: f64);
+
     fn add_extra_critical_damage_stellarconduct(&mut self, key: &str, value: f64);
 
     fn set_direct_stellarconduct_base(&mut self, value: f64);
@@ -73,6 +79,10 @@ pub trait DamageBuilder {
     fn add_direct_stellarconduct_base_bonus(&mut self, key: &str, value: f64);
 
     fn add_direct_stellarswirl_ratio(&mut self, key: &str, value: f64);
+
+    fn add_extra_direct_stellarswirl_damage(&mut self, key: &str, value: f64);
+
+    fn add_extra_enhance_direct_stellarswirl(&mut self, key: &str, value: f64);
 
     fn add_extra_critical_damage_stellarswirl(&mut self, key: &str, value: f64);
 

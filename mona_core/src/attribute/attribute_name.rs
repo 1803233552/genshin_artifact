@@ -152,6 +152,8 @@ pub enum AttributeName {
     VarkaP2Rate,  //法尔伽晓风的行军
     VarkaC1Rate,  //法尔伽C1
     VarkaInfusedElement,  //法尔伽对应元素类型
+    AetherCryoColdGlowStacks, // 冰旅行者寒辉层数
+    AetherCryoRadianceMode, // 冰旅行者辉映状态：0无，1星超导，2星扩散
     CriticalMoonbloom,      // 月绽放专属暴击率
     CriticalDamageMoonbloom, // 月绽放专属暴击伤害
     CriticalMoonReaction,   // 月曜反应通用暴击率

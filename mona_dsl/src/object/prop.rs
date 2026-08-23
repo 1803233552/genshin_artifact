@@ -7,9 +7,11 @@ lazy_static! {
     static ref LIST: Vec<&'static str> = vec![
         "recharge",
         "atk",
+        "atk_excl",
         "def",
         "hp",
         "em",
+        "em_excl",
         "crit0",
         "cd0",
         "heal"
@@ -24,9 +26,11 @@ pub fn get_prop_value(attribute: &SimpleAttributeGraph2, name: &str) -> Result<f
     let v = match name {
         "recharge" => attribute.get_value(AttributeName::Recharge),
         "atk" => attribute.get_atk(),
+        "atk_excl" => attribute.get_value(AttributeName::ATKExcludingSecondaryConversion),
         "def" => attribute.get_def(),
         "hp" => attribute.get_hp(),
-        "em" => attribute.get_value(AttributeName::ElementalMastery),
+        "em" => attribute.get_em_all(),
+        "em_excl" => attribute.get_value(AttributeName::ElementalMastery),
         "crit0" => attribute.get_value(AttributeName::CriticalBase),
         "cd0" => attribute.get_value(AttributeName::CriticalDamageBase),
         "heal" => attribute.get_value(AttributeName::HealingBonus),

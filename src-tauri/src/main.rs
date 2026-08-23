@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use tauri::{AppHandle, Manager, Window};
+use tauri::{AppHandle, Manager, Window, WindowEvent};
 use tauri_plugin_window_state::{AppHandleExt, Builder as WindowStateBuilder, StateFlags};
 use tokio::fs::{self, OpenOptions};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -96,7 +96,7 @@ async fn run_yas_artifact(app: AppHandle, argv: String) -> Result<Value, String>
         let mut child = command.spawn().map_err(|err| err.to_string())?;
 
         if let Some(mut stdin) = child.stdin.take() {
-            let _ = stdin.write_all(b"\n").await;
+            let _ = stdin.write_all(b"0\n").await;
         }
 
         if let Some(stdout) = child.stdout.take() {
@@ -239,7 +239,7 @@ async fn run_with_elevation(
     let script_path = temp_root.join("run_yas.ps1");
     let ps_args_array = format_powershell_arg_array(args);
     let script_contents = format!(
-        "$ErrorActionPreference = 'Stop'\n$utf8NoBom = New-Object System.Text.UTF8Encoding($false)\n$fs = [System.IO.File]::Open({log_path}, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write, [System.IO.FileShare]::ReadWrite)\n$logWriter = New-Object System.IO.StreamWriter($fs, $utf8NoBom, 4096)\n$logWriter.AutoFlush = $true\ntry {{\n    Set-Location -Path {workdir}\n    $psi = New-Object System.Diagnostics.ProcessStartInfo\n    $psi.FileName = {binary}\n    $psi.WorkingDirectory = {workdir}\n    $psi.UseShellExecute = $false\n    $psi.RedirectStandardInput = $true\n    $psi.RedirectStandardOutput = $true\n    $psi.RedirectStandardError = $true\n    $psi.StandardOutputEncoding = $utf8NoBom\n    $psi.StandardErrorEncoding = $utf8NoBom\n    $psi.CreateNoWindow = $true\n    $psi.Arguments = @({args_array}) -join ' '\n    $process = New-Object System.Diagnostics.Process\n    $process.StartInfo = $psi\n    \n    $outJob = {{\n        param($stream, $writer)\n        while ($line = $stream.ReadLine()) {{\n            $writer.WriteLine($line)\n        }}\n    }}\n    \n    $errJob = {{\n        param($stream, $writer)\n        while ($line = $stream.ReadLine()) {{\n            $writer.WriteLine(\"[stderr] $line\")\n        }}\n    }}\n    \n    $process.Start() | Out-Null\n    $process.StandardInput.Close()\n    \n    $outTask = [PowerShell]::Create().AddScript($outJob).AddArgument($process.StandardOutput).AddArgument($logWriter)\n    $errTask = [PowerShell]::Create().AddScript($errJob).AddArgument($process.StandardError).AddArgument($logWriter)\n    \n    $outHandle = $outTask.BeginInvoke()\n    $errHandle = $errTask.BeginInvoke()\n    \n    $process.WaitForExit()\n    \n    $outTask.EndInvoke($outHandle)\n    $errTask.EndInvoke($errHandle)\n    \n    $outTask.Dispose()\n    $errTask.Dispose()\n    \n    $exitCode = $process.ExitCode\n}} finally {{\n    $logWriter.Dispose()\n    $fs.Dispose()\n}}\nexit $exitCode\n",
+        "$ErrorActionPreference = 'Stop'\n$utf8NoBom = New-Object System.Text.UTF8Encoding($false)\n$fs = [System.IO.File]::Open({log_path}, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write, [System.IO.FileShare]::ReadWrite)\n$logWriter = New-Object System.IO.StreamWriter($fs, $utf8NoBom, 4096)\n$logWriter.AutoFlush = $true\ntry {{\n    Set-Location -Path {workdir}\n    $psi = New-Object System.Diagnostics.ProcessStartInfo\n    $psi.FileName = {binary}\n    $psi.WorkingDirectory = {workdir}\n    $psi.UseShellExecute = $false\n    $psi.RedirectStandardInput = $true\n    $psi.RedirectStandardOutput = $true\n    $psi.RedirectStandardError = $true\n    $psi.StandardOutputEncoding = $utf8NoBom\n    $psi.StandardErrorEncoding = $utf8NoBom\n    $psi.CreateNoWindow = $true\n    $psi.Arguments = @({args_array}) -join ' '\n    $process = New-Object System.Diagnostics.Process\n    $process.StartInfo = $psi\n    \n    $outJob = {{\n        param($stream, $writer)\n        while ($line = $stream.ReadLine()) {{\n            $writer.WriteLine($line)\n        }}\n    }}\n    \n    $errJob = {{\n        param($stream, $writer)\n        while ($line = $stream.ReadLine()) {{\n            $writer.WriteLine(\"[stderr] $line\")\n        }}\n    }}\n    \n    $process.Start() | Out-Null\n    $process.StandardInput.WriteLine('0')\n    $process.StandardInput.Flush()\n    $process.StandardInput.Close()\n    \n    $outTask = [PowerShell]::Create().AddScript($outJob).AddArgument($process.StandardOutput).AddArgument($logWriter)\n    $errTask = [PowerShell]::Create().AddScript($errJob).AddArgument($process.StandardError).AddArgument($logWriter)\n    \n    $outHandle = $outTask.BeginInvoke()\n    $errHandle = $errTask.BeginInvoke()\n    \n    $process.WaitForExit()\n    \n    $outTask.EndInvoke($outHandle)\n    $errTask.EndInvoke($errHandle)\n    \n    $outTask.Dispose()\n    $errTask.Dispose()\n    \n    $exitCode = $process.ExitCode\n}} finally {{\n    $logWriter.Dispose()\n    $fs.Dispose()\n}}\nexit $exitCode\n",
         workdir = ps_quote_path(binary_dir),
         binary = ps_quote_path(binary_path),
         args_array = ps_args_array,
@@ -383,8 +383,14 @@ async fn emit_final_log(app: &AppHandle, log_path: &Path) {
 
 #[tauri::command]
 fn save_window_state(window: Window) -> Result<(), String> {
+    // 如果当前窗口处于最小化，Windows 报告的 outer_size 是仅标题栏的很小尺寸（~160x28）。
+    // 跳过 SIZE 标志，仅保存 POSITION 与 MAXIMIZED，让磁盘保留上次正常态尺寸。
+    let mut flags = StateFlags::POSITION | StateFlags::MAXIMIZED;
+    if !window.is_minimized().unwrap_or(false) {
+        flags |= StateFlags::SIZE;
+    }
     window.app_handle()
-        .save_window_state(StateFlags::all())
+        .save_window_state(flags)
         .map_err(|e| e.to_string())
 }
 
@@ -410,14 +416,87 @@ fn main() {
     }
 
     tauri::Builder::default()
-        .plugin(WindowStateBuilder::default().build())
+        .plugin(WindowStateBuilder::default()
+            .with_state_flags(StateFlags::POSITION | StateFlags::SIZE | StateFlags::MAXIMIZED)
+            .build())
         .setup(|app| {
             // window-state 插件可能会在恢复状态时将 decorations 改为 true
             // 此处强制确保无边框，防止出现双标题栏
             if let Some(window) = app.get_window("main") {
                 let _ = window.set_decorations(false);
+
+                // 保证恢复后的窗口不小于 minWidth/minHeight
+                if let Ok(size) = window.inner_size() {
+                    let min_w: u32 = 800;
+                    let min_h: u32 = 600;
+                    let w = size.width.max(min_w);
+                    let h = size.height.max(min_h);
+                    if w != size.width || h != size.height {
+                        let _ = window.set_size(tauri::Size::Physical(tauri::PhysicalSize { width: w, height: h }));
+                    }
+                }
+                // 检查窗口是否最小化，如果是则恢复
+                if window.is_minimized().unwrap_or(false) {
+                    let _ = window.unminimize();
+                }
             }
+
+            // 重命名桌面和开始菜单快捷方式为中文名
+            #[cfg(target_os = "windows")]
+            {
+                let shortcut_name_old = "genshin_artifact";
+                let shortcut_name_new = "莫娜占卜铺";
+                // 桌面快捷方式
+                if let Some(desktop) = tauri::api::path::desktop_dir() {
+                    let old_lnk = desktop.join(format!("{}.lnk", shortcut_name_old));
+                    let new_lnk = desktop.join(format!("{}.lnk", shortcut_name_new));
+                    if old_lnk.exists() {
+                        if new_lnk.exists() {
+                            let _ = std::fs::remove_file(&old_lnk);
+                        } else {
+                            let _ = std::fs::rename(&old_lnk, &new_lnk);
+                        }
+                    }
+                }
+                // 开始菜单快捷方式
+                if let Ok(appdata) = std::env::var("APPDATA") {
+                    let start_menu = std::path::PathBuf::from(&appdata)
+                        .join("Microsoft")
+                        .join("Windows")
+                        .join("Start Menu")
+                        .join("Programs")
+                        .join(shortcut_name_old);
+                    if start_menu.exists() {
+                        let old_lnk = start_menu.join(format!("{}.lnk", shortcut_name_old));
+                        let new_lnk = start_menu.join(format!("{}.lnk", shortcut_name_new));
+                        if old_lnk.exists() {
+                            if new_lnk.exists() {
+                                let _ = std::fs::remove_file(&old_lnk);
+                            } else {
+                                let _ = std::fs::rename(&old_lnk, &new_lnk);
+                            }
+                        }
+                    }
+                }
+            }
+
             Ok(())
+        })
+        .on_window_event(|event| {
+            // 关闭前主动保存窗口状态，防止最小化/异常状态被持久化
+            if let WindowEvent::CloseRequested { .. } = event.event() {
+                let window = event.window();
+                let was_minimized = window.is_minimized().unwrap_or(false);
+                if was_minimized {
+                    // unminimize 是异步消息，同步保存会读到过渡期的小尺寸 ——
+                    // 这里跳过 SIZE 标志，只保存 POSITION 与 MAXIMIZED，避免污染磁盘上的尺寸。
+                    let _ = window.app_handle()
+                        .save_window_state(StateFlags::POSITION | StateFlags::MAXIMIZED);
+                } else {
+                    let _ = window.app_handle()
+                        .save_window_state(StateFlags::POSITION | StateFlags::SIZE | StateFlags::MAXIMIZED);
+                }
+            }
         })
         .invoke_handler(tauri::generate_handler![
             run_yas_artifact,
@@ -432,26 +511,32 @@ fn main() {
 async fn run_irminsul(app: AppHandle) -> Result<(), String> {
     let mut possible_paths = Vec::new();
 
-    // 1. 尝试资源目录
-    if let Some(res_dir) = app.path_resolver().resource_dir() {
-        possible_paths.push(res_dir.join("irminsul.exe"));
-        possible_paths.push(res_dir.join("dist").join("extra").join("irminsul.exe"));
-        possible_paths.push(res_dir.join("_up_").join("dist").join("extra").join("irminsul.exe"));
-    }
-
-    // 2. 尝试主程序同目录
+    // 1. 尝试主程序同目录及 binaries 子目录
     if let Ok(exe) = std::env::current_exe() {
         if let Some(parent) = exe.parent() {
             possible_paths.push(parent.join("irminsul.exe"));
-            possible_paths.push(parent.join("dist").join("extra").join("irminsul.exe"));
+            possible_paths.push(parent.join("binaries").join("irminsul.exe"));
         }
+    }
+
+    // 2. 尝试资源目录 (Tauri 默认存放位置)
+    if let Some(res_dir) = app.path_resolver().resource_dir() {
+        possible_paths.push(res_dir.join("irminsul.exe"));
+        possible_paths.push(res_dir.join("binaries").join("irminsul.exe"));
+        possible_paths.push(res_dir.join("_up_").join("binaries").join("irminsul.exe"));
     }
 
     let binary_path = possible_paths
         .into_iter()
         .map(clean_path)
         .find(|p| p.exists())
-        .ok_or_else(|| "无法定位内置的 Irminsul 插件，请确保 dist/extra/irminsul.exe 存在".to_string())?;
+        .ok_or_else(|| {
+            let res_dir = app.path_resolver().resource_dir().unwrap_or_else(|| PathBuf::from("."));
+            format!(
+                "无法定位内置的 Irminsul 插件。请检查是否存在: {}",
+                clean_path(res_dir.join("binaries").join("irminsul.exe")).display()
+            )
+        })?;
 
     // 启动 irminsul，带上 headless 参数
     Command::new(binary_path)

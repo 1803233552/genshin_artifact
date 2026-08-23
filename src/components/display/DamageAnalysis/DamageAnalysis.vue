@@ -123,6 +123,11 @@
                     title="直伤星扩散倍率"
                 ></damage-analysis-util>
                 <damage-analysis-util
+                    v-if="damageType === 'direct_stellarswirl' && directStellarSwirlExtraDamageState.length > 0"
+                    :arr="directStellarSwirlExtraDamageState"
+                    title="直伤星扩散基础额外伤害"
+                ></damage-analysis-util>
+                <damage-analysis-util
                     v-if="extraDamageState.length > 0"
                     :arr="extraDamageState"
                     title="其他"
@@ -668,6 +673,7 @@ export default {
             stellarSwirlBaseMultiplierValue: 1.0, // 星扩散基础倍率
             stellarSwirlReactionCryoBaseMultiplierValue: 0.0, // 反应星扩散·冰基础倍率
             directStellarSwirlRatioState: [], // 直伤星扩散倍率状态
+                directStellarSwirlExtraDamageState: [], // 直伤星扩散基础额外伤害状态
             directStellarSwirlExtraFixedState: [], // 直伤星扩散固定伤害状态
             stellarSwirlReactionExtraFixedState: [], // 反应星扩散固定伤害状态
             elevateStellarSwirlState: [], // 星扩散整体增伤状态
@@ -759,6 +765,7 @@ export default {
                 "directStellarSwirlState": "direct_stellarswirl_compose", // 直伤星扩散增伤映射
                 "stellarSwirlBaseState": "direct_stellarswirl_base_compose", // 星扩散基础提升%映射
                 "directStellarSwirlRatioState": "direct_stellarswirl_ratio", // 直伤星扩散倍率映射
+                    "directStellarSwirlExtraDamageState": "direct_stellarswirl_extra_damage", // 直伤星扩散基础额外伤害映射
                 "directStellarSwirlExtraFixedState": "direct_stellarswirl_extra_fixed", // 直伤星扩散固定伤害映射
                 "stellarSwirlReactionExtraFixedState": "stellarswirl_reaction_extra_fixed", // 反应星扩散固定伤害映射
                 "elevateStellarSwirlState": "elevate_stellarswirl_compose", // 星扩散擢升映射（独立乘区）
@@ -1504,10 +1511,11 @@ export default {
             const stellarConductEnhance = sum(this.directStellarConductState)
             const totalRatio = sum(this.directStellarConductRatioState)
             const baseEnhance = this.stellarConductBaseEnhance
+            const extraDamage = sum(this.directStellarConductExtraDamageState)
             const extraFixedDamage = sum(this.directStellarConductExtraFixedState)
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio
             const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.atk * totalRatio
-            const baseDamage = this.stellarConductBaseMultiplier * statBase * (1.0 + baseEnhance) * (1.0 + stellarConductEnhance) * this.stellarGlimmerReactionDmgMul
+            const baseDamage = (this.stellarConductBaseMultiplier * statBase + extraDamage) * (1.0 + baseEnhance) * (1.0 + stellarConductEnhance) * this.stellarGlimmerReactionDmgMul
             return baseDamage + extraFixedDamage
         },
 
@@ -1535,10 +1543,11 @@ export default {
             const stellarSwirlEnhance = sum(this.directStellarSwirlState)
             const totalRatio = sum(this.directStellarSwirlRatioState)
             const baseEnhance = this.stellarSwirlBaseEnhance
+            const extraDamage = sum(this.directStellarSwirlExtraDamageState)
             const extraFixedDamage = sum(this.directStellarSwirlExtraFixedState)
             const baseDamageNoExtra = this.atk * this.atkRatio + this.def * this.defRatio + this.hp * this.hpRatio + this.em * this.emRatio
             const statBase = this.hasConfiguredStatScaling ? baseDamageNoExtra : this.atk * totalRatio
-            const baseDamage = this.stellarSwirlBaseMultiplier * statBase * (1.0 + baseEnhance) * (1.0 + stellarSwirlEnhance) * this.stellarGlimmerReactionDmgMul
+            const baseDamage = (this.stellarSwirlBaseMultiplier * statBase + extraDamage) * (1.0 + baseEnhance) * (1.0 + stellarSwirlEnhance) * this.stellarGlimmerReactionDmgMul
             return baseDamage + extraFixedDamage
         },
 

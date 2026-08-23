@@ -1,5 +1,30 @@
 <template>
     <div class="page-root">
+        <section class="mini-program-hero">
+            <div class="mini-program-content">
+                <div class="mini-program-text">
+                    <div class="mini-program-badge">微信小程序已上线</div>
+                    <h1>手机上也能一键自动配装</h1>
+                    <p>
+                        「命定的星轨」现已支持微信小程序，
+                        随时随地查看面板、自动配装、继续你的配装流程。
+                    </p>
+                    <ul class="mini-program-highlights">
+                        <li>微信内即开即用</li>
+                        <li>支持自动配装与面板查看</li>
+                        <li>可搜索「命定的星轨」快速进入</li>
+                    </ul>
+                    <div class="mini-program-search">
+                        微信搜索：<span>命定的星轨</span>
+                    </div>
+                </div>
+                <div class="mini-program-qrcode">
+                    <img :src="xcxImg" alt="命定的星轨微信小程序码">
+                    <div class="mini-program-qrcode-tip">微信扫码立即体验</div>
+                </div>
+            </div>
+        </section>
+
         <p
             class="title"
         >
@@ -258,6 +283,128 @@ function handleClickSubmitFeedback() {
     margin-bottom: 16px;
 }
 
+.mini-program-hero {
+    margin-bottom: 24px;
+    padding: 28px 32px;
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at top left, rgba(214, 186, 126, 0.26), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(158, 196, 232, 0.18), transparent 30%),
+        linear-gradient(135deg, #fbf7ef 0%, #f6f1e7 42%, #edf3fb 100%);
+    border: 1px solid rgba(198, 163, 95, 0.22);
+    box-shadow: 0 14px 34px rgba(92, 74, 44, 0.10);
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.32), transparent 25%, transparent 75%, rgba(255, 255, 255, 0.18));
+        pointer-events: none;
+    }
+}
+
+.mini-program-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.mini-program-text {
+    flex: 1;
+
+    h1 {
+        margin: 12px 0;
+        font-size: 2rem;
+        line-height: 1.2;
+        color: #33425b;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    p {
+        margin: 0 0 16px;
+        font-size: 1rem;
+        line-height: 1.8;
+        color: #5d6473;
+        max-width: 720px;
+    }
+}
+
+.mini-program-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #8b6735;
+    background: rgba(214, 186, 126, 0.14);
+    border: 1px solid rgba(198, 163, 95, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.mini-program-highlights {
+    margin: 0 0 18px;
+    padding-left: 18px;
+    color: #495767;
+
+    li {
+        margin-bottom: 8px;
+        line-height: 1.6;
+
+        &::marker {
+            color: #b08a52;
+        }
+    }
+}
+
+.mini-program-search {
+    font-size: 1rem;
+    color: #636d7c;
+
+    span {
+        display: inline-block;
+        margin-left: 4px;
+        font-weight: 700;
+        color: #8d6730;
+        background: linear-gradient(180deg, rgba(255, 251, 245, 0.95), rgba(247, 238, 222, 0.95));
+        padding: 2px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(198, 163, 95, 0.22);
+        box-shadow: 0 2px 8px rgba(176, 138, 82, 0.12);
+    }
+}
+
+.mini-program-qrcode {
+    width: 220px;
+    min-width: 220px;
+    text-align: center;
+
+    img {
+        width: 100%;
+        max-width: 220px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #fffdf9, #f8f4ec);
+        padding: 12px;
+        box-sizing: border-box;
+        border: 1px solid rgba(198, 163, 95, 0.18);
+        box-shadow: 0 10px 24px rgba(111, 90, 53, 0.12);
+    }
+}
+
+.mini-program-qrcode-tip {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: #7b6d59;
+    font-weight: 500;
+}
+
 .payment-grid {
     display: flex;
     flex-direction: column;
@@ -349,6 +496,29 @@ function handleClickSubmitFeedback() {
 }
 
 @media (max-width: 768px) {
+    .mini-program-hero {
+        padding: 20px;
+    }
+
+    .mini-program-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .mini-program-text h1 {
+        font-size: 1.6rem;
+    }
+
+    .mini-program-qrcode {
+        width: 180px;
+        min-width: 180px;
+        align-self: center;
+
+        img {
+            max-width: 180px;
+        }
+    }
+
     .payment-grid {
         gap: 24px;
         max-width: 100%;

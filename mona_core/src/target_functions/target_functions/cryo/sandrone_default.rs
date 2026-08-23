@@ -103,6 +103,7 @@ impl TargetFunction for SandroneDefaultTargetFunction {
             c2_ray_stacks: 0.0,
             prism_overcharge: false,
             burst_tactics_stacks: 0.0,
+            stellarconduct_hits: 0.0,
         };
 
         let dmg_ray = Sandrone::damage_internal::<SimpleDamageBuilder>(&context, S::ChargedRayStellar as usize, &config, None);

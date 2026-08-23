@@ -1449,6 +1449,57 @@ interface TargetFunctionDSLInfo {
 
 const targetFunctionDSLs = ref<TargetFunctionDSLInfo[]>([
     {
+        charName: 'Wriothesley',
+        charChs: '莱欧斯利',
+        title: '辉映·星超导连段',
+        description: '一套寒烈的惩裁普攻连段：第一、二段普通伤害 + 第三段星超导 + 第四段两次普通伤害 + 第五段星超导 + 天辉·凌跃拳星超导 + 六命冰锥星超导×2。命座效果由当前角色命座自动应用。',
+        code: `// 莱欧斯利 - 辉映·星超导连段
+// 使用「寒烈的惩裁」与辉映·星超导状态
+// 当前角色命座会自动影响一命增伤、二命五层倍率和六命暴击属性
+
+dmg n1 = Wriothesley.Normal1({ under_chilling_penalty: true, stellar_conduct_state: true })
+dmg n2 = Wriothesley.Normal2({ under_chilling_penalty: true, stellar_conduct_state: true })
+dmg n3_sc = Wriothesley.Normal3Stellar({ under_chilling_penalty: true, stellar_conduct_state: true })
+dmg n4 = Wriothesley.Normal4Div2({ under_chilling_penalty: true, stellar_conduct_state: true })
+dmg n5_sc = Wriothesley.Normal5Stellar({ under_chilling_penalty: true, stellar_conduct_state: true })
+dmg tianhui_sc = Wriothesley.TianhuiVaultStellar({ under_chilling_penalty: true, stellar_conduct_state: true })
+dmg normal5_ice_cone_sc = Wriothesley.Normal5C6IceConeStellar({ under_chilling_penalty: true, stellar_conduct_state: true })
+dmg tianhui_ice_cone_sc = Wriothesley.TianhuiVaultC6IceConeStellar({ under_chilling_penalty: true, stellar_conduct_state: true })
+
+result = n1.normal.e
+       + n2.normal.e
+       + n3_sc.direct_stellarconduct.e
+       + n4.normal.e * 2
+       + n5_sc.direct_stellarconduct.e
+       + tianhui_sc.direct_stellarconduct.e
+    + normal5_ice_cone_sc.direct_stellarconduct.e
+    + tianhui_ice_cone_sc.direct_stellarconduct.e`
+    },
+    {
+        charName: 'AetherCryo',
+        charChs: '冰旅行者',
+        title: '聚冰成锋完整连段',
+        description: '三轮一、二段普攻 + 低空坠地冲击 + 冰凝重击 + 聚冰成锋。示例固定为星超导，仅声明当前分支需要的6个技能；满8层寒辉时投矛5次，否则将 burst_hits 改为3。',
+        code: `// 冰旅行者 - 聚冰成锋完整连段
+    // 本示例固定为星超导与满8层寒辉
+    // 寒辉未满8层时，将 burst_hits 改为3
+
+    dmg n1 = AetherCryo.Normal1({ e_infusion: true, radiance_mode: 1 })
+    dmg n2 = AetherCryo.Normal2({ e_infusion: true, radiance_mode: 1 })
+dmg plunge = AetherCryo.Plunging2({ e_infusion: true, radiance_mode: 1 })
+    dmg charged1 = AetherCryo.ChargedIceCondensation1({ e_infusion: true, radiance_mode: 1 })
+    dmg charged2 = AetherCryo.ChargedIceCondensation2({ e_infusion: true, radiance_mode: 1 })
+    dmg burst = AetherCryo.StellarBurst({ e_infusion: true, radiance_mode: 1 })
+
+    burst_hits = 5
+
+    result = (n1.normal.e + n2.normal.e) * 3
+       + plunge.normal.e
+           + charged1.direct_stellarconduct.e
+           + charged2.direct_stellarconduct.e
+           + burst.direct_stellarconduct.e * burst_hits`
+    },
+    {
         charName: 'Odette',
         charChs: '奥黛塔',
         title: '破晓终奏',
@@ -1510,10 +1561,12 @@ result = atk_excl * recharge_eff`
 // 目标：重击冷凝射线·星超导期望伤害
 // 参数说明：
 // c2_ray_stacks       二命冷凝射线暴击伤害层数，范围 0-3
+// stellarconduct_hits 星超导伤害次数，范围 0-12；用于计算星超导基础倍率
 // 极星辉域层数请在元素共鸣 Buff 中配置，范围 0-12
 
 dmg ray = Sandrone.ChargedRayStellar({
-    c2_ray_stacks: 0.0
+    c2_ray_stacks: 0.0,
+    stellarconduct_hits: 0.0
 })
 
 result = ray.direct_stellarconduct.e`

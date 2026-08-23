@@ -1,7 +1,7 @@
 {
   "package": {
     "productName": "genshin_artifact",
-    "version": "5.33.48"
+    "version": "5.33.57"
   },
   "build": {
     "distDir": "../dist",
@@ -23,7 +23,7 @@
       ],
       "resources": [
         "binaries/yas_artifact.exe",
-        "../dist/extra/irminsul.exe"
+        "binaries/irminsul.exe"
       ],
       "externalBin": [],
       "copyright": "",
@@ -59,7 +59,10 @@
       ]
     },
     "allowlist": {
-      "all": true
+      "all": true,
+      "http": {
+        "scope": ["https://**", "http://**"]
+      }
     },
     "windows": [
       {
@@ -67,11 +70,13 @@
         "title": "莫娜占卜铺",
         "width": 800,
         "height": 600,
+        "minWidth": 800,
+        "minHeight": 600,
         "resizable": true,
         "fullscreen": false,
         "visible": true,
         "decorations": false,
-        "transparent": true,
+        "transparent": false,
         "fileDropEnabled": false
       }
     ],

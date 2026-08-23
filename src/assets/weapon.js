@@ -1,7 +1,18 @@
-import _weaponData from "./_gen_weapon"
+import _genWeaponData from "./_gen_weapon"
 // import _weaponData from "!../../loaders/meta_loader.js?type=weapon!./meta"
 
-export const weaponData = _weaponData
+// 临时隐藏的武器（不在 UI 列表中显示，也不参与遍历）
+const HIDDEN_WEAPONS = new Set([
+    "",
+])
+
+const weaponData = {}
+for (const [key, value] of Object.entries(_genWeaponData)) {
+    if (HIDDEN_WEAPONS.has(key)) continue
+    weaponData[key] = value
+}
+
+export { weaponData }
 
 let _weaponsByType = {
     "Sword": [],

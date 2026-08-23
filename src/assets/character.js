@@ -1,5 +1,16 @@
-import _characterData from "./_gen_character"
+import _genCharacterData from "./_gen_character"
 // import _characterData from "!../../loaders/meta_loader.js?type=character!./meta"
+
+// 临时隐藏的角色（不在 UI 列表中显示，也不参与遍历）
+const HIDDEN_CHARACTERS = new Set([
+    "",
+])
+
+const _characterData = {}
+for (const [key, value] of Object.entries(_genCharacterData)) {
+    if (HIDDEN_CHARACTERS.has(key)) continue
+    _characterData[key] = value
+}
 
 Object.freeze(_characterData)
 export const characterData = _characterData

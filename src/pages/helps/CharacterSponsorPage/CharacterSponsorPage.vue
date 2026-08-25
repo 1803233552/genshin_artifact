@@ -84,8 +84,7 @@ const { ta } = useI18n()
 const expandedCharacter = ref<string | null>(null)
 const sponsorList = computed(() => {
     return characterSponsors
-        .filter(item => characterData[item.characterKey]) // 过滤掉不存在的角色
-        
+        .filter(item => characterData[item.characterKey])
 })
 
 // 当前展开角色的赞助人列表

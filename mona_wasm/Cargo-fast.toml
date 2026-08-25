@@ -1,0 +1,43 @@
+[package]
+name = "mona_wasm"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["console_error_panic_hook"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+panic = "abort"
+opt-level = 3
+debug = false
+strip = true
+[dependencies]
+mona = { path = "../mona_core" }
+mona_dsl = { path = "../mona_dsl" }
+wasm-bindgen = { version = "0.2.92" }
+lazy_static = "1.4.0"
+rand = "0.8.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde-wasm-bindgen = "0.6.5"
+console_error_panic_hook = { version = "0.1.7", optional = true }
+web-sys = { version = "0.3.55", features = ["console"] }
+getrandom = { version = "0.2", features = ["js"] }
+num = "0.4"
+num-derive = "0.4.2"
+num-traits = "0.2"
+smallvec = "1.8.0"
+askama = "0.11"
+askama_escape = "0.10.2"
+strum = "0.26"
+strum_macros = "0.26"
+rustc-hash = "1.1.0"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O2", "--converge", "--enable-bulk-memory", "--enable-mutable-globals"]

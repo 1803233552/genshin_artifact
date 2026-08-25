@@ -1,6 +1,6 @@
 {
   "name": "genshin_artifacts",
-  "version": "5.33.51",
+  "version": "5.33.58",
   "private": true,
   "scripts": {
     "serve": "cross-env ENV_FILE=.env.development.yaml vue-cli-service serve",
@@ -29,7 +29,6 @@
     "core-js": "^3.20.3",
     "echarts": "^5.3.3",
     "element-plus": "^2.2.6",
-    "form-data": "^4.0.5",
     "fuse.js": "^6.5.3",
     "is-electron": "^2.2.0",
     "localforage": "^1.10.0",

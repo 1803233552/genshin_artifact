@@ -1,7 +1,7 @@
 {
   "package": {
     "productName": "genshin_artifact",
-    "version": "5.33.57"
+    "version": "5.33.58"
   },
   "build": {
     "distDir": "../dist",

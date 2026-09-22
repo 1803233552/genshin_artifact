@@ -23,7 +23,11 @@ impl<A: Attribute> Buff<A> for BuffAlyoshaHunterPrecision {
         attribute.add_atk_percentage("BUFF: 阿罗夏「猎者之准」", atk_bonus);
 
         if self.stellar_conduct && stacks > 0 {
-            attribute.set_value_by(AttributeName::EnhanceStellarConduct, "BUFF: 阿罗夏「星赴险域」", 0.2);
+            attribute.set_value_by(
+                AttributeName::EnhanceStellarConduct,
+                "BUFF: 阿罗夏「星赴险域」",
+                0.2 * stacks as f64,
+            );
         }
         if stacks >= 2 {
             attribute.set_value_by(AttributeName::ElementalMastery, "BUFF: 阿罗夏六命「复夺旌幡」", 100.0);

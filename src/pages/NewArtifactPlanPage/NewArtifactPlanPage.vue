@@ -1157,6 +1157,11 @@ function usePreset(name: string) {
         artifactIds.value = [-1, -1, -1, -1, -1]
     }
 
+    // restore remembered artifact slots (manual / kumi / calculation) if present
+    if (item.artifacts) {
+        artifactIds.value = deepCopy(item.artifacts)
+    }
+
     miscCurrentPresetName.value = name
 }
 
@@ -1651,6 +1656,17 @@ watch(activeBuffConfigGroupIndex, (newIdx) => {
         }
     }
 }, { flush: "post" })
+
+// unified memory: remember the calculator artifact slots regardless of how they were set
+// (calculation, applying a kumi/set, or manual add/remove)
+watch(artifactIds, () => {
+    if (miscCurrentPresetName.value) {
+        const entry = presetStore.presets.value[miscCurrentPresetName.value]
+        if (entry && entry.item) {
+            entry.item.artifacts = deepCopy(artifactIds.value)
+        }
+    }
+}, { deep: true, flush: "post" })
 
 watch(() => accountStore.currentAccountId.value, () => {
     optimizationResults.value = []

@@ -29,6 +29,7 @@ export interface IPreset {
     activeBuffConfigGroupIndex?: number,
     resultsByGroup?: Record<number, any[]>,
     resultIndex?: number,
+    artifacts?: number[],
 }
 
 export type ArtifactEffectMode = "custom" | "auto"

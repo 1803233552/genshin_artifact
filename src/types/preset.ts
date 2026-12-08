@@ -25,7 +25,10 @@ export interface IPreset {
     character: ICharacter,
     weapon: IWeapon,
     targetFunction: ITargetFunction,
-    buffs?: IBuff[]
+    buffs?: IBuff[],
+    activeBuffConfigGroupIndex?: number,
+    resultsByGroup?: Record<number, any[]>,
+    resultIndex?: number,
 }
 
 export type ArtifactEffectMode = "custom" | "auto"

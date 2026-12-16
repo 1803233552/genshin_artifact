@@ -11,6 +11,7 @@ export default {
         eng: "{{ a.name_mona }}",
         name2: "{{ a.name }}",
         nameLocale: {{a.name_locale}},
+        internalId: {{a.internal_id}},
         minStar: {{ a.min_star }},
         maxStar: {{ a.max_star }},
     {% if a.effect1.is_some() -%}

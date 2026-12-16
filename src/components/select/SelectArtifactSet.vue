@@ -50,7 +50,11 @@ const artifactCountBySet = computed(() => {
 
 let allArtifacts = Object.values(artifactsData)
 allArtifacts.sort((a: any, b: any) => {
-    return b.maxStar - a.maxStar;
+    const starOrder = b.maxStar - a.maxStar
+    if (starOrder !== 0) {
+        return starOrder
+    }
+    return (b.internalId ?? 0) - (a.internalId ?? 0)
 })
 let allArtifactsName = allArtifacts.map((item: any) => {
     return {

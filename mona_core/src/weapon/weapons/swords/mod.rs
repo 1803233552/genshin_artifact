@@ -55,6 +55,9 @@ pub use heretics_molten_blade::HereticsMoltenBlade;
 pub use emberwell::Emberwell;
 pub use whitelake_frostfeather::WhitelakeFrostfeather;
 pub use exaiphanes_blade::ExaiphanesBlade;
+pub use beyond_the_chrysalis::BeyondTheChrysalis;
+pub use new_bough::NewBough;
+pub use silver_light::SilverLight;
 
 pub mod mistsplitter_reforged;
 pub mod aquila_favonia;
@@ -113,3 +116,6 @@ mod heretics_molten_blade;
 mod emberwell;
 mod whitelake_frostfeather;
 mod exaiphanes_blade;
+pub mod beyond_the_chrysalis;
+pub mod new_bough;
+pub mod silver_light;

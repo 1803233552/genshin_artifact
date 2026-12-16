@@ -84,6 +84,7 @@ impl WeaponTrait for ExaiphanesBlade {
         let is_traveler = matches!(
             character.name,
             CharacterName::AetherAnemo
+                | CharacterName::AetherCryo
                 | CharacterName::AetherDendro
                 | CharacterName::AetherElectro
                 | CharacterName::AetherGeo

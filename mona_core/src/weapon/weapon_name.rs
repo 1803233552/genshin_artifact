@@ -70,6 +70,9 @@ pub enum WeaponName {
     Emberwell,
     WhitelakeFrostfeather,
     ExaiphanesBlade,
+    BeyondTheChrysalis,
+    NewBough,
+    SilverLight,
 
     // claymore
     WolfsGravestone,
@@ -218,6 +221,9 @@ pub enum WeaponName {
     AngelosHeptades,
     ClashOfKings,
     EchoesOfTheHeart,
+    HymnOfTheMaelstrom,
+    WintersHeavyHeart,
+    BreezeborneRefrain,
 
     // bows
     PolarStar,

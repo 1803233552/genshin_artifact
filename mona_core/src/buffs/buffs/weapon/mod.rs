@@ -26,3 +26,5 @@ pub use bow::golden_frostbound_oath::BuffGoldenFrostboundOath;
 pub use catalyst::wandering_evenstar::BuffWanderingEvenstar;
 pub use catalyst::cranes_echoing_call::BuffCranesEchoingCall;
 pub use catalyst::angelos_heptades::BuffAngelosHeptades;
+pub use catalyst::hymn_of_the_maelstrom::BuffHymnOfTheMaelstrom;
+pub use bow::breezeborne_refrain::BuffBreezeborneRefrain;

@@ -6,3 +6,4 @@ pub mod starcallers_watch;
 pub mod wandering_evenstar;
 pub mod cranes_echoing_call;
 pub mod angelos_heptades;
+pub mod hymn_of_the_maelstrom;

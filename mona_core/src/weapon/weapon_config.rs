@@ -54,6 +54,12 @@ pub enum WeaponConfig {
         #[serde(default = "default_exaiphanes_resonated_elements")]
         resonated_elements: usize,
     },
+    BeyondTheChrysalis {
+        loyal_wind_active: bool,
+        abandoned_wind_active: bool,
+    },
+    NewBough { stacks: f64, stellar_active: bool },
+    SilverLight { stacks: f64 },
 
     // claymore
     WolfsGravestone { rate: f64 },
@@ -162,6 +168,9 @@ pub enum WeaponConfig {
     AngelosHeptades { shield_rate: f64 },
     ClashOfKings { active: bool },
     EchoesOfTheHeart { reaction_active: bool, stellar_active: bool },
+    HymnOfTheMaelstrom { stacks: f64, enhanced: bool },
+    WintersHeavyHeart { cryo_count: usize, electro_count: usize, stellar_active: bool },
+    BreezeborneRefrain { pure_hymn_stacks: f64, death_poison_active: bool },
 
     // bow
     PolarStar { stack: usize },

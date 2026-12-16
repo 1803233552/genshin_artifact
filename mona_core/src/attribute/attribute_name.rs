@@ -154,6 +154,8 @@ pub enum AttributeName {
     VarkaInfusedElement,  //法尔伽对应元素类型
     AetherCryoColdGlowStacks, // 冰旅行者寒辉层数
     AetherCryoRadianceMode, // 冰旅行者辉映状态：0无，1星超导，2星扩散
+    VesnaSwordAuraStacks, // 薇斯纳整肃层数
+    VesnaWindriderMode, // 薇斯纳巡风列装状态（0 无，1 有）
     CriticalMoonbloom,      // 月绽放专属暴击率
     CriticalDamageMoonbloom, // 月绽放专属暴击伤害
     CriticalMoonReaction,   // 月曜反应通用暴击率
@@ -256,7 +258,7 @@ pub enum AttributeName {
     ElevateStellarSwirl, // 星扩散擢升（独立乘区，作用于最终伤害）
     CriticalStellarSwirl, // 星扩散专属暴击率
     CriticalDamageStellarSwirl, // 星扩散专属暴击伤害
-    StellarSwirlExtraFixedDmg, // 星扩散额外固定伤害（乘法区之后）
+    StellarSwirlExtraFixedDmg, // 星扩散额外固定伤害（作用于直伤与反应星扩散，乘法区之后）
 
     // 星烁反应 (Stellar Glimmer Reaction) 通用属性
     ElevateStellarGlimmerReaction, // 星烁反应伤害擢升，作用于全部星超导和星扩散伤害
@@ -265,7 +267,6 @@ pub enum AttributeName {
 
     CriticalSwirl, // 普通扩散专属暴击率
     CriticalDamageSwirl, // 普通扩散专属暴击伤害
-    StellarSwirlReactionExtraDmg, // 反应星扩散额外固定伤害（乘法区之后）
 }
 
 impl AttributeName {

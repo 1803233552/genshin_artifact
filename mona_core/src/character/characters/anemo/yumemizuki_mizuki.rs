@@ -137,14 +137,14 @@ impl<A: Attribute> ChangeAttribute<A> for YumemizukiMizukiEffect {
             );
             attribute.add_edge1(
                 AttributeName::ElementalMastery,
-                AttributeName::StellarSwirlReactionExtraDmg,
+                AttributeName::StellarSwirlExtraFixedDmg,
                 Box::new(|em, _| em * 5.5),
                 Box::new(|grad, _, _| (grad * 5.5, 0.0)),
                 "梦见月瑞希一命：二十三夜待·星扩散"
             );
             attribute.add_edge1(
                 AttributeName::ElementalMasteryExtra,
-                AttributeName::StellarSwirlReactionExtraDmg,
+                AttributeName::StellarSwirlExtraFixedDmg,
                 Box::new(|em, _| em * 5.5),
                 Box::new(|grad, _, _| (grad * 5.5, 0.0)),
                 "梦见月瑞希一命：二十三夜待·星扩散（额外精通）"

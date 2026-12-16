@@ -15,7 +15,7 @@ pub struct BuffYumemizukiMizukiC1 {
 impl<A: Attribute> Buff<A> for BuffYumemizukiMizukiC1 {
     fn change_attribute(&self, attribute: &mut A) {
         attribute.set_value_by(AttributeName::SwirlExtraDmg, "梦见月瑞希C1", 11.0 * self.em);
-        attribute.set_value_by(AttributeName::StellarSwirlReactionExtraDmg, "梦见月瑞希C1·星扩散", 5.5 * self.em);
+        attribute.set_value_by(AttributeName::StellarSwirlExtraFixedDmg, "梦见月瑞希C1·星扩散", 5.5 * self.em);
     }
 }
 
@@ -30,8 +30,8 @@ impl BuffMeta for BuffYumemizukiMizukiC1 {
         image: BuffImage::Avatar(CharacterName::YumemizukiMizuki),
         genre: BuffGenre::Character,
         description: Some(locale!(
-            zh_cn: "梦见月瑞希处于梦浮状态下时，每3.5秒对附近敌人施加「二十三夜待」。效果被扩散/星扩散触发时，此次反应伤害分别提升梦见月瑞希元素精通的1100%/550%。",
-            en: "Twenty-Three Nights' Awaiting increases the triggering Swirl/Stellar Swirl DMG by 1100%/550% of Mizuki's Elemental Mastery."
+            zh_cn: "梦见月瑞希处于梦浮状态下时，每3.5秒对附近敌人施加「二十三夜待」。效果被扩散/星扩散触发时，此次扩散/星扩散伤害分别提升梦见月瑞希元素精通的1100%/550%；星扩散部分同时作用于直伤星扩散与反应星扩散。",
+            en: "Twenty-Three Nights' Awaiting increases the triggering Swirl/Stellar Swirl DMG by 1100%/550% of Mizuki's Elemental Mastery. The Stellar Swirl bonus applies to both direct and reaction Stellar Swirl DMG."
         )),
         from: BuffFrom::Character(CharacterName::YumemizukiMizuki),
     };

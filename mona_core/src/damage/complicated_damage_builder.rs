@@ -466,7 +466,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
         let (damage_stellarswirl_anemo, damage_stellarswirl_cryo) = if element == Element::Anemo || element == Element::Cryo {
             let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
             let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
-            let ss_extra_damage = attribute.get_value(AttributeName::StellarSwirlReactionExtraDmg);
+            let ss_extra_damage = attribute.get_value(AttributeName::StellarSwirlExtraFixedDmg);
             let total_crit_rate = (critical + ss_crit_rate).min(1.0);
             let total_crit_dmg = critical_damage + ss_crit_dmg + self.extra_critical_damage_stellarswirl.sum();
 
@@ -918,7 +918,7 @@ impl DamageBuilder for ComplicatedDamageBuilder {
             direct_stellarswirl_ratio: self.direct_stellarswirl_ratio.0.clone(),
             direct_stellarswirl_extra_damage: self.extra_direct_stellarswirl_damage.0.clone(),
             direct_stellarswirl_extra_fixed: self.get_stellarswirl_extra_fixed_composition(attribute).0,
-            stellarswirl_reaction_extra_fixed: attribute.get_attribute_composition(AttributeName::StellarSwirlReactionExtraDmg).0,
+            stellarswirl_reaction_extra_fixed: self.get_stellarswirl_extra_fixed_composition(attribute).0,
             critical_stellarswirl: attribute.get_attribute_composition(AttributeName::CriticalStellarSwirl).0,
             critical_damage_stellarswirl: {
                 let mut comp = attribute.get_attribute_composition(AttributeName::CriticalDamageStellarSwirl);

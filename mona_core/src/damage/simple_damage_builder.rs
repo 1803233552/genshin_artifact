@@ -386,7 +386,7 @@ impl DamageBuilder for SimpleDamageBuilder {
                 + attribute.get_value(AttributeName::StellarGlimmerReactionDamageMultiplier);
             let ss_crit_rate = attribute.get_value(AttributeName::CriticalStellarSwirl);
             let ss_crit_dmg = attribute.get_value(AttributeName::CriticalDamageStellarSwirl);
-            let ss_extra_damage = attribute.get_value(AttributeName::StellarSwirlReactionExtraDmg);
+            let ss_extra_damage = attribute.get_value(AttributeName::StellarSwirlExtraFixedDmg);
             let em_multiplier = if em > 0.0 { 6.0 * em / (em + 2000.0) } else { 0.0 };
             let total_crit_rate = (critical_rate + ss_crit_rate).min(1.0);
             let total_crit_dmg = critical_damage + ss_crit_dmg + self.extra_critical_damage_stellarswirl;

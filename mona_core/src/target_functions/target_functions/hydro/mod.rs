@@ -12,6 +12,7 @@ pub mod sigewinne_default;
 pub mod mualani_default;
 pub mod aino_default;
 pub mod columbina_default;
+pub mod vodyanitsa_max_hp;
 
 pub use barbara_default::BarbaraDefaultTargetFunction;
 pub use mona_default::MonaDefaultTargetFunction;
@@ -27,4 +28,5 @@ pub use sigewinne_default::SigewinneDefaultTargetFunction;
 pub use mualani_default::MualaniDefaultTargetFunction;
 pub use aino_default::AinoDefaultTargetFunction;
 pub use columbina_default::ColumbinaDefaultTargetFunction;
+pub use vodyanitsa_max_hp::VodyanitsaMaxHPTargetFunction;
 pub use super::pyro::manekina_default::ManekinaHydroDefaultTargetFunction;

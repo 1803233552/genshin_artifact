@@ -201,6 +201,23 @@ pub enum CharacterConfig {
         #[serde(default)] snow_swan_dream: bool,
         #[serde(default)] solo_dance_double: bool,
     },
+    Vodyanitsa {
+        #[serde(default)] e_active: bool,
+        #[serde(default)] talent_active: bool,
+        #[serde(default)] p2_active: bool,
+        #[serde(default)] c1_active: bool,
+        #[serde(default)] c2_active: bool,
+        #[serde(default)] c2_stellar_swirl_active: bool,
+        #[serde(default)] c4_hp_stacks: usize,
+        #[serde(default)] c4_low_hp_active: bool,
+        #[serde(default)] c6_active: bool,
+    },
+    Vesna {
+        #[serde(default)] windrider_mode: bool,
+        #[serde(default)] sword_aura_stacks: usize,
+        #[serde(default)] team_cryo_anemo_count: usize,
+        #[serde(default)] team_other_count: usize,
+    },
     YaeMiko {
         #[serde(default)] stellar_conduct_state: bool,
         #[serde(default)] sakura_level: f64,

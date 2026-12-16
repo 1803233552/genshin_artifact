@@ -71,6 +71,13 @@ pub enum BuffConfig {
     MonaQ { c4: bool, #[serde(default)] c4_magus: bool, skill3: usize },
     MonaC1 { off_field: bool },
     MonaMagusGlow { stack: f64 },
+    VodyanitsaQ { #[serde(alias = "skill3")] skill2: usize },
+    VodyanitsaTalent { hp: f64 },
+    VodyanitsaC1 { hp: f64 },
+    VodyanitsaC2 { stellar_swirl: bool },
+    VodyanitsaC6,
+    VesnaTalent { cryo_anemo_count: usize, other_count: usize, #[serde(default)] c4: bool },
+    VesnaP1 { atk: f64 },
     RaidenShogunE { energy: usize, skill2: usize },
     RosariaTalent2 { crit: f64 },
     SethosC4,
@@ -193,6 +200,8 @@ pub enum BuffConfig {
     WanderingEvenstar { refine: usize, em: f64 },
     CranesEchoingCall { refine: usize, rate: f64 },
     AngelosHeptades { refine: usize, atk: f64, secret_arts_offfield: bool },
+    HymnOfTheMaelstrom { refine: usize, hp: f64, #[serde(default)] stacks: f64, enhanced: bool },
+    BreezeborneRefrain { refine: usize, active: bool },
 
     AlbedoWitchEve { isotoma_team_rate: f64, fumo_team_rate: f64, def: f64 },
     AlbedoC4 { rate_plunging: f64, rate_impact: f64 },
@@ -217,4 +226,5 @@ pub enum BuffConfig {
     HeartOfTheFurnace4 { rate: f64 },
 
     NoConfig,
+    VodyanitsaP2,
 }

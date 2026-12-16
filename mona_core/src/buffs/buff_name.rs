@@ -99,6 +99,13 @@ pub enum BuffName {
     MonaC1,
     MonaC2,
     MonaMagusGlow,
+    VodyanitsaQ,
+    VodyanitsaTalent,
+    VodyanitsaC1,
+    VodyanitsaC2,
+    VodyanitsaC6,
+    VesnaTalent,
+    VesnaP1,
     NingguangTalent2,
     RaidenShogunE,
     RaidenShogunC4,
@@ -246,6 +253,8 @@ pub enum BuffName {
     WanderingEvenstar,
     CranesEchoingCall,
     AngelosHeptades,
+    HymnOfTheMaelstrom,
+    BreezeborneRefrain,
 
 
     ResonancePyro2,
@@ -271,4 +280,5 @@ pub enum BuffName {
     FracturedHalo,
     HeavensGift4,
     HeartOfTheFurnace4,
+    VodyanitsaP2,
 }

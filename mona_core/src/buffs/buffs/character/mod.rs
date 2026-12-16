@@ -31,6 +31,8 @@ pub use flins::{BuffFlinsTalent1, BuffFlinsC6};
 pub use lisa::BuffLisaTalent2;
 pub use mavuika::{BuffMavuikaTalent2, BuffMavuikaC6};
 pub use mona::{BuffMonaC1, BuffMonaC2, BuffMonaMagusGlow, BuffMonaQ};
+pub use hydro::vodyanitsa::{BuffVodyanitsaC1, BuffVodyanitsaC2, BuffVodyanitsaC6, BuffVodyanitsaP2, BuffVodyanitsaQ, BuffVodyanitsaTalent};
+pub use anemo::BuffVesnaP1;
 pub use ningguang::BuffNingguangTalent2;
 pub use raiden_shogun::{BuffRaidenShogunC4, BuffRaidenShogunE};
 pub use razor::BuffRazorC4;

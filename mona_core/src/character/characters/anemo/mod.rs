@@ -17,6 +17,7 @@ pub mod jahoda;
 pub mod manekina_anemo;
 pub mod varka;
 pub mod prune;
+pub mod vesna;
 
 pub use jean::Jean;
 pub use kaedehara_kazuha::KaedeharaKazuha;
@@ -37,3 +38,4 @@ pub use jahoda::Jahoda;
 pub use manekina_anemo::ManekinaAnemo;
 pub use varka::Varka;
 pub use prune::Prune;
+pub use vesna::Vesna;

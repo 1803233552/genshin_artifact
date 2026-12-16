@@ -15,6 +15,7 @@ mod lanyan_default;
 mod prune_default;
 pub mod yumemizuki_mizuki_default;
 pub mod varka_default;
+pub mod vesna_stellar_swirl;
 
 pub use jean_default::JeanDefaultTargetFunction;
 pub use kaedehara_kazuha_damage::KaedeharaKazuhaDamageTargetFunction;
@@ -33,4 +34,5 @@ pub use prune_default::PruneDefaultTargetFunction;
 pub use lanyan_default::LanyanDefaultTargetFunction;
 pub use yumemizuki_mizuki_default::YumemizukiMizukiDefaultTargetFunction;
 pub use varka_default::VarkaDefaultTargetFunction;
+pub use vesna_stellar_swirl::VesnaStellarSwirlTargetFunction;
 pub use super::pyro::manekina_default::ManekinaAnemoDefaultTargetFunction;

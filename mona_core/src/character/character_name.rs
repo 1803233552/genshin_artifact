@@ -159,4 +159,6 @@ pub enum CharacterName {
     Sandrone,
     Alyosha,
     Odette,
+    Vodyanitsa,
+    Vesna,
 }

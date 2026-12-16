@@ -137,9 +137,12 @@ export function use5Artifacts() {
     const artifactConfigForCalculator = computed(() => {
         let base = newDefaultArtifactConfigForWasm()
 
-        if (artifactNeedConfig4.value) {
-            let name = artifactConfigItemName.value as string
-            base[name] = artifactSingleConfig.value[name]
+        if (artifactNeedConfig4.value || artifactNeedConfig2.value) {
+            const name = artifactConfigItemName.value
+            const config = name ? artifactSingleConfig.value?.[name] : null
+            if (name && config) {
+                base[name] = config
+            }
         }
 
         return base

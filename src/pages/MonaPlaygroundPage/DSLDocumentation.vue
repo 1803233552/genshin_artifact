@@ -1862,6 +1862,29 @@ x = e3.normal.e * 2 +transformative.swirl_pyro* 0.5* 2
 
 // 3. 总计：2颗风弹 + 4颗转化弹
 result = p + h + c + e +x`
+    },
+    {
+        charName: 'Vesna',
+        charChs: '薇斯纳',
+        title: '薇斯纳-雪宴之锋',
+        description: '最大化翔风剑·三阶灵剑最终段的星扩散期望伤害。默认按巡风列装状态、6层整肃计算；薇斯纳角色配置及命座效果由当前角色配置应用。',
+        code: `// 薇斯纳 - 三阶灵剑·星扩散
+// 默认使用角色配置中的巡风列装状态与整肃层数
+// 伤害类型为直伤星扩散，不是风元素普通伤害
+
+dmg sword = Vesna.SwordSpirit3FinalStellarSwirl
+
+result = sword.direct_stellarswirl.e`
+    },
+    {
+        charName: 'Vodyanitsa',
+        charChs: '沃雅妮莎',
+        title: '沃雅妮莎-幽歌萦渊',
+        description: '最大化沃雅妮莎的生命值上限。',
+        code: `// 沃雅妮莎 - 最大生命值
+prop hp = Vodyanitsa.hp
+
+result = hp`
     }
 ])
 

@@ -40,6 +40,9 @@ export interface IPreset {
     // BUFF配置组（可选，向后兼容）
     buffConfigGroups?: IBuffConfigGroupSnapshot[],
     activeBuffConfigGroupIndex?: number,
+    resultsByGroup?: Record<number, any[]>,
+    resultIndex?: number,
+    artifacts?: number[],
 }
 
 export type ArtifactEffectMode = "custom" | "auto"

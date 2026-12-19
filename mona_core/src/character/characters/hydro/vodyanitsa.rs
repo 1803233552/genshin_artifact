@@ -147,8 +147,8 @@ impl<A: Attribute> ChangeAttribute<A> for VodyanitsaEffect {
             attribute.add_edge1(
                 AttributeName::HP,
                 AttributeName::ATKFixed,
-                Box::new(|hp, _| hp * 0.01),
-                Box::new(|grad, _, _| (grad * 0.01, 0.0)),
+                Box::new(|hp, _| hp * 0.008),
+                Box::new(|grad, _, _| (grad * 0.008, 0.0)),
                 "沃雅妮莎一命：聚光灯下的水华",
             );
         }
@@ -180,7 +180,7 @@ impl<A: Attribute> ChangeAttribute<A> for VodyanitsaEffect {
         if self.c6_active {
             attribute.set_value_by(AttributeName::BonusHydro, "沃雅妮莎六命：永不落幕的盛歌", 0.60);
             attribute.set_value_by(AttributeName::BonusCryo, "沃雅妮莎六命：永不落幕的盛歌", 0.60);
-            attribute.set_value_by(AttributeName::ElevateStellarSwirl, "沃雅妮莎六命：永不落幕的盛歌", 0.30);
+            attribute.set_value_by(AttributeName::ElevateStellarSwirl, "沃雅妮莎六命：永不落幕的盛歌", 0.25);
         }
     }
 }

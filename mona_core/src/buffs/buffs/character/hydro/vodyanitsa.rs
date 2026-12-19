@@ -216,7 +216,7 @@ impl<A: Attribute> Buff<A> for BuffVodyanitsaC6 {
     fn change_attribute(&self, attribute: &mut A) {
         attribute.set_value_by(AttributeName::BonusHydro, "BUFF: 沃雅妮莎六命「永不落幕的盛歌」", 0.60);
         attribute.set_value_by(AttributeName::BonusCryo, "BUFF: 沃雅妮莎六命「永不落幕的盛歌」", 0.60);
-        attribute.set_value_by(AttributeName::ElevateStellarSwirl, "BUFF: 沃雅妮莎六命「永不落幕的盛歌」", 0.30);
+        attribute.set_value_by(AttributeName::ElevateStellarSwirl, "BUFF: 沃雅妮莎六命「永不落幕的盛歌」", 0.25);
     }
 }
 
@@ -227,7 +227,7 @@ impl BuffMeta for BuffVodyanitsaC6 {
         name_locale: locale!(zh_cn: "沃雅妮莎六命-「永不落幕的盛歌」", en: "Vodyanitsa C6 - Never-Ending Song"),
         image: BuffImage::Avatar(CharacterName::Vodyanitsa),
         genre: BuffGenre::Character,
-        description: Some(locale!(zh_cn: "水元素与冰元素伤害提升60%，星扩散反应伤害擢升30%。", en: "Increases Hydro and Cryo DMG by 60% and elevates Stellar Swirl DMG by 30%.")),
+        description: Some(locale!(zh_cn: "水元素与冰元素伤害提升60%，星扩散反应伤害擢升25%。", en: "Increases Hydro and Cryo DMG by 60% and elevates Stellar Swirl DMG by 25%.")),
         from: BuffFrom::Character(CharacterName::Vodyanitsa),
     };
 

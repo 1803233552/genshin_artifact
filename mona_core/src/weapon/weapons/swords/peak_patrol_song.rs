@@ -33,7 +33,6 @@ impl<A: Attribute> WeaponEffect<A> for PeakPatrolSongEffect {
         // attribute.add_elemental_bonus("岩峰巡歌被动", bonus2 * self.rate);
 
         let keys = [
-            AttributeName::BonusPhysical,
             AttributeName::BonusPyro,
             AttributeName::BonusCryo,
             AttributeName::BonusHydro,

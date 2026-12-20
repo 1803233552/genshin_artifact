@@ -135,6 +135,7 @@ pub struct BuffLaumaBurst {
     pub em: f64,
     pub skill_level: usize,
     pub constellation: usize,
+    pub full_moon: bool,
 }
 
 impl<A: Attribute> Buff<A> for BuffLaumaBurst {
@@ -172,9 +173,8 @@ impl<A: Attribute> Buff<A> for BuffLaumaBurst {
         // 月绽放：使用固定额外伤害（在额外提升区域，乘法区之外）
         attribute.set_value_by(AttributeName::MoonbloomExtraFixedDmg, "苍色祷歌", moonbloom_extra);
         
-        // 二命/六命满辉：月绽放反应增伤（仅在满辉状态下生效，由天赋2 buff控制）
-        // 这里只提供数值，实际生效需要配合天赋2满辉使用
-        if c2_moonbloom_dmg_bonus > 0.0 {
+        // 二命满辉：月绽放反应增伤40%（仅在月兆·满辉状态下生效）
+        if self.full_moon && c2_moonbloom_dmg_bonus > 0.0 {
             attribute.set_value_by(AttributeName::EnhanceMoonbloom, "苍色祷歌·满辉", c2_moonbloom_dmg_bonus);
         }
     }
@@ -222,19 +222,28 @@ impl BuffMeta for BuffLaumaBurst {
                 en: "Constellation",
             ),
             config: ItemConfigType::Int { min: 0, max: 2, default: 0 },
+        },
+        ItemConfig {
+            name: "full_moon",
+            title: crate::common::i18n::locale!(
+                zh_cn: "月兆·满辉",
+                en: "Moonsign: Ascendant Gleam",
+            ),
+            config: ItemConfigType::Bool { default: true },
         }
     ]);
 
     fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
-        let (em, skill_level, constellation) = match *b {
-            BuffConfig::LaumaBurst { em, skill_level, constellation } => (em, skill_level, constellation),
-            _ => (800.0, 10, 0)
+        let (em, skill_level, constellation, full_moon) = match *b {
+            BuffConfig::LaumaBurst { em, skill_level, constellation, full_moon } => (em, skill_level, constellation, full_moon),
+            _ => (800.0, 10, 0, true)
         };
 
         Box::new(BuffLaumaBurst {
             em,
             skill_level,
-            constellation
+            constellation,
+            full_moon
         })
     }
 }

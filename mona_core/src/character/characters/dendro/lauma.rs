@@ -93,6 +93,7 @@ pub struct LaumaEffect {
     pub c2_bloom_extra_ratio: f64,      // 二命：绽放伤害额外提升比例（500% EM）
     pub c2_moonbloom_extra_ratio: f64,  // 二命：月绽放伤害额外提升比例（400% EM）
     pub c2_moonbloom_dmg_bonus: f64,    // 二命：满辉月绽放伤害提升40%
+    pub c6_moonbloom_elevate: f64,      // 六命：满辉月绽放伤害擢升25%
 }
 
 impl<A: Attribute> ChangeAttribute<A> for LaumaEffect {
@@ -193,9 +194,14 @@ impl<A: Attribute> ChangeAttribute<A> for LaumaEffect {
             );
         }
         
-        // 二命满辉：月绽放伤害提升40%
-        if self.c2_moonbloom_dmg_bonus > 0.0 {
-            attribute.set_value_by(AttributeName::EnhanceMoonbloom, "苍色祷歌·满辉", self.c2_moonbloom_dmg_bonus);
+        // 二命满辉：月绽放反应伤害提升40%；六命满辉：月绽放反应伤害擢升25%（独立擢升乘区）
+        if self.talent2_mode == 2 {
+            if self.c2_moonbloom_dmg_bonus > 0.0 {
+                attribute.set_value_by(AttributeName::EnhanceMoonbloom, "苍色祷歌·满辉", self.c2_moonbloom_dmg_bonus);
+            }
+            if self.c6_moonbloom_elevate > 0.0 {
+                attribute.set_value_by(AttributeName::ElevateMoonbloom, "菈乌玛六命·满辉擢升", self.c6_moonbloom_elevate);
+            }
         }
     }
 }
@@ -391,14 +397,14 @@ impl CharacterTrait for Lauma {
         let pale_hymn_moonbloom_ratio = LAUMA_SKILL.burst_moonbloom_dmg_bonus[s3];
 
         // 二命 & 六命：苍色祷歌额外提升
-        let (c2_bloom_extra_ratio, c2_moonbloom_extra_ratio, c2_moonbloom_dmg_bonus) = if common_data.constellation >= 6 {
-            // C6: 绽放500% EM, 月绽放400% EM, 满辉月绽放65% (C2的40% + C6的25%)
-            (5.0, 4.0, 0.65)
+        let (c2_bloom_extra_ratio, c2_moonbloom_extra_ratio, c2_moonbloom_dmg_bonus, c6_moonbloom_elevate) = if common_data.constellation >= 6 {
+            // C6: C2的绽放500% EM / 月绽放400% EM / 满辉月绽放增伤40% + C6满辉月绽放擢升25%
+            (5.0, 4.0, 0.40, 0.25)
         } else if common_data.constellation >= 2 {
-            // C2: 绽放500% EM, 月绽放400% EM, 满辉月绽放40%
-            (5.0, 4.0, 0.40)
+            // C2: 绽放500% EM, 月绽放400% EM, 满辉月绽放增伤40%
+            (5.0, 4.0, 0.40, 0.0)
         } else {
-            (0.0, 0.0, 0.0)
+            (0.0, 0.0, 0.0, 0.0)
         };
 
         Some(Box::new(LaumaEffect {
@@ -413,6 +419,7 @@ impl CharacterTrait for Lauma {
             c2_bloom_extra_ratio,
             c2_moonbloom_extra_ratio,
             c2_moonbloom_dmg_bonus,
+            c6_moonbloom_elevate,
         }))
     }
 

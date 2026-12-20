@@ -6,6 +6,10 @@ use crate::buffs::buffs::get_buff;
 use crate::common::Element;
 use crate::common::item_config_type::ConfigElements8Multi;
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Serialize, Deserialize)]
 pub enum BuffConfig {
     ATKPercentage { p: f64 },
@@ -60,7 +64,7 @@ pub enum BuffConfig {
     // LaumaTalent2.mode: 0 = disabled/none, 1 = 初辉 (first radiance), 2 = 满辉 (full radiance)
     LaumaTalent2 { mode: usize },
     LaumaSkillResMinus { skill_level: usize },
-    LaumaBurst { em: f64, skill_level: usize, constellation: usize },
+    LaumaBurst { em: f64, skill_level: usize, constellation: usize, #[serde(default = "default_true")] full_moon: bool },
     LaumaC6,
     ColumbinaP1 { hp: f64 },
     ColumbinaQ { level: usize },

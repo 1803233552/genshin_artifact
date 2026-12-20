@@ -1,4 +1,4 @@
-use crate::attribute::{Attribute, AttributeCommon};
+use crate::attribute::{Attribute, AttributeName};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::common::i18n::locale;
 use crate::common::item_config_type::ItemConfig;
@@ -21,7 +21,7 @@ impl<A: Attribute> WeaponEffect<A> for MountainBracingBoltEffect {
 
         let bonus = 0.09 + 0.03 * refine;
 
-        attribute.add_elemental_bonus("镇山之钉被动", bonus + bonus * self.rate);
+        attribute.set_value_by(AttributeName::BonusElementalSkill, "镇山之钉被动", bonus + bonus * self.rate);
     }
 }
 

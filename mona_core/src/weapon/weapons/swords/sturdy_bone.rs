@@ -1,4 +1,4 @@
-use crate::attribute::{Attribute, AttributeName};
+use crate::attribute::{Attribute, AttributeCommon, AttributeName};
 use crate::character::character_common_data::CharacterCommonData;
 use crate::common::i18n::locale;
 use crate::common::item_config_type::ItemConfig;
@@ -19,9 +19,14 @@ impl<A: Attribute> WeaponEffect<A> for SturdyBoneEffect {
     fn apply(&self, data: &WeaponCommonData, attribute: &mut A) {
         let refine = data.refine as f64;
 
-        let bonus = 0.12 + 0.04 * refine;
-
-        attribute.set_value_by(AttributeName::ATKBase, "弥坚骨被动", bonus * self.rate);
+        let ratio = (0.12 + 0.04 * refine) * self.rate;
+        attribute.add_edge1(
+            AttributeName::ATK,
+            AttributeName::ExtraDmgNormalAttack,
+            Box::new(move |atk, _| atk * ratio),
+            Box::new(move |grad, _, _| (grad * ratio, 0.0)),
+            "弥坚骨被动",
+        );
     }
 }
 

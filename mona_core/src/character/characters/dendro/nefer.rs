@@ -135,23 +135,22 @@ impl<A: Attribute> ChangeAttribute<A> for NeferEffect {
         
         // 伪秘之帷效果一：每层使幻戏虚影伤害提升8%（独立乘区）
         // 这是独立的伤害提升乘区，与基础伤害提升不同级别
-        if self.veil_stacks > 0.0 {
-            let max_veil_stacks = if self.constellation >= 2 { 5.0 } else { 3.0 };
-            let valid_veil_stacks = self.veil_stacks.min(max_veil_stacks);
+        let max_veil_stacks = if self.constellation >= 2 { 5.0 } else { 3.0 };
+        let valid_veil_stacks = self.veil_stacks.clamp(0.0, max_veil_stacks);
+        attribute.set_value_by(AttributeName::USER1, "伪秘之帷层数", valid_veil_stacks);
+        if valid_veil_stacks > 0.0 {
             let illusion_bonus = valid_veil_stacks * 0.08; // 每层8%
             attribute.set_value_by(AttributeName::EnhanceMoonbloomVeil, "伪秘之帷", illusion_bonus);
         }
         
         // 天赋2：月下的豪赌 - 伪秘之帷提升元素精通
-        // 基础：3层时提升100 EM
-        // 二命：5层时提升200 EM
-        if self.veil_stacks >= 3.0 {
-            let em_bonus = if self.constellation >= 2 && self.veil_stacks >= 5.0 {
-                200.0 // 二命强化：5层提升200
-            } else {
-                100.0 // 基础：3层提升100
-            };
-            attribute.set_value_by(AttributeName::ElementalMastery, "伪秘之帷", em_bonus);
+        // 基础：3层时提升100 EM；二命：改为5层时提升200 EM
+        if self.constellation >= 2 {
+            if valid_veil_stacks >= 5.0 {
+                attribute.set_value_by(AttributeName::ElementalMastery, "伪秘之帷", 200.0);
+            }
+        } else if valid_veil_stacks >= 3.0 {
+            attribute.set_value_by(AttributeName::ElementalMastery, "伪秘之帷", 100.0);
         }
         
         // 一命：谋篇乃成败之始 - 幻戏造成的月绽放基础伤害提升，相当于奈芙尔EM的60%
@@ -356,32 +355,20 @@ impl CharacterTrait for Nefer {
                 builder.add_direct_moonbloom_ratio("幻戏虚影三段", NEFER_SKILL.illusion_shadow_dmg3_em[s2]);
             },
             Burst1 => {
-                // 获取配置中的伪秘之帷层数
-                let veil_stacks = match config {
-                    CharacterSkillConfig::NoConfig => 3.0,
-                    _ => 3.0,
-                };
-                
-                let atk_ratio = NEFER_SKILL.burst_dmg1_atk[s3];
-                let em_ratio = NEFER_SKILL.burst_dmg1_em[s3];
-                let bonus = 1.0 + veil_stacks * NEFER_SKILL.burst_dmg_bonus_per_stack[s3];
-                
-                builder.add_atk_ratio("一段伤害·攻击力", atk_ratio * bonus);
-                builder.add_em_ratio("一段伤害·元素精通", em_ratio * bonus);
+                let veil_stacks = context.attribute.get_value(AttributeName::USER1);
+                builder.add_atk_ratio("一段伤害·攻击力", NEFER_SKILL.burst_dmg1_atk[s3]);
+                builder.add_em_ratio("一段伤害·元素精通", NEFER_SKILL.burst_dmg1_em[s3]);
+                if veil_stacks > 0.0 {
+                    builder.add_extra_bonus("伪秘之帷·元素爆发增伤", veil_stacks * NEFER_SKILL.burst_dmg_bonus_per_stack[s3]);
+                }
             },
             Burst2 => {
-                // 获取配置中的伪秘之帷层数
-                let veil_stacks = match config {
-                    CharacterSkillConfig::NoConfig => 3.0,
-                    _ => 3.0,
-                };
-                
-                let atk_ratio = NEFER_SKILL.burst_dmg2_atk[s3];
-                let em_ratio = NEFER_SKILL.burst_dmg2_em[s3];
-                let bonus = 1.0 + veil_stacks * NEFER_SKILL.burst_dmg_bonus_per_stack[s3];
-                
-                builder.add_atk_ratio("二段伤害·攻击力", atk_ratio * bonus);
-                builder.add_em_ratio("二段伤害·元素精通", em_ratio * bonus);
+                let veil_stacks = context.attribute.get_value(AttributeName::USER1);
+                builder.add_atk_ratio("二段伤害·攻击力", NEFER_SKILL.burst_dmg2_atk[s3]);
+                builder.add_em_ratio("二段伤害·元素精通", NEFER_SKILL.burst_dmg2_em[s3]);
+                if veil_stacks > 0.0 {
+                    builder.add_extra_bonus("伪秘之帷·元素爆发增伤", veil_stacks * NEFER_SKILL.burst_dmg_bonus_per_stack[s3]);
+                }
             },
             C6Illusion2 => {
                 // 六命：幻戏二段伤害转为元素精通85%的月绽放伤害

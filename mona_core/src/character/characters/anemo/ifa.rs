@@ -36,7 +36,7 @@ pub struct IfaSkillType {
 
 pub const IFA_SKILL: IfaSkillType = IfaSkillType {
     normal_dmg1: [0.5361, 0.5763, 0.6165, 0.6701, 0.7103, 0.7505, 0.8041, 0.8577, 0.9113, 0.9649, 1.0185, 1.0721, 1.1392, 1.2062, 1.2732],
-    normal_dmg2: [0.4747, 0.5103, 0.5459, 0.5933, 0.6289, 0.6645, 0.712, 0.7592, 0.8069, 0.8544, 0.9019, 0.9493, 1.0087, 1.068, 1.1273],
+    normal_dmg2: [0.4747, 0.5103, 0.5459, 0.5933, 0.6289, 0.6645, 0.712, 0.7595, 0.8069, 0.8544, 0.9019, 0.9493, 1.0087, 1.068, 1.1273],
     normal_dmg3: [0.7476, 0.8037, 0.8597, 0.9345, 0.9905, 1.0466, 1.1214, 1.1961, 1.2709, 1.3457, 1.4204, 1.4952, 1.5886, 1.6821, 1.7755],
     charged_dmg: [1.4704, 1.5807, 1.691, 1.838, 1.9483, 2.0586, 2.2056, 2.3526, 2.4997, 2.6467, 2.7938, 2.9408, 3.1246, 3.3084, 3.4922],
     plunging_dmg1: [0.5683, 0.6145, 0.6608, 0.7269, 0.7731, 0.826, 0.8987, 0.9714, 1.0441, 1.1234, 1.2027, 1.282, 1.3612, 1.4405, 1.5198],
@@ -109,6 +109,7 @@ impl<A: Attribute> ChangeAttribute<A> for IfaEffect {
             attribute.set_value_by(AttributeName::EnhanceSwirlBase, "被动：救援要义", self.rescue_essentials * 0.015);
             attribute.set_value_by(AttributeName::EnhanceElectroCharged, "被动：救援要义", self.rescue_essentials * 0.015);
             attribute.set_value_by(AttributeName::EnhanceMoonelectro, "被动：救援要义", self.rescue_essentials * 0.002);
+            attribute.set_value_by(AttributeName::EnhanceStellarSwirl, "被动：救援要义", self.rescue_essentials * 0.002);
         }
     }
 }

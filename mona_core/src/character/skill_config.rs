@@ -97,6 +97,7 @@ pub enum CharacterSkillConfig {
     Nicole { #[serde(default)] c4_atk_buff_ratio: f64 },
     Sandrone { #[serde(default)] c2_ray_stacks: f64, #[serde(default)] prism_overcharge: bool, #[serde(default)] burst_tactics_stacks: f64, #[serde(default)] stellarconduct_hits: f64 },
     Vesna { #[serde(default)] windrider_mode: bool, #[serde(default)] sword_aura_stacks: usize },
+    Vodyanitsa { #[serde(default = "default_true")] e_active: bool },
     Odette,
     YaeMiko { #[serde(default)] c4_q_buff: bool },
     Klee { #[serde(default)] magus_medal: usize, #[serde(default)] c4_on_field: bool },

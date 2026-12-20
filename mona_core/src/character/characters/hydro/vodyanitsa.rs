@@ -91,7 +91,6 @@ pub struct VodyanitsaEffect {
     pub e_res_minus: f64,
     pub talent_active: bool,
     pub p2_active: bool,
-    pub q_bonus: f64,
     pub c1_active: bool,
     pub c2_active: bool,
     pub c2_stellar_swirl_active: bool,
@@ -107,11 +106,6 @@ impl<A: Attribute> ChangeAttribute<A> for VodyanitsaEffect {
             // 抗性降低数值由战技等级决定，在 new_effect 中传入。
             attribute.set_value_by(AttributeName::ResMinusHydro, "沃雅妮莎：遥久之歌", self.e_res_minus);
             attribute.set_value_by(AttributeName::ResMinusCryo, "沃雅妮莎：遥久之歌", self.e_res_minus);
-            attribute.set_value_by(
-                AttributeName::BonusElementalBurst,
-                "沃雅妮莎：遥久之歌伤害加成",
-                self.q_bonus,
-            );
         }
         if self.talent_active {
             // 「十二弦的泪歌」：此处按简化模型忽略领唱/重唱层数、触发者位置和持续时间。
@@ -296,10 +290,19 @@ impl CharacterTrait for Vodyanitsa {
         },
     ]);
 
+    #[cfg(not(target_family = "wasm"))]
+    const CONFIG_SKILL: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "e_active",
+            title: locale!(zh_cn: "处于遥久之歌状态", en: "In Song of Ages Past State"),
+            config: ItemConfigType::Bool { default: true },
+        },
+    ]);
+
     fn damage_internal<D: DamageBuilder>(
         context: &DamageContext<'_, D::AttributeType>,
         s: usize,
-        _config: &CharacterSkillConfig,
+        config: &CharacterSkillConfig,
         fumo: Option<Element>,
     ) -> D::Result {
         let s: VodyanitsaDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
@@ -323,6 +326,13 @@ impl CharacterTrait for Vodyanitsa {
             }
             VodyanitsaDamageEnum::Burst => {
                 b.add_hp_ratio("终奏伤害", Self::SKILL.q[s3]);
+                let e_active = match config {
+                    CharacterSkillConfig::Vodyanitsa { e_active } => *e_active,
+                    _ => true,
+                };
+                if e_active {
+                    b.add_extra_independent_multiplier("遥久之歌伤害加成", Self::SKILL.q_bonus[s3]);
+                }
             }
         }
         b.damage(
@@ -352,13 +362,12 @@ impl CharacterTrait for Vodyanitsa {
             } => (*e_active, *talent_active, *p2_active, *c1_active, *c2_active, *c2_stellar_swirl_active, *c4_hp_stacks, *c4_low_hp_active, *c6_active),
             _ => (true, true, false, false, false, false, 0, false, false),
         };
-        let (_, skill_level, burst_level) = common_data.get_3_skill();
+        let (_, skill_level, _) = common_data.get_3_skill();
         Some(Box::new(VodyanitsaEffect {
             e_active,
             e_res_minus: VODYANITSA_SKILL.e_res_minus[skill_level],
             talent_active,
             p2_active,
-            q_bonus: VODYANITSA_SKILL.q_bonus[burst_level],
             c1_active: c1_active && common_data.constellation >= 1,
             c2_active: c2_active && common_data.constellation >= 2,
             c2_stellar_swirl_active,

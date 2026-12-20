@@ -18,8 +18,6 @@ impl<A: Attribute> Buff<A> for BuffDurinTalent2 {
             res_minus *= 1.75;
         }
         attribute.set_value_by(AttributeName::ResMinusPyro, "杜林-「光灵遵神数显现」", res_minus);
-        attribute.set_value_by(AttributeName::ResMinusHydro, "杜林-「光灵遵神数显现」", res_minus);
-        attribute.set_value_by(AttributeName::ResMinusCryo, "杜林-「光灵遵神数显现」", res_minus);
         attribute.set_value_by(AttributeName::ResMinusElectro, "杜林-「光灵遵神数显现」", res_minus);
         attribute.set_value_by(AttributeName::ResMinusGeo, "杜林-「光灵遵神数显现」", res_minus);
         attribute.set_value_by(AttributeName::ResMinusAnemo, "杜林-「光灵遵神数显现」", res_minus);

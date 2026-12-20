@@ -84,22 +84,37 @@ impl AinoDamageEnum {
 }
 
 pub struct AinoEffect {
+    pub has_talent2: bool,
+    pub constellation: i32,
+    pub c1_enable: bool,
     pub c6_enable: bool,
     pub full_moon: bool,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for AinoEffect {
     fn change_attribute(&self, attribute: &mut A) {
+        // C1：灰与力场的平衡理论（施放E或Q后自身元素精通+80）
+        if self.constellation >= 1 && self.c1_enable {
+            attribute.set_value_by(AttributeName::ElementalMastery, "C1「灰与力场的平衡理论」", 80.0);
+        }
+
         // 天赋2：结构化功率提升
-        // 爱诺元素爆发造成的伤害提升，提升值基于爱诺的元素精通的50%
-        let em = attribute.get_value(AttributeName::ElementalMastery);
-        let q_bonus = em * 0.5;
-        attribute.set_value_by(AttributeName::BonusElementalBurst, "结构化功率提升", q_bonus);
+        // 爱诺元素爆发造成的伤害提升，提升值基于爱诺的元素精通的50%（基础伤害区 ExtraDmgElementalBurst）
+        if self.has_talent2 {
+            attribute.add_edge2(
+                AttributeName::ElementalMastery,
+                AttributeName::ElementalMasteryExtra,
+                AttributeName::ExtraDmgElementalBurst,
+                Box::new(|em, em_extra| (em + em_extra) * 0.5),
+                Box::new(|grad, _, _| (grad * 0.5, grad * 0.5)),
+                "结构化功率提升",
+            );
+        }
 
         // C6：天才之为构造之责任
         // 施放Q后15秒内，感电、绽放、月感电、月绽放、月结晶伤害+15%
         // 月兆·满辉：上述反应额外+20%（总计+35%）
-        if self.c6_enable {
+        if self.constellation >= 6 && self.c6_enable {
             let bonus = if self.full_moon { 0.35 } else { 0.15 };
             attribute.set_value_by(AttributeName::EnhanceElectroCharged, "C6「天才之为构造之责任」", bonus);
             attribute.set_value_by(AttributeName::EnhanceBloom, "C6「天才之为构造之责任」", bonus);
@@ -124,7 +139,7 @@ impl CharacterTrait for Aino {
         hp: [939.0, 2413.0, 3114.0, 4665.0, 5163.0, 5939.0, 6604.0, 7379.0, 7878.0, 8653.0, 9151.0, 9927.0, 10425.0, 11201.0, 11976.0],
         atk: [20.0, 52.0, 67.0, 101.0, 112.0, 128.0, 143.0, 160.0, 170.0, 187.0, 198.0, 215.0, 225.0, 242.0, 304.0],
         def: [51.0, 131.0, 169.0, 253.0, 280.0, 322.0, 358.0, 400.0, 427.0, 469.0, 496.0, 538.0, 565.0, 607.0, 649.0],
-        sub_stat: CharacterSubStatFamily::ATK240,
+        sub_stat: CharacterSubStatFamily::ElementalMastery96,
         weapon_type: WeaponType::Claymore,
         star: 4,
         skill_name1: locale!(
@@ -151,7 +166,7 @@ impl CharacterTrait for Aino {
             AinoDamageEnum
             Normal1 hit_n_dmg!(1)
             Normal2 hit_n_dmg!(2)
-            Normal3 locale!(zh_cn: "三段伤害·单次", en: "3-Hit DMG·Single")
+            Normal3 locale!(zh_cn: "三段伤害·总计", en: "3-Hit DMG (Total)")
             Charged1 locale!(zh_cn: "重击循环伤害", en: "Spinning DMG")
             Charged2 locale!(zh_cn: "重击终结伤害", en: "Final DMG")
             Plunging1 plunging_dmg!(1)
@@ -171,6 +186,14 @@ impl CharacterTrait for Aino {
 
     #[cfg(not(target_family = "wasm"))]
     const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
+        ItemConfig {
+            name: "c1_enable",
+            title: locale!(
+                zh_cn: "C1「灰与力场的平衡理论」",
+                en: "C1: The Theory of Ash-Field Equilibrium"
+            ),
+            config: ItemConfigType::Bool { default: false }
+        },
         ItemConfig {
             name: "c6_enable",
             title: locale!(
@@ -221,10 +244,13 @@ impl CharacterTrait for Aino {
         )
     }
 
-    fn new_effect<A: Attribute>(_common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
+    fn new_effect<A: Attribute>(common_data: &CharacterCommonData, config: &CharacterConfig) -> Option<Box<dyn ChangeAttribute<A>>> {
         match *config {
-            CharacterConfig::Aino { c6_enable, full_moon } => {
+            CharacterConfig::Aino { c1_enable, c6_enable, full_moon } => {
                 Some(Box::new(AinoEffect {
+                    has_talent2: common_data.has_talent2,
+                    constellation: common_data.constellation,
+                    c1_enable,
                     c6_enable,
                     full_moon,
                 }))

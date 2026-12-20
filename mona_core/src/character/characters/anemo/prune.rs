@@ -115,25 +115,12 @@ pub struct PruneEffect {
 
 impl<A: Attribute> ChangeAttribute<A> for PruneEffect {
     fn change_attribute(&self, attribute: &mut A) {
-        // 隐藏天赋「魔女的前夜礼·寻魔之誓」: 魔导·秘仪
+        // 隐藏天赋「魔女的前夜礼·寻魔之誓」: 魔导·秘仪（布伦妮自身仅获得 +60% ATK；扩散 +30% ATK 仅赋予携带「振铃鼓舞」的其他魔导队友）
         if self.arcane_atk_active {
             attribute.add_atk_percentage("魔导·秘仪", 0.60);
-            if self.arcane_swirl_atk_active {
-                attribute.add_atk_percentage("魔导·秘仪·扩散", 0.30);
-            }
         }
-
-        // A4 振铃同心：自身也获得「振铃鼓舞」伤害加成。
-        // 使用 add_edge1 读取最终 ATK，避免手动输入。
-        if self.has_talent2 && self.a4_active {
-            attribute.add_edge1(
-                AttributeName::ATK,
-                AttributeName::BonusBase,
-                Box::new(|atk, _| ((atk - 2000.0).max(0.0) * 0.00025).min(0.50)),
-                Box::new(|_x, _y, _z| (0.0, 0.0)),
-                "天赋「振铃同心」"
-            );
-        }
+        // A4 振铃同心与魔导扩散额外攻击力仅对「队伍中附近的其他角色」生效，不对布伦妮自身生效。
+        let _ = (self.arcane_swirl_atk_active, self.a4_active, self.has_talent2);
 
         // C2 寻猎魔女 基础 +10%
         if self.constellation >= 2 && self.c2_hunt_active {
@@ -170,7 +157,7 @@ impl CharacterTrait for Prune {
         def: [48.64, 124.96, 161.3, 241.6, 267.42, 307.6, 342.02, 382.2, 408.02, 448.15, 473.97, 514.15, 539.97, 580.14, 620.27],
         sub_stat: CharacterSubStatFamily::ATK240,
         weapon_type: WeaponType::Catalyst,
-        star: 5,
+        star: 4,
         skill_name1: locale!(
             zh_cn: "普通攻击·隆咚咚·破魔之锤",
             en: "Normal Attack: Bang-Boom-Bash, Hammer of Bane"

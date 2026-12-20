@@ -17,7 +17,8 @@ pub struct HereticsMoltenBladeEffect {
 
 impl<A: Attribute> WeaponEffect<A> for HereticsMoltenBladeEffect {
     fn apply(&self, data: &WeaponCommonData, attribute: &mut A) {
-        let bonus = (0.27 + 0.09 * data.refine.min(5) as f64) * self.movement_rate.clamp(0.0, 1.0);
+        let min_bonus = 0.135 + 0.045 * data.refine.min(5) as f64;
+        let bonus = min_bonus * (1.0 + self.movement_rate.clamp(0.0, 1.0));
         attribute.add_atk_percentage("熔猎异端之刃被动", bonus);
     }
 }

@@ -29,7 +29,7 @@ impl BuffMeta for BuffSpinMoonSerenade {
         name: BuffName::SpinMoonSerenade,
         name_locale: locale!(
             zh_cn: "纺月的夜歌-月辉明光",
-            en: "Spin Moon Serenade - Moonlight Faith",
+            en: "Silken Moon's Serenade - Gleaming Moon: Devotion",
         ),
         image: BuffImage::Artifact(ArtifactSetName::SpinMoonSerenade),
         genre: BuffGenre::Artifact,

@@ -23,7 +23,7 @@ impl BuffMeta for BuffRealmMirrorNight {
         name: BuffName::RealmMirrorNight,
         name_locale: locale!(
             zh_cn: "穹境示现之夜-月辉明光",
-            en: "Realm-Mirror Night - Moonlight Faith",
+            en: "Night of the Sky's Unveiling - Gleaming Moon: Intent",
         ),
         image: BuffImage::Artifact(ArtifactSetName::RealmMirrorNight),
         genre: BuffGenre::Artifact,

@@ -106,6 +106,7 @@ struct VaresaEffect {
     pub talent1_rate: f64,
     pub has_talent1: bool,
     pub passion: bool,
+    pub constellation: i32,
 }
 
 impl<A: Attribute> ChangeAttribute<A> for VaresaEffect {
@@ -114,9 +115,11 @@ impl<A: Attribute> ChangeAttribute<A> for VaresaEffect {
             attribute.add_atk_percentage("天赋「英雄，二度归来！」", 0.35 * self.talent2_stack);
         }
 
+        // 天赋「连势，三重腾跃！」仅作用于坠地冲击（含 Q2），C1 时无论是否炽热激情均为 180% ATK
+        // 通过 USER2 桥接至 damage_internal，避免误作用于下坠期间伤害
         if self.has_talent1 {
-            let bonus = if self.passion { 1.8 } else { 0.5 };
-            attribute.set_value_by(AttributeName::ATKRatioPlungingAttack, "天赋「连势，三重腾跃！」", bonus * self.talent1_rate);
+            let bonus = if self.passion || self.constellation >= 1 { 1.8 } else { 0.5 };
+            attribute.set_value_by(AttributeName::USER2, "天赋「连势，三重腾跃！」", bonus * self.talent1_rate);
         }
 
         attribute.set_value_by(AttributeName::USER1, "", if self.passion { 1.0 } else { 0.0 });
@@ -242,14 +245,33 @@ impl CharacterTrait for Varesa {
         builder.add_atk_ratio("技能倍率", ratio);
 
         let skill_type = s.get_skill_type();
+        let passion = context.attribute.get_value(AttributeName::USER1) > 0.5;
+
+        // P1「连势，三重腾跃！」仅对坠地冲击（含 Q2 大火山崩落）生效
+        let p1_ratio = context.attribute.get_value(AttributeName::USER2);
+        if p1_ratio > 0.0 && skill_type == SkillType::PlungingAttackOnGround {
+            builder.add_atk_ratio("天赋「连势，三重腾跃！」", p1_ratio);
+        }
+
+        // C4「直面困境的勇气」
+        if context.character_common_data.constellation >= 4 {
+            if passion && skill_type == SkillType::ElementalBurst {
+                builder.add_extra_bonus("C4「直面困境的勇气」", 1.0);
+            } else if !passion && skill_type == SkillType::PlungingAttackOnGround {
+                let c4_extra = (context.attribute.get_atk() * 5.0).min(20000.0);
+                builder.add_extra_damage("C4「直面困境的勇气」", c4_extra);
+            }
+        }
+
         if context.character_common_data.constellation >= 6 {
-            if skill_type == SkillType::ElementalBurst || skill_type == SkillType::PlungingAttackOnGround {
+            if matches!(
+                skill_type,
+                SkillType::ElementalBurst | SkillType::PlungingAttackOnGround | SkillType::PlungingAttackInAction
+            ) {
                 builder.add_extra_critical("C6「正义英雄的凯旋」", 0.1);
                 builder.add_extra_critical_damage("C6「正义英雄的凯旋」", 1.0);
             }
         }
-
-        // TODO C4
 
         builder.damage(
             &context.attribute,
@@ -267,7 +289,8 @@ impl CharacterTrait for Varesa {
                 VaresaEffect {
                     talent1_rate, talent2_stack, passion,
                     has_talent1: common_data.has_talent1,
-                    has_talent2: common_data.has_talent2
+                    has_talent2: common_data.has_talent2,
+                    constellation: common_data.constellation
                 }
             )),
             _ => None

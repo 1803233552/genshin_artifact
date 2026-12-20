@@ -151,7 +151,7 @@ impl BuffMeta for BuffLinneaTalent3 {
     }
 }
 
-// 一命：历览编录 - 防御力的75%作为月结晶额外固定伤害，六命时增强至225%
+// 一命：历览编录 - 防御力的75%作为月结晶额外固定伤害，六命时增强至112.5%
 pub struct BuffLinneaC1 {
     pub def: f64,
     pub c6: bool,
@@ -159,7 +159,7 @@ pub struct BuffLinneaC1 {
 
 impl<A: Attribute> Buff<A> for BuffLinneaC1 {
     fn change_attribute(&self, attribute: &mut A) {
-        let c6_multiplier = if self.c6 { 1.5 * 2.0 } else { 1.0 };
+        let c6_multiplier = if self.c6 { 1.5 } else { 1.0 };
         let value = self.def * 0.75 * c6_multiplier;
         attribute.set_value_by(AttributeName::MoonCrystallizeExtraFixedDmg, "莉奈娅-「历览编录」", value);
     }
@@ -176,8 +176,8 @@ impl BuffMeta for BuffLinneaC1 {
         image: BuffImage::Avatar(CharacterName::Linnea),
         genre: BuffGenre::Character,
         description: Some(locale!(
-            zh_cn: "队伍中角色造成月结晶反应伤害时，将获得基于莉奈娅防御力75%的额外固定伤害。六命时倍率增强为225%。",
-            en: "When party members deal Moon Crystallize DMG, extra fixed DMG equal to 75% of Linnea's DEF is added. C6 enhances this to 225%."
+            zh_cn: "队伍中角色造成月结晶反应伤害时，将获得基于莉奈娅防御力75%的额外固定伤害。六命时倍率增强为112.5%。",
+            en: "When party members deal Moon Crystallize DMG, extra fixed DMG equal to 75% of Linnea's DEF is added. C6 enhances this to 112.5%."
         )),
         from: BuffFrom::Character(CharacterName::Linnea),
     };

@@ -40,7 +40,7 @@ pub const ESCOFFIER_SKILL: EscoffierSkillType = EscoffierSkillType {
     charged_dmg1: [1.1541, 1.2481, 1.342, 1.4762, 1.5701, 1.6775, 1.8251, 1.9727, 2.1204, 2.2814, 2.4424, 2.6035, 2.7645, 2.9256, 3.0866],
     plunging_dmg1: [0.6393, 0.6914, 0.7434, 0.8177, 0.8698, 0.9293, 1.011, 1.0928, 1.1746, 1.2638, 1.353, 1.4422, 1.5314, 1.6206, 1.7098],
     plunging_dmg2: [1.2784, 1.3824, 1.4865, 1.6351, 1.7392, 1.8581, 2.0216, 2.1851, 2.3486, 2.527, 2.7054, 2.8838, 3.0622, 3.2405, 3.4189],
-    plunging_dmg3: [1.5968, 1.7267, 1.8567, 2.0424, 2.1723, 2.3209, 2.525, 2.7291, 2.9333, 3.1564, 3.3795, 3.6026, 3.8257, 4.0488, 4.2719],
+    plunging_dmg3: [1.5968, 1.7267, 1.8567, 2.0424, 2.1723, 2.3209, 2.5251, 2.7293, 2.9336, 3.1564, 3.3792, 3.6020, 3.8248, 4.0476, 4.2704],
 
     // Elemental Skill: Low-Temperature Cooking
     elemental_skill_dmg1: [0.504, 0.5418, 0.5796, 0.63, 0.6678, 0.7056, 0.756, 0.8064, 0.8568, 0.9072, 0.9576, 1.008, 1.071, 1.134, 1.197],
@@ -48,7 +48,7 @@ pub const ESCOFFIER_SKILL: EscoffierSkillType = EscoffierSkillType {
 
     // Elemental Burst: Scoring Cuts
     elemental_burst_dmg1: [5.928, 6.3726, 6.8172, 7.41, 7.8546, 8.2992, 8.892, 9.4848, 10.0776, 10.6704, 11.2632, 11.856, 12.597, 13.338, 14.079],
-    elemental_burst_healing_atk_ratio: [1.7203, 1.8493, 1.9784, 2.1504, 2.2794, 2.4084, 2.5805, 2.7525, 2.9245, 3.0966, 3.2686, 3.4406, 3.6563, 3.872, 4.0877],
+    elemental_burst_healing_atk_ratio: [1.7203, 1.8493, 1.9784, 2.1504, 2.2794, 2.4084, 2.5805, 2.7525, 2.9245, 3.0966, 3.2686, 3.4406, 3.6557, 3.8707, 4.0858],
     elemental_burst_healing_base: [1078.53, 1186.39, 1303.25, 1429.1, 1563.93, 1707.75, 1860.57, 2022.37, 2193.16, 2372.95, 2561.73, 2759.5, 2966.27, 3182.04, 3406.8],
 };
 
@@ -106,12 +106,8 @@ impl EscoffierEffect {
 
 impl<A: Attribute> ChangeAttribute<A> for EscoffierEffect {
     fn change_attribute(&self, attribute: &mut A) {
-        // Passive 2: 美食胜过良药 - 元素爆发后的康复食疗效果
-        if self.after_burst {
-            // 这个效果是持续治疗，在实际游戏中体现为持续恢复生命值
-            // 在伤害计算系统中可以体现为攻击力加成（因为治疗基于攻击力）
-            attribute.set_value_by(AttributeName::ATKPercentage, "爱可菲天赋：美食胜过良药", 0.1382);
-        }
+        // Passive 1: 美食胜过良药 - 元素爆发后持续9秒的康复食疗治疗效果（无攻击力加成）
+        let _ = self.after_burst;
         
         // Passive 3: 灵感浸入调味 - 根据队伍水/冰角色数量降低敌人抗性
         if self.hydro_cryo_count > 0 {
@@ -129,7 +125,7 @@ impl<A: Attribute> ChangeAttribute<A> for EscoffierEffect {
         }
         
         // C1: 味蕾绽放的餐前旋舞 - 4人满水/冰队伍时，施放E或Q后冰元素暴击伤害提升60%
-        if self.constellation >= 1 && self.hydro_cryo_count == 4 && self.after_burst {
+        if self.constellation >= 1 && self.hydro_cryo_count == 4 {
             attribute.set_value_by(AttributeName::CriticalDamageCryo, "爱可菲一命：味蕾绽放的餐前旋舞", 0.6);
         }
     }

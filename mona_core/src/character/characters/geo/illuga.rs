@@ -135,7 +135,7 @@ impl CharacterTrait for Illuga {
     const CONFIG_DATA: Option<&'static [ItemConfig]> = Some(&[
         ItemConfig {
             name: "team_hydro_geo_count",
-            title: locale!(zh_cn: "队伍中水/岩元素角色数量(除自身)", en: "Hydro/Geo Count (Exc. Self)"),
+            title: locale!(zh_cn: "队伍中水/岩元素角色数量", en: "Hydro/Geo Count"),
             config: ItemConfigType::Int { default: 1, min: 1, max: 3 }
         },
         ItemConfig {
@@ -209,7 +209,7 @@ impl CharacterTrait for Illuga {
                     p2_buff_active,
                     full_moon,
                     constellation: common_data.constellation,
-                    q_level: common_data.skill3 - 1,
+                    q_level: common_data.skill3.min(14),
                 }))
             }
             _ => None
@@ -233,19 +233,8 @@ pub struct IllugaEffect {
 impl<A: Attribute> ChangeAttribute<A> for IllugaEffect {
     fn change_attribute(&self, attribute: &mut A) {
         let is_c4 = self.constellation >= 4;
-        let is_c6 = self.constellation >= 6;
-
-        if self.p2_buff_active {
-            let cr = if is_c6 { 0.10 } else { 0.05 };
-            let cd = if is_c6 { 0.30 } else { 0.10 };
-            attribute.set_value_by(AttributeName::CriticalGeo, "被动：执灯之誓", cr);
-            attribute.set_value_by(AttributeName::CriticalDamageGeo, "被动：执灯之誓", cd);
-
-            if self.full_moon {
-                let em_bonus = if is_c6 { 80.0 } else { 50.0 };
-                attribute.set_value_by(AttributeName::ElementalMastery, "被动：执灯之誓(满辉)", em_bonus);
-            }
-        }
+        // 固有天赋「铸灯者的盟约」（执灯之誓）仅对「队伍中附近的其他角色」生效，不对叶洛亚自身生效。
+        let _ = (self.p2_buff_active, self.full_moon);
 
         if self.q_buff_active {
             let geo_ratio = ILLUGA_SKILL.q_geo_bonus_em[self.q_level];

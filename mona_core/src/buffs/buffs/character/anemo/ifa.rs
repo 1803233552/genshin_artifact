@@ -17,6 +17,7 @@ impl<A: Attribute> Buff<A> for BuffIfaTalent2 {
             attribute.set_value_by(AttributeName::EnhanceSwirlBase, "BUFF: 伊法「救援要义」", self.rescue_essentials * 0.015);
             attribute.set_value_by(AttributeName::EnhanceElectroCharged, "BUFF: 伊法「救援要义」", self.rescue_essentials * 0.015);
             attribute.set_value_by(AttributeName::EnhanceMoonelectro, "BUFF: 伊法「救援要义」", self.rescue_essentials * 0.002);
+            attribute.set_value_by(AttributeName::EnhanceStellarSwirl, "BUFF: 伊法「救援要义」", self.rescue_essentials * 0.002);
         }
     }
 }
@@ -32,8 +33,8 @@ impl BuffMeta for BuffIfaTalent2 {
         image: BuffImage::Avatar(CharacterName::Ifa),
         genre: BuffGenre::Character,
         description: Some(locale!(
-            zh_cn: "基于伊法持有的救援要义，每1点救援要义会使队伍中附近的角色触发的扩散反应与感电反应造成的伤害提升1.5%，月感电反应造成的伤害提升0.2%。",
-            en: "Each point of Rescue Essentials increases the Swirl and Electro-Charged DMG of nearby party members by 1.5%, and Moonelectro DMG by 0.2%.",
+            zh_cn: "基于伊法持有的救援要义，每1点救援要义会使队伍中附近的角色触发的扩散反应与感电反应造成的伤害提升1.5%，月感电与星扩散反应造成的伤害提升0.2%。",
+            en: "Each point of Rescue Essentials increases the Swirl and Electro-Charged DMG of nearby party members by 1.5%, and Lunar-Charged and Stellar Swirl DMG by 0.2%.",
         )),
         from: BuffFrom::Character(CharacterName::Ifa),
     };

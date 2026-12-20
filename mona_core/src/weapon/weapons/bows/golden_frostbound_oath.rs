@@ -34,15 +34,8 @@ impl<A: Attribute> WeaponEffect<A> for GoldenFrostboundOathEffect {
             attribute.set_value_by(AttributeName::EnhanceMoonCrystallize, "霜结的誓金枝被动", mooncrystallize_bonus);
         }
 
-        if self.rate2 > 0.0 {
-            // 队伍岩元素伤害加成: 20/25/30/35/40%
-            let team_geo_bonus = (0.15 + 0.05 * refine) * self.rate2;
-            attribute.set_value_by(AttributeName::BonusGeo, "霜结的誓金枝被动(月笼)", team_geo_bonus);
-
-            // 队伍月结晶反应伤害提升: 20/25/30/35/40%
-            let team_mooncrystallize_bonus = (0.15 + 0.05 * refine) * self.rate2;
-            attribute.set_value_by(AttributeName::EnhanceMoonCrystallize, "霜结的誓金枝被动(月笼)", team_mooncrystallize_bonus);
-        }
+        // 「霜妖精的恶戏」（20%/25%/30%/35%/40%）仅作用于队伍中附近的所有其他角色（由团队 Buff 提供），不对装备者自身重复叠加
+        let _ = self.rate2;
     }
 }
 
@@ -58,8 +51,8 @@ impl WeaponTrait for GoldenFrostboundOath {
         star: 5,
         #[cfg(not(target_family = "wasm"))]
         effect: Some(locale!(
-            zh_cn: "防御力提升<span style=\"color: #409EFF;\">16%-20%-24%-28%-32%</span>。元素战技命中敌人或造成月结晶反应后，装备者获得岩元素伤害加成<span style=\"color: #409EFF;\">40%-50%-60%-70%-80%</span>，月结晶反应伤害提升<span style=\"color: #409EFF;\">40%-50%-60%-70%-80%</span>。附近存在月笼时，队伍中角色获得岩元素伤害加成<span style=\"color: #409EFF;\">20%-25%-30%-35%-40%</span>，月结晶反应伤害提升<span style=\"color: #409EFF;\">20%-25%-30%-35%-40%</span>。",
-            en: "DEF increased by <span style=\"color: #409EFF;\">16%-20%-24%-28%-32%</span>. After hitting an enemy with an Elemental Skill or triggering Moon Crystallize, the wielder gains Geo DMG Bonus <span style=\"color: #409EFF;\">40%-50%-60%-70%-80%</span> and Moon Crystallize DMG increased by <span style=\"color: #409EFF;\">40%-50%-60%-70%-80%</span>. When near a Mooncage, party members gain Geo DMG Bonus <span style=\"color: #409EFF;\">20%-25%-30%-35%-40%</span> and Moon Crystallize DMG increased by <span style=\"color: #409EFF;\">20%-25%-30%-35%-40%</span>."
+            zh_cn: "防御力提升<span style=\"color: #409EFF;\">16%-20%-24%-28%-32%</span>。元素战技命中敌人或造成月结晶反应后，装备者获得岩元素伤害加成<span style=\"color: #409EFF;\">40%-50%-60%-70%-80%</span>，月结晶反应伤害提升<span style=\"color: #409EFF;\">40%-50%-60%-70%-80%</span>。附近存在月笼时，队伍中附近的所有其他角色获得岩元素伤害加成<span style=\"color: #409EFF;\">20%-25%-30%-35%-40%</span>，月结晶反应伤害提升<span style=\"color: #409EFF;\">20%-25%-30%-35%-40%</span>。",
+            en: "DEF increased by <span style=\"color: #409EFF;\">16%-20%-24%-28%-32%</span>. After hitting an enemy with an Elemental Skill or triggering Moon Crystallize, the wielder gains Geo DMG Bonus <span style=\"color: #409EFF;\">40%-50%-60%-70%-80%</span> and Moon Crystallize DMG increased by <span style=\"color: #409EFF;\">40%-50%-60%-70%-80%</span>. When near a Mooncage, all other nearby party members gain Geo DMG Bonus <span style=\"color: #409EFF;\">20%-25%-30%-35%-40%</span> and Moon Crystallize DMG increased by <span style=\"color: #409EFF;\">20%-25%-30%-35%-40%</span>."
         )),
         #[cfg(not(target_family = "wasm"))]
         name_locale: locale!(

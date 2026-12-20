@@ -62,27 +62,9 @@ impl<T: Attribute> WeaponEffect<T> for DaybreakChroniclesEffect {
     fn apply(&self, data: &WeaponCommonData, attribute: &mut T) {
         let refine = data.refine as f64;
 
-        // 基础脱战加成：60% (R1) -> 75/90/105/120 (R2..R5)
-        // 使用公式 base = 0.45 + 0.15 * refine 来表示上述数据（refine:1..5）
-        let mut base = 0.45 + 0.15 * refine;
-
-        // 将用户通过前端滑条设置的比例应用到基础值上
-        base *= self.rate;
-
-        // 简化处理：魔导效果按精炼级别为 20%/25%/30%/35%/40% (R1..R5)
-        // 在未实现触发逻辑的情况下，将魔导视作对最终增伤的乘算因子（近似处理）
-        if self.magus {
-            let magus_mult = match refine as i32 {
-                1 => 1.20,
-                2 => 1.25,
-                3 => 1.30,
-                4 => 1.35,
-                5 => 1.40,
-                _ => 1.0
-            };
-
-            base *= magus_mult;
-        }
+        // 基础上限为 60%/75%/90%/105%/120% (R1..R5)；「魔导·秘仪」仅加快/改为全类别叠层，不突破该上限
+        let _ = self.magus;
+        let base = (0.45 + 0.15 * refine) * self.rate;
 
         attribute.set_value_by(AttributeName::BonusNormalAttack, "黎明破晓之史被动", base);
         attribute.set_value_by(AttributeName::BonusElementalSkill, "黎明破晓之史被动", base);

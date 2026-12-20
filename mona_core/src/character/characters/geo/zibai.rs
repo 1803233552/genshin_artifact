@@ -111,8 +111,8 @@ pub const ZIBAI_STATIC_DATA: CharacterStaticData = CharacterStaticData {
     name_locale: locale!(zh_cn: "兹白", en: "Zibai"),
     element: Element::Geo,
     hp: [1006.0, 2609.0, 3471.0, 5194.0, 5807.0, 6681.0, 7498.0, 8381.0, 8994.0, 9885.0, 10497.0, 11399.0, 12011.0, 12919.0, 13838.0],
-    atk: [17.0, 45.0, 60.0, 90.0, 101.0, 116.0, 130.0, 145.0, 156.0, 172.0, 182.0, 198.0, 209.0, 225.0, 275.0],
-    def: [74.0, 193.0, 257.0, 384.0, 430.0, 494.0, 555.0, 620.0, 666.0, 732.0, 777.0, 844.0, 889.0, 957.0, 1025.0],
+    atk: [17.0, 45.0, 60.0, 90.0, 101.0, 116.0, 130.0, 146.0, 156.0, 172.0, 183.0, 198.0, 209.0, 225.0, 275.0],
+    def: [74.0, 193.0, 257.0, 385.0, 430.0, 495.0, 555.0, 621.0, 666.0, 732.0, 777.0, 844.0, 889.0, 957.0, 1025.0],
     sub_stat: CharacterSubStatFamily::CriticalDamage384,
     weapon_type: WeaponType::Sword,
     star: 5,
@@ -288,7 +288,7 @@ impl CharacterTrait for Zibai {
                 }
                 
                 // 一命：初次灵驹飞踏，月结晶反应伤害提升220%
-                if c1_rate > 0.0 {
+                if c1_rate > 0.0 && context.character_common_data.constellation >= 1 {
                     // 属于直伤月结晶特有的专属增伤乘区
                     builder.add_extra_enhance_direct_mooncrystallize("一命：初次灵驹飞踏", 2.2 * c1_rate);
                 }

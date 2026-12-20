@@ -167,7 +167,7 @@ impl CharacterTrait for Citlali {
         skill3: skill_map!(
             CitlaliDamageEnum
             Q1 locale!(zh_cn: "冰风暴伤害", en: "Ice Storm DMG")
-            Q1 locale!(zh_cn: "宿灵之髑伤害", en: "Spiritvessel Skull DMG")
+            Q2 locale!(zh_cn: "宿灵之髑伤害", en: "Spiritvessel Skull DMG")
         ),
     };
 

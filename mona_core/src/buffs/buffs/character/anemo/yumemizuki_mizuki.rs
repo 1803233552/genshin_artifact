@@ -92,8 +92,8 @@ impl BuffMeta for BuffYumemizukiMizukiC2 {
         image: BuffImage::Avatar(CharacterName::YumemizukiMizuki),
         genre: BuffGenre::Character,
         description: Some(locale!(
-            zh_cn: "进入梦浮状态时，梦见月瑞希的每点元素精通，会为附近的队伍中所有其他角色提供0.04%火元素、水元素、冰元素与雷元素伤害加成，效果持续至梦浮状态结束。\n\n强化：梦浮状态下，附近敌人的火、水、冰、雷、风元素抗性降低20%。",
-            en: "When entering the Dreamdrifter state, every Elemental Mastery point Yumemizuki Mizuki has will increase all nearby party members' Pyro, Hydro, Cryo, and Electro DMG Bonuses by 0.04% until the Dreamdrifter state ends. Buffed State: nearby opponents' Pyro/Hydro/Cryo/Electro/Anemo RES decreased by 20%."
+            zh_cn: "进入梦浮状态时，梦见月瑞希的每点元素精通，会为附近的队伍中所有其他角色提供0.04%火元素、水元素、冰元素与雷元素伤害加成，效果持续至梦浮状态结束。此外，梦浮状态下，附近敌人的火、水、冰、雷、风元素抗性降低20%。",
+            en: "When entering the Dreamdrifter state, every Elemental Mastery point Yumemizuki Mizuki has will increase all nearby party members' Pyro, Hydro, Cryo, and Electro DMG Bonuses by 0.04% until the Dreamdrifter state ends. Additionally, while in the Dreamdrifter state, nearby opponents' Pyro/Hydro/Cryo/Electro/Anemo RES is decreased by 20%."
         )),
         from: BuffFrom::Character(CharacterName::YumemizukiMizuki),
     };

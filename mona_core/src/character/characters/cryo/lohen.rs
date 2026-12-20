@@ -157,7 +157,7 @@ pub struct LohenEffect {
 impl<A: Attribute> ChangeAttribute<A> for LohenEffect {
     fn change_attribute(&self, attribute: &mut A) {
         // A4 戏言的杰作: +15% ATK (队友触发冰反应后)
-        if self.talent_atk_buff_active {
+        if self.has_talent2 && self.talent_atk_buff_active {
             attribute.add_atk_percentage("天赋「戏言的杰作」", 0.15);
         }
 
@@ -300,10 +300,10 @@ impl CharacterTrait for Lohen {
         };
         builder.add_atk_ratio("技能倍率", ratio);
 
-        // 镂骨彻心 / 裁罚遂成: 每点争胜提升 0.4% (从 USER1 桥接读取)
+        // 镂骨彻心 / 裁罚遂成: 每点争胜提升原本伤害 0.4%（独立乘区，从 USER1 桥接读取）
         let vie_used = context.attribute.get_value(AttributeName::USER1);
         if matches!(s, ECarve | Q1) && vie_used > 0.0 {
-            builder.add_extra_bonus("争胜加成", 0.004 * vie_used);
+            builder.add_extra_independent_multiplier("争胜加成", 0.004 * vie_used);
         }
 
         // C6 身沦魂销，唯余欢悗: 镂骨彻心 / 裁罚遂成 暴击伤害 +175%（需启用开关，不作用于 C2 追加斩）
@@ -313,13 +313,25 @@ impl CharacterTrait for Lohen {
             builder.add_extra_critical_damage("C6 暴击伤害提升", 1.75);
         }
 
+        // 奇谋状态下的冰元素附魔不可被外部附魔覆盖
+        let effective_fumo = if matches!(
+            s,
+            CovertNormal1 | CovertNormal2 | CovertNormal3 | CovertNormal4
+                | CovertCharged
+                | CovertPlunging1 | CovertPlunging2 | CovertPlunging3
+        ) {
+            None
+        } else {
+            fumo
+        };
+
         builder.damage(
             &context.attribute,
             &context.enemy,
             s.get_element(),
             s.get_skill_type(),
             context.character_common_data.level,
-            fumo,
+            effective_fumo,
         )
     }
 

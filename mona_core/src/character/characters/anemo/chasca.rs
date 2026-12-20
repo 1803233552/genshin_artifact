@@ -154,7 +154,7 @@ impl CharacterTrait for Chasca {
             Normal1 hit_n_dmg!(1)
             Normal2 hit_n_dmg!(2)
             Normal3 hit_n_dmg!(3)
-            Normal3 hit_n_dmg!(3)
+            Normal4 hit_n_dmg!(4)
             Charged1 locale!(zh_cn: "瞄准射击", en: "Aimed Shot")
             Charged2 locale!(zh_cn: "满蓄力瞄准射击", en: "Fully-Charged Aimed Shot")
             Plunging1 plunging_dmg!(1)

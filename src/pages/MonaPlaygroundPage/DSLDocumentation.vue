@@ -1885,6 +1885,109 @@ result = sword.direct_stellarswirl.e`
 prop hp = Vodyanitsa.hp
 
 result = hp`
+    },
+    {
+        charName: 'Anastasya',
+        charChs: '安娜丝塔夏',
+        title: '安娜丝塔夏-默认（星超导）',
+        description: '默认输出（目标函数「伤害类型」选择星超导）：E·圣佑之枪1-5段星超导 + Q·裁灭1-3段星超导 + 永夜将明星超导伤害。荣耀加护、辉映·星烁等状态与命座效果由当前角色配置应用。',
+        code: `// 安娜丝塔夏 - 默认输出（星超导）
+// 目标函数选项「伤害类型」选择「星超导」
+// 荣耀加护、辉映·星烁等状态请在角色配置中调整
+
+dmg spear1 = Anastasya.Spear1StellarConduct
+dmg spear2 = Anastasya.Spear2StellarConduct
+dmg spear3 = Anastasya.Spear3StellarConduct
+dmg spear4 = Anastasya.Spear4StellarConduct
+dmg spear5 = Anastasya.Spear5StellarConduct
+dmg slam1 = Anastasya.Slam1StellarConduct
+dmg slam2 = Anastasya.Slam2StellarConduct
+dmg slam3 = Anastasya.Slam3StellarConduct
+dmg burst = Anastasya.BurstGloryStellarConduct
+
+result = spear1.direct_stellarconduct.e
+       + spear2.direct_stellarconduct.e
+       + spear3.direct_stellarconduct.e
+       + spear4.direct_stellarconduct.e
+       + spear5.direct_stellarconduct.e
+       + slam1.direct_stellarconduct.e
+       + slam2.direct_stellarconduct.e
+       + slam3.direct_stellarconduct.e
+       + burst.direct_stellarconduct.e`
+    },
+    {
+        charName: 'Anastasya',
+        charChs: '安娜丝塔夏',
+        title: '安娜丝塔夏-默认（星扩散）',
+        description: '默认输出（目标函数「伤害类型」选择星扩散）：E·圣佑之枪1-5段星扩散 + Q·裁灭1-3段星扩散 + 永夜将明星扩散伤害。荣耀加护、辉映·星烁等状态与命座效果由当前角色配置应用。',
+        code: `// 安娜丝塔夏 - 默认输出（星扩散）
+// 目标函数选项「伤害类型」选择「星扩散」
+// 荣耀加护、辉映·星烁等状态请在角色配置中调整
+
+dmg spear1 = Anastasya.Spear1StellarSwirl
+dmg spear2 = Anastasya.Spear2StellarSwirl
+dmg spear3 = Anastasya.Spear3StellarSwirl
+dmg spear4 = Anastasya.Spear4StellarSwirl
+dmg spear5 = Anastasya.Spear5StellarSwirl
+dmg slam1 = Anastasya.Slam1StellarSwirl
+dmg slam2 = Anastasya.Slam2StellarSwirl
+dmg slam3 = Anastasya.Slam3StellarSwirl
+dmg burst = Anastasya.BurstGloryStellarSwirl
+
+result = spear1.direct_stellarswirl.e
+       + spear2.direct_stellarswirl.e
+       + spear3.direct_stellarswirl.e
+       + spear4.direct_stellarswirl.e
+       + spear5.direct_stellarswirl.e
+       + slam1.direct_stellarswirl.e
+       + slam2.direct_stellarswirl.e
+       + slam3.direct_stellarswirl.e
+       + burst.direct_stellarswirl.e`
+    },
+    {
+        charName: 'Danica',
+        charChs: '达妮卡',
+        title: '达妮卡-默认',
+        description: '默认目标：御卫护盾吸收量最大，同时满足充能需求（默认 1.8，即 180%）。侍者形态、辉映·星超导等状态由当前角色配置应用。',
+        code: `// 达妮卡 - 默认目标：御卫护盾吸收量与充能需求
+// 目标函数中的「充能需求」默认 1.8（180%），可在目标函数配置中调整
+// 侍者形态、辉映·星超导等状态请在角色配置中调整
+
+demand = 1.8
+dmg shield = Danica.EShield
+prop recharge = Danica.recharge
+
+result = shield.normal.e * min(recharge, demand) / demand`
+    },
+    {
+        charName: 'Mitya',
+        charChs: '米提亚',
+        title: '米提亚-默认',
+        description: '默认输出：递变聚爆·星超导伤害的期望伤害。侦测炉心状态、递变信标与命座效果由当前角色配置应用。',
+        code: `// 米提亚 - 默认输出
+// 侦测炉心状态、递变信标与命座效果请在角色配置中调整
+
+dmg blast_sc = Mitya.BlastStellar
+
+result = blast_sc.direct_stellarconduct.e`
+    },
+    {
+        charName: 'Valeriy',
+        charChs: '瓦列里',
+        title: '瓦列里-默认',
+        description: '默认输出循环：E + Q + 雷霰重弹 + 特殊重击（臼炮直射·抵近轰击）。攻斥指令与冲击势能等效果由当前角色配置应用。',
+        code: `// 瓦列里 - 默认输出循环
+// 攻斥指令、冲击势能等效果请在角色配置中调整
+
+dmg e = Valeriy.Skill
+dmg q = Valeriy.Burst
+dmg bullet = Valeriy.BurstBullet
+dmg special_charged = Valeriy.SpecialCharged
+
+result = e.normal.e
+       + q.normal.e
+       + bullet.normal.e
+       + special_charged.normal.e`
     }
 ])
 

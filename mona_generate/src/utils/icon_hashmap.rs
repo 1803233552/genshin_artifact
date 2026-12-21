@@ -179,6 +179,10 @@ lazy_static! {
             ("Odette", "6a7ba976/38c83cb1b5c605921b3d773d9e5dffc2"),
             ("Vodyanitsa", "6ab31686/750126424226dddd1dbe8a75db5cbad1"),
             ("Vesna", "6ab31686/88e4654b892a5ada8d0fd21301c07518"),
+            ("Mitya", "6aea6776/a024f93489bf998b23dd8a41746bbc17"),
+            ("Valeriy", "6aea6776/2cd496faf46d4727430723b840e61881"),
+            ("Danica", "6b21d489/0f7dacc54bbdd8c7c7be3a81d383ef68"),
+            ("Anastasya", "6b21d489/20546c8ac9640ef7a6028c7619670c73"),
             // 武器
             ("HymnOfTheMaelstrom", "6ab31686/c506b7ca17eac4081f7749f68a3ad398"),
             ("BreezeborneRefrain", "6ab31686/59eed844cf69781f41f9f9f733b1bc4b"),
@@ -186,6 +190,10 @@ lazy_static! {
             ("NewBough", "6ab31686/a6fbdeef294997e18e778f4cba34df66"),
             ("SilverLight", "6ab31686/0c2f38fc6c8afb31613c16f6f950c517"),
             ("WintersHeavyHeart", "6ab31686/b84084f9e87288a72730c7114c997e4a"),
+            ("BlazingLionfang", "6b21d489/225ceb824abda81daff61429cb31ae1e"),
+            ("TorrentsOfSpring", "6b21d489/bd0c59964ed1ce800ff3a3b090c65458"),
+            ("StarsealedEdict", "6aea6776/ec4643eca7890833b5b415f7ad5dc79b"),
+            ("Silverdawn", "6b21d489/16afe78e6c6c74126f27372003b575d5"),
             ("AThousandBlazingSuns", "67c7f6c8/6e57c13f34e89eae3339461e4f1afe3f"),
             ("FangOfTheMountainKing", "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8"),
             ("FruitfulHook", "67c7f6c8/c60cc5afa76926ae412d6c66224f972b"),
@@ -306,6 +314,18 @@ lazy_static! {
             ("UI_RelicIcon_20008_5", "6a7ba976/0119db4ca0f7c650686e2da11b9c6a1d"),
             ("UI_RelicIcon_20008_1", "6a7ba976/18d9f6208daf36d98d1a5f2ede22bc6b"),
             ("UI_RelicIcon_20008_3", "6a7ba976/2aece34359e0f99802feced2f25ee01b"),
+            // 肇史之遗
+            ("UI_RelicIcon_15049_4", "6b21d489/ddd9b03dd0b4246a66ae85090edf1ff0"),
+            ("UI_RelicIcon_15049_2", "6b21d489/920af5e8630ba4e99883fe099b4cb7d1"),
+            ("UI_RelicIcon_15049_5", "6b21d489/cb5836aef2bf9229797d13ca0b6fa9ee"),
+            ("UI_RelicIcon_15049_1", "6b21d489/5a154427baf591268da580c22596829d"),
+            ("UI_RelicIcon_15049_3", "6b21d489/ec58f89d0f61e0ed0814e19137de6617"),
+            // 遥天奉翠华引
+            ("UI_RelicIcon_15050_4", "6b21d489/cd82517432d534b95598379c70ac532b"),
+            ("UI_RelicIcon_15050_2", "6b21d489/e32e1572deb64c209faa8a0758e06d5c"),
+            ("UI_RelicIcon_15050_5", "6b21d489/89fc67d8e5c1ad1fe7f9bdfefd72b86c"),
+            ("UI_RelicIcon_15050_1", "6b21d489/ffe1292ce1200d588ee6596c019d3835"),
+            ("UI_RelicIcon_15050_3", "6b21d489/2845527d5cf2c347a7d1bc079a33d4a0"),
         ];
 
         data.into_iter().collect()

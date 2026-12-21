@@ -317,7 +317,7 @@ impl BuffMeta for BuffResonancePolestarField {
                 zh_cn: "极星辉域层数",
                 en: "Polestar Field Stacks",
             ),
-            config: ItemConfigType::Float { min: 0.0, max: 12.0, default: 0.0 },
+            config: ItemConfigType::Float { min: 0.0, max: 12.0, default: 6.0 },
         },
     ]);
 

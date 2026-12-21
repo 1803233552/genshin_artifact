@@ -372,70 +372,20 @@
                 <damage-analysis-util
                     v-if="isStellarSwirlReaction && stellarSwirlReactionExtraFixedState.length > 0"
                     :arr="stellarSwirlReactionExtraFixedState"
-                    title="其他"
+                    title="反应星扩散固定伤害"
                 ></damage-analysis-util>
             </div>
         </div>
         <div v-show="isDamage">
-            <div class="big-title critical-region" :title="Math.round(this.critical * this.criticalDamage * 1000)/1000">暴击</div>
+            <div class="big-title critical-region" :title="Math.round(displayCritical * displayCriticalDamage * 1000)/1000">暴击</div>
             <div class="header-row">
                 <damage-analysis-util
-                    :arr="criticalState"
+                    :arr="displayCriticalState"
                     title="暴击率"
                 ></damage-analysis-util>
                 <damage-analysis-util
-                    :arr="criticalDamageState"
+                    :arr="displayCriticalDamageState"
                     title="暴击伤害"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_moonbloom' || damageType === 'direct_moonelectro' || damageType === 'direct_mooncrystallize' || damageType === 'moonelectro' || damageType === 'mooncrystallize'"
-                    :arr="criticalMoonReactionState"
-                    title="通用月曜反应暴击率"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_moonbloom' || damageType === 'direct_moonelectro' || damageType === 'direct_mooncrystallize' || damageType === 'moonelectro' || damageType === 'mooncrystallize'"
-                    :arr="criticalDamageMoonReactionState"
-                    title="通用月曜反应暴击伤害"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_moonbloom'"
-                    :arr="criticalMoonbloomState"
-                    title="月绽放专属暴击率"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_moonbloom'"
-                    :arr="criticalDamageMoonbloomState"
-                    title="月绽放专属暴击伤害"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'mooncrystallize' || damageType === 'direct_mooncrystallize'"
-                    :arr="criticalMoonCrystallizeState"
-                    title="月结晶专属暴击率"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_mooncrystallize'"
-                    :arr="directMoonCrystallizeCriticalDamageState"
-                    title="直伤月结晶专属暴击伤害"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_stellarconduct'"
-                    :arr="criticalStellarConductState"
-                    title="星超导专属暴击率"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_stellarconduct'"
-                    :arr="criticalDamageStellarConductState"
-                    title="星超导专属暴击伤害"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_stellarswirl' || isStellarSwirlReaction"
-                    :arr="criticalStellarSwirlState"
-                    title="星扩散专属暴击率"
-                ></damage-analysis-util>
-                <damage-analysis-util
-                    v-if="damageType === 'direct_stellarswirl' || isStellarSwirlReaction"
-                    :arr="criticalDamageStellarSwirlState"
-                    title="星扩散专属暴击伤害"
                 ></damage-analysis-util>
             </div>
         </div>
@@ -670,10 +620,11 @@ export default {
             criticalDamageStellarConductState: [], // 星超导专属暴击伤害状态
             directStellarSwirlState: [], // 直伤星扩散增伤状态
             stellarSwirlBaseState: [], // 星扩散基础提升%状态
-            stellarSwirlBaseMultiplierValue: 1.0, // 星扩散基础倍率
+            stellarSwirlBaseMultiplierValue: 0.0, // 星扩散基础倍率
+            stellarSwirlReactionAnemoBaseMultiplierValue: 0.0, // 反应星扩散·风基础倍率
             stellarSwirlReactionCryoBaseMultiplierValue: 0.0, // 反应星扩散·冰基础倍率
             directStellarSwirlRatioState: [], // 直伤星扩散倍率状态
-                directStellarSwirlExtraDamageState: [], // 直伤星扩散基础额外伤害状态
+            directStellarSwirlExtraDamageState: [], // 直伤星扩散基础额外伤害状态
             directStellarSwirlExtraFixedState: [], // 直伤星扩散固定伤害状态
             stellarSwirlReactionExtraFixedState: [], // 反应星扩散固定伤害状态
             elevateStellarSwirlState: [], // 星扩散整体增伤状态
@@ -800,6 +751,7 @@ export default {
             this.stellarConductBaseMultiplierValue = analysis.direct_stellarconduct_base_multiplier
             this.stellarSwirlBaseMultiplierValue = analysis.direct_stellarswirl_base_multiplier
             this.stellarSwirlVortexCoefficient = analysis.stellarswirl_vortex_coefficient
+            this.stellarSwirlReactionAnemoBaseMultiplierValue = analysis.stellarswirl_reaction_anemo_base_multiplier
             this.stellarSwirlReactionCryoBaseMultiplierValue = analysis.stellarswirl_reaction_cryo_base_multiplier
 
             if (this.isShield) {
@@ -900,7 +852,7 @@ export default {
         },
 
         stellarSwirlReactionBaseMultiplier() {
-            if (this.damageType === "stellarswirl_anemo") return 0.75
+            if (this.damageType === "stellarswirl_anemo") return this.stellarSwirlReactionAnemoBaseMultiplierValue
             return this.stellarSwirlReactionCryoBaseMultiplierValue
         },
 
@@ -1050,6 +1002,54 @@ export default {
 
         criticalDamage() {
             return sum(this.criticalDamageState)
+        },
+
+        // 当前伤害类型生效的专属暴击率/暴击伤害条目（与通用暴击相加计算，显示时合并到通用两列中）
+        criticalExtraStates() {
+            switch (this.damageType) {
+                case 'direct_stellarconduct':
+                    return { rate: this.criticalStellarConductState, damage: this.criticalDamageStellarConductState }
+                case 'direct_stellarswirl':
+                case 'stellarswirl_anemo':
+                case 'stellarswirl_cryo':
+                    return { rate: this.criticalStellarSwirlState, damage: this.criticalDamageStellarSwirlState }
+                case 'moonelectro':
+                case 'direct_moonelectro':
+                    return { rate: this.criticalMoonReactionState, damage: this.criticalDamageMoonReactionState }
+                case 'direct_moonbloom':
+                    return {
+                        rate: [...this.criticalMoonReactionState, ...this.criticalMoonbloomState],
+                        damage: [...this.criticalDamageMoonReactionState, ...this.criticalDamageMoonbloomState],
+                    }
+                case 'mooncrystallize':
+                    return {
+                        rate: [...this.criticalMoonReactionState, ...this.criticalMoonCrystallizeState],
+                        damage: this.criticalDamageMoonReactionState,
+                    }
+                case 'direct_mooncrystallize':
+                    return {
+                        rate: [...this.criticalMoonReactionState, ...this.criticalMoonCrystallizeState],
+                        damage: [...this.criticalDamageMoonReactionState, ...this.directMoonCrystallizeCriticalDamageState],
+                    }
+                default:
+                    return { rate: [], damage: [] }
+            }
+        },
+
+        displayCriticalState() {
+            return [...this.criticalState, ...this.criticalExtraStates.rate]
+        },
+
+        displayCriticalDamageState() {
+            return [...this.criticalDamageState, ...this.criticalExtraStates.damage]
+        },
+
+        displayCritical() {
+            return Math.min(this.critical + sum(this.criticalExtraStates.rate), 1)
+        },
+
+        displayCriticalDamage() {
+            return this.criticalDamage + sum(this.criticalExtraStates.damage)
         },
 
         criticalMoonbloom() {

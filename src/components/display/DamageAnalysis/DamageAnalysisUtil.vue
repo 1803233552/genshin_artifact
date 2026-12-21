@@ -3,8 +3,8 @@
         <div class="header" :title="result">{{ title }}</div>
         <div>
             <div
-                v-for="item in arr"
-                :key="item.name"
+                v-for="(item, index) in arr"
+                :key="index"
                 class="item"
             >
                 <div class="item-top">

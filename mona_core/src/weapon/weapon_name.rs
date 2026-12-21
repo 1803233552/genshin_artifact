@@ -121,6 +121,8 @@ pub enum WeaponName {
     ATeaspoonOfTranscendence,
     ForgedByTheGoldenMelody,
     BladeOfAtonement,
+    BlazingLionfang,
+    TorrentsOfSpring,
 
     // polearm
     EngulfingLightning,
@@ -223,6 +225,7 @@ pub enum WeaponName {
     EchoesOfTheHeart,
     HymnOfTheMaelstrom,
     WintersHeavyHeart,
+    StarsealedEdict,
     BreezeborneRefrain,
 
     // bows
@@ -275,5 +278,6 @@ pub enum WeaponName {
     DaybreakChronicles,
     GoldenFrostboundOath,
     JadeVista,
+    Silverdawn,
     CovenantOfFrostAndSnow,
 }

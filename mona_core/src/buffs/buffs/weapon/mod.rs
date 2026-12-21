@@ -28,3 +28,4 @@ pub use catalyst::cranes_echoing_call::BuffCranesEchoingCall;
 pub use catalyst::angelos_heptades::BuffAngelosHeptades;
 pub use catalyst::hymn_of_the_maelstrom::BuffHymnOfTheMaelstrom;
 pub use bow::breezeborne_refrain::BuffBreezeborneRefrain;
+pub use claymore::torrents_of_spring::BuffTorrentsOfSpring;

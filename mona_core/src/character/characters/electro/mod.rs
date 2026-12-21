@@ -18,6 +18,9 @@ pub mod ineffa;
 pub mod flins;
 pub mod alyosha;
 pub mod manekina_electro;
+pub mod danica;
+pub mod mitya;
+pub mod valeriy;
 
 pub use beidou::Beidou;
 pub use keqing::Keqing;
@@ -39,3 +42,6 @@ pub use ineffa::Ineffa;
 pub use flins::Flins;
 pub use alyosha::Alyosha;
 pub use manekina_electro::ManekinaElectro;
+pub use danica::Danica;
+pub use mitya::Mitya;
+pub use valeriy::Valeriy;

@@ -13,8 +13,9 @@ pub mod yoimiya_default;
 pub mod dehya_default;
 pub mod lyney_default;
 pub mod arlecchino_default;
-mod mavuika_default;
-pub mod durin_default;pub mod gaming_default;
+pub mod mavuika_default;
+pub mod durin_default;
+pub mod gaming_default;
 pub mod manekina_default;
 pub mod nicole_default;
 

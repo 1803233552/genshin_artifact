@@ -146,4 +146,8 @@ pub enum TargetFunctionName {
     YaeMikoSakuraStellar,
     VodyanitsaMaxHP,
     VesnaStellarSwirl,
+    AnastasyaDefault,
+    DanicaDefault,
+    MityaDefault,
+    ValeriyDefault,
 }

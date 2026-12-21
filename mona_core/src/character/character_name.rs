@@ -161,4 +161,8 @@ pub enum CharacterName {
     Odette,
     Vodyanitsa,
     Vesna,
+    Anastasya,
+    Danica,
+    Mitya,
+    Valeriy,
 }

@@ -253,6 +253,18 @@ pub struct ConfigDisenchantmentInDeepShadow {
     pub rate: f64,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct ConfigEpochalAdvent {
+    pub rate: f64,
+    pub active: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct ConfigEmpyreanSojourn {
+    pub rate: f64,
+    pub qixuan: bool,
+}
+
 #[derive(Default, Debug, Clone)]
 #[derive(Serialize, Deserialize)]
 pub struct ArtifactEffectConfig {
@@ -300,6 +312,8 @@ pub struct ArtifactEffectConfig {
     pub config_disenchantment_in_deep_shadow: ConfigDisenchantmentInDeepShadow,
     pub config_scarlet_proof: ConfigRate,
     pub config_heart_of_the_furnace: ConfigRate,
+    pub config_epochal_advent: ConfigEpochalAdvent,
+    pub config_empyrean_sojourn: ConfigEmpyreanSojourn,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -349,6 +363,8 @@ pub struct ArtifactConfigInterface {
     pub config_disenchantment_in_deep_shadow: Option<ConfigDisenchantmentInDeepShadow>,
     pub config_scarlet_proof: Option<ConfigRate>,
     pub config_heart_of_the_furnace: Option<ConfigRate>,
+    pub config_epochal_advent: Option<ConfigEpochalAdvent>,
+    pub config_empyrean_sojourn: Option<ConfigEmpyreanSojourn>,
 }
 
 impl ArtifactConfigInterface {
@@ -398,6 +414,8 @@ impl ArtifactConfigInterface {
             config_disenchantment_in_deep_shadow: self.config_disenchantment_in_deep_shadow.unwrap_or_default(),
             config_scarlet_proof: self.config_scarlet_proof.unwrap_or_default(),
             config_heart_of_the_furnace: self.config_heart_of_the_furnace.unwrap_or_default(),
+            config_epochal_advent: self.config_epochal_advent.unwrap_or_default(),
+            config_empyrean_sojourn: self.config_empyrean_sojourn.unwrap_or_default(),
         }
     }
 }
@@ -450,6 +468,18 @@ impl ArtifactEffectConfigBuilder {
 
     pub fn heart_of_the_furnace(&mut self, rate: f64) -> &mut Self {
         self.config.config_heart_of_the_furnace.rate = rate;
+        self
+    }
+
+    pub fn epochal_advent(&mut self, rate: f64, active: bool) -> &mut Self {
+        self.config.config_epochal_advent.rate = rate;
+        self.config.config_epochal_advent.active = active;
+        self
+    }
+
+    pub fn empyrean_sojourn(&mut self, rate: f64, qixuan: bool) -> &mut Self {
+        self.config.config_empyrean_sojourn.rate = rate;
+        self.config.config_empyrean_sojourn.qixuan = qixuan;
         self
     }
 

@@ -218,6 +218,31 @@ pub enum CharacterConfig {
         #[serde(default)] team_cryo_anemo_count: usize,
         #[serde(default)] team_other_count: usize,
     },
+    Anastasya {
+        #[serde(default)] e_mode: usize,
+        #[serde(default)] seal_active: bool,
+        #[serde(default)] team_cryo_count: usize,
+        #[serde(default)] team_other_count: usize,
+        #[serde(default)] radiance_mode: usize,
+        #[serde(default)] q_active: bool,
+    },
+    Danica {
+        #[serde(default)] stance: usize,
+        #[serde(default)] radiance: bool,
+        #[serde(default)] q_active: bool,
+        #[serde(default)] c2_song_stacks: usize,
+    },
+    Mitya {
+        #[serde(default)] core_mode: usize,
+        #[serde(default)] beacon_stacks: usize,
+        #[serde(default)] crit_stacks: usize,
+    },
+    Valeriy {
+        #[serde(default)] attack_command: bool,
+        #[serde(default)] impetus_consumed: usize,
+        #[serde(default)] radiance_mode: bool,
+        #[serde(default)] c2_active: bool,
+    },
     YaeMiko {
         #[serde(default)] stellar_conduct_state: bool,
         #[serde(default)] sakura_level: f64,

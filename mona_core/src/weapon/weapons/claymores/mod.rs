@@ -44,6 +44,8 @@ pub use flame_forged_insight::FlameForgedInsight;
 pub use a_teaspoon_of_transcendence::ATeaspoonOfTranscendence;
 pub use forged_by_the_golden_melody::ForgedByTheGoldenMelody;
 pub use blade_of_atonement::BladeOfAtonement;
+pub use blazing_lionfang::BlazingLionfang;
+pub use torrents_of_spring::TorrentsOfSpring;
 
 pub mod wolfs_gravestone;
 pub mod skyward_pride;
@@ -91,3 +93,5 @@ mod flame_forged_insight;
 mod a_teaspoon_of_transcendence;
 mod forged_by_the_golden_melody;
 mod blade_of_atonement;
+pub mod blazing_lionfang;
+pub mod torrents_of_spring;

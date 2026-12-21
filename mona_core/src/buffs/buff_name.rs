@@ -36,7 +36,7 @@ pub enum BuffName {
     IndependentDamageMultiplier,
     MoonReactionDamageMultiplier,
     StellarConductBaseMultiplier,
-    StellarSwirlReactionCryoBaseMultiplier,
+    StellarSwirlBaseMultiplier,
 
     // character
     AlbedoTalent2,
@@ -231,6 +231,21 @@ pub enum BuffName {
     OdetteC2SoloDance,
     OdetteC4SnowSwanDream,
     OdetteC6MarvelousSplendor,
+    AnastasyaTalent,
+    AnastasyaQ,
+    AnastasyaC2,
+    AnastasyaC6,
+    AnastasyaP2,
+    AnastasyaP3,
+    DanicaTalent,
+    DanicaJubilee,
+    DanicaQ,
+    DanicaC2,
+    DanicaC6,
+    MityaTalent,
+    ValeriyC2,
+    ValeriyAttackCommand,
+    ValeriyC6,
 
     // weapon
     FreedomSworn,
@@ -255,6 +270,7 @@ pub enum BuffName {
     AngelosHeptades,
     HymnOfTheMaelstrom,
     BreezeborneRefrain,
+    TorrentsOfSpring,
 
 
     ResonancePyro2,

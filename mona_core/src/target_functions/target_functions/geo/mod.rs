@@ -7,7 +7,7 @@ pub mod yunjin_default;
 pub mod zhongli_default;
 pub mod navia_default;
 pub mod chiori_default;
-mod xilonen_default;
+pub mod xilonen_default;
 pub mod zibai_default;
 pub mod illuga_default;
 pub mod linnea_default;

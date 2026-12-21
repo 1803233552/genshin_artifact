@@ -19,7 +19,8 @@ pub mod manekina_cryo;
 pub mod lohen;
 pub mod sandrone;
 pub mod odette;
-mod citlali;
+pub mod citlali;
+pub mod anastasya;
 
 pub use aloy::Aloy;
 pub use chongyun::Chongyun;
@@ -43,3 +44,4 @@ pub use manekina_cryo::ManekinaCryo;
 pub use lohen::Lohen;
 pub use sandrone::Sandrone;
 pub use odette::Odette;
+pub use anastasya::Anastasya;

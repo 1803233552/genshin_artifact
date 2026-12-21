@@ -95,6 +95,8 @@ pub enum WeaponConfig {
     ATeaspoonOfTranscendence { atk_active: bool, transcend_stacks: f64 },
     ForgedByTheGoldenMelody { state: usize, counterpoint_active: bool },
     BladeOfAtonement { reaction_active: bool, stellar_active: bool },
+    BlazingLionfang { active: bool },
+    TorrentsOfSpring { active: bool, enhanced: bool },
 
     // Polearm
     EngulfingLightning { rate: f64 },
@@ -170,6 +172,7 @@ pub enum WeaponConfig {
     EchoesOfTheHeart { reaction_active: bool, stellar_active: bool },
     HymnOfTheMaelstrom { stacks: f64, enhanced: bool },
     WintersHeavyHeart { cryo_count: usize, electro_count: usize, stellar_active: bool },
+    StarsealedEdict { stacks: f64, active: bool, radiance: bool },
     BreezeborneRefrain { pure_hymn_stacks: f64, death_poison_active: bool },
 
     // bow
@@ -210,6 +213,7 @@ pub enum WeaponConfig {
     DaybreakChronicles { #[serde(default)] rate: f64, #[serde(default)] magus: bool },
     GoldenFrostboundOath { #[serde(default)] rate: f64, #[serde(default)] rate2: f64 },
     JadeVista { same_count: usize, diff_count: usize },
+    Silverdawn { active: bool },
     CovenantOfFrostAndSnow { active: bool },
 }
 

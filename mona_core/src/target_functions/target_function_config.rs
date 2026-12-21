@@ -107,5 +107,7 @@ pub enum TargetFunctionConfig {
     SandroneDefault,
     AlyoshaDefault,
     OdetteDefault,
+    DanicaDefault { recharge_demand: f64 },
+    AnastasyaDefault { damage_type: usize },
     NoConfig,
 }

@@ -410,12 +410,14 @@ impl DamageBuilder for SimpleDamageBuilder {
             };
 
             let vortex = self.stellarswirl_vortex_coefficient.clamp(1.0, 6.0);
+            let stellar_swirl_base_bonus = attribute.get_value(AttributeName::StellarSwirlBaseMultiplier);
             let cryo_base_multiplier = 2.0
                 + if vortex > 2.0 { 1.0 } else { 0.0 };
             let cryo_multiplier = cryo_base_multiplier
                 + self.stellarswirl_reaction_cryo_base_bonus
-                + attribute.get_value(AttributeName::StellarSwirlReactionCryoBaseMultiplier);
-            (Some(make_damage(0.75, Element::Anemo)), Some(make_damage(cryo_multiplier, Element::Cryo)))
+                + stellar_swirl_base_bonus;
+            let anemo_multiplier = 0.75 + stellar_swirl_base_bonus;
+            (Some(make_damage(anemo_multiplier, Element::Anemo)), Some(make_damage(cryo_multiplier, Element::Cryo)))
         } else {
             (None, None)
         };
@@ -707,7 +709,9 @@ impl DamageBuilder for SimpleDamageBuilder {
             let stat_base = self.ratio_atk * atk + self.ratio_def * def + self.ratio_hp * hp + self.ratio_em * em;
             let final_stat_base = if stat_base > 0.0 { stat_base } else { self.direct_stellarswirl_ratio * atk };
 
-            let base_damage = (self.direct_stellarswirl_base * final_stat_base + self.extra_direct_stellarswirl_damage) * (1.0 + ss_base_enhance)
+            let direct_stellarswirl_base = self.direct_stellarswirl_base
+                + attribute.get_value(AttributeName::StellarSwirlBaseMultiplier);
+            let base_damage = (direct_stellarswirl_base * final_stat_base + self.extra_direct_stellarswirl_damage) * (1.0 + ss_base_enhance)
                 * (1.0 + em_multiplier + ss_enhance + self.extra_enhance_direct_stellarswirl) * stellar_glimmer_damage_multiplier;
             let final_damage = base_damage + ss_extra_fixed_damage;
 

@@ -50,7 +50,4 @@ pub use critical_moon_reaction::BuffCriticalMoonReaction;
 pub use critical_damage_moon_reaction::BuffCriticalDamageMoonReaction;
 pub use independent_damage_multiplier::BuffIndependentDamageMultiplier;
 pub use moon_reaction_damage_multiplier::BuffMoonReactionDamageMultiplier;
-pub use stellar_reaction_base_multiplier::{
-	BuffStellarConductBaseMultiplier,
-	BuffStellarSwirlReactionCryoBaseMultiplier,
-};
+pub use stellar_reaction_base_multiplier::{BuffStellarConductBaseMultiplier, BuffStellarSwirlBaseMultiplier};

@@ -252,7 +252,7 @@ pub enum AttributeName {
     StellarConductExtraFixedDmg, // 星超导额外固定伤害（乘法区之后）
 
     // 星扩散 (Stellar-Swirl) 专属属性
-    StellarSwirlReactionCryoBaseMultiplier, // 反应星扩散·冰基础倍率额外增量
+    StellarSwirlBaseMultiplier, // 星扩散基础倍率额外增量（直伤星扩散与反应星扩散·风/冰均生效）
     EnhanceStellarSwirl, // 星扩散增伤%
     EnhanceStellarSwirlBase, // 星扩散基础伤害提升%
     ElevateStellarSwirl, // 星扩散擢升（独立乘区，作用于最终伤害）
@@ -267,6 +267,11 @@ pub enum AttributeName {
 
     CriticalSwirl, // 普通扩散专属暴击率
     CriticalDamageSwirl, // 普通扩散专属暴击伤害
+
+    AnastasyaGloryMode, // 安娜丝塔夏，0 非荣耀（慈爱/未施放），1 荣耀（长按）
+    DanicaStance, // 达妮卡，0 无，1 御前护卫，2 清扫者
+    DanicaQActive, // 净世卫仪强化效果生效 0/1
+    MityaCoreMode, // 米提亚，0 无，1 稳态侦测炉心，2 过载侦测炉心
 }
 
 impl AttributeName {

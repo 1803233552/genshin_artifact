@@ -43,28 +43,28 @@ impl BuffMeta for BuffStellarConductBaseMultiplier {
     }
 }
 
-pub struct BuffStellarSwirlReactionCryoBaseMultiplier {
+pub struct BuffStellarSwirlBaseMultiplier {
     pub value: f64,
 }
 
-impl<A: Attribute> Buff<A> for BuffStellarSwirlReactionCryoBaseMultiplier {
+impl<A: Attribute> Buff<A> for BuffStellarSwirlBaseMultiplier {
     fn change_attribute(&self, attribute: &mut A) {
         attribute.set_value_by(
-            AttributeName::StellarSwirlReactionCryoBaseMultiplier,
-            "BUFF: 反应星扩散·冰基础倍率",
+            AttributeName::StellarSwirlBaseMultiplier,
+            "BUFF: 星扩散基础倍率",
             self.value,
         );
     }
 }
 
-impl BuffMeta for BuffStellarSwirlReactionCryoBaseMultiplier {
+impl BuffMeta for BuffStellarSwirlBaseMultiplier {
     #[cfg(not(target_family = "wasm"))]
     const META_DATA: BuffMetaData = BuffMetaData {
-        name: BuffName::StellarSwirlReactionCryoBaseMultiplier,
-        name_locale: locale!(zh_cn: "反应星扩散·冰基础倍率", en: "Cryo Stellar Swirl Base Multiplier"),
+        name: BuffName::StellarSwirlBaseMultiplier,
+        name_locale: locale!(zh_cn: "星扩散基础倍率", en: "Stellar Swirl Base Multiplier"),
         image: BuffImage::Misc("sword"),
         genre: BuffGenre::Common,
-        description: Some(locale!(zh_cn: "提高反应星扩散·冰基础倍率，输入1.00表示增加1.00。", en: "Increases Cryo Stellar Swirl base multiplier.")),
+        description: Some(locale!(zh_cn: "提高星扩散基础倍率（直伤星扩散与反应星扩散·风/冰均生效），输入1.00表示增加1.00。", en: "Increases Stellar Swirl base multiplier (applies to direct Stellar Swirl and both Anemo/Cryo reaction Stellar Swirl).")),
         from: BuffFrom::Common,
     };
 
@@ -73,7 +73,7 @@ impl BuffMeta for BuffStellarSwirlReactionCryoBaseMultiplier {
 
     fn create<A: Attribute>(b: &BuffConfig) -> Box<dyn Buff<A>> {
         let value = match *b {
-            BuffConfig::StellarSwirlReactionCryoBaseMultiplier { value } => value,
+            BuffConfig::StellarSwirlBaseMultiplier { value } => value,
             _ => 0.0,
         };
         Box::new(Self { value })

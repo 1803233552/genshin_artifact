@@ -1,6 +1,6 @@
 /**
  * 赞助者名单
- * name: 昵称
+ * 数据由 genshin-artifact-ops 生成，金额不会进入前端代码。
  */
 export const donators = [
     { name: "ゼロゼロツー" },
@@ -39,6 +39,7 @@ export const donators = [
     { name: "安澜" },
     { name: "土豆" },
     { name: "无云" },
+    { name: "*骏" },
     { name: "盗言神" },
     { name: "荧惑" },
     { name: "暁咴輝@^？^" },

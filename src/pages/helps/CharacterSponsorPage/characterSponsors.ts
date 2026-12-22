@@ -31,5 +31,11 @@ export const characterSponsors: CharacterSponsor[] = [
             { name: "ゼロゼロツー", avatar: "/sponsors/ゼロゼロツー.jpg" }
         ]
     },
+    {
+        characterKey: "Anastasya",
+        sponsors: [
+            { name: "ゼロゼロツー", avatar: "/sponsors/ゼロゼロツー.jpg" }
+        ]
+    },
     // 在此处继续添加其他角色的赞助信息...
 ]

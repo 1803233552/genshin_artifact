@@ -21,6 +21,7 @@ import {useArtifactStore} from "@/store/pinia/artifact"
 
 const IntroPage = () => import(/* webpackChunkName: "intro-page" */ "@page/about/IntroPage")
 const CharacterPresetsPage = () => import(/* webpackChunkName: "character-presets-page" */ "@page/CharacterPresetsPage")
+const RankingPage = () => import(/* webpackChunkName: "ranking-page" */ "@page/RankingPage")
 const HelpPage = () => import(/* webpackChunkName: "help-page" */ "@page/helps/HelpPage")
 const AboutPage = () => import(/* webpackChunkName: "help-page" */ "@page/helps/AboutPage")
 const ExportToolPage = () => import(/* webpackChunkName: "help-page" */ "@page/helps/ExportToolPage")
@@ -70,6 +71,14 @@ const routes = [
         name: "dslDoc",
         meta: {
             title: "DSL文档",
+        }
+    },
+    {
+        path: "/ranking",
+        component: RankingPage,
+        meta: {
+            title: "练度排行榜",
+            keepAlive: true,
         }
     },
     {

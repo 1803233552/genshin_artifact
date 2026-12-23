@@ -69,6 +69,10 @@
                     <el-icon><i-ep-medal /></el-icon>
                     {{ t("nav.bestSet") }}
                 </el-menu-item>
+                <el-menu-item index="/ranking">
+                    <el-icon><i-ep-medal /></el-icon>
+                    {{ t("nav.ranking") }}
+                </el-menu-item>
                 <el-menu-item index="/character">
                     <el-icon><i-ep-histogram /></el-icon>
                     {{ t("nav.monaDB") }}

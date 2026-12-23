@@ -6,6 +6,7 @@
         :multiple="props.multiple"
         :multiple-limit="props.multipleLimit"
         :placeholder="props.placeholder"
+        :clearable="props.clearable"
     >
         <el-option
             v-if="props.anyOption"
@@ -80,7 +81,8 @@ interface Props {
     multiple?: boolean,
     multipleLimit?: number,
     placeholder?: string,
-    showCount?: boolean
+    showCount?: boolean,
+    clearable?: boolean,
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -90,7 +92,8 @@ const props = withDefaults(defineProps<Props>(), {
     multiple: false,
     multipleLimit: 2,
     placeholder: "Select",
-    showCount: false
+    showCount: false,
+    clearable: false,
 })
 
 const { t, ta } = useI18n()

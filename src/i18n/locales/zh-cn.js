@@ -55,6 +55,7 @@ export default {
         setup: "设置",
         theme: "主题设置",
         bestSet: "最佳圣遗物",
+        ranking: "练度排行榜",
     },
     helpPage: {
         exportToolDescription: "查看各种原神圣遗物导出工具，支持多种格式导入莫娜占卜铺。",

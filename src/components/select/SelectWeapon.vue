@@ -3,6 +3,7 @@
         :model-value="modelValue"
         @update:modelValue="$emit('update:modelValue', $event)"
         :placeholder="t('misc.weapon')"
+        :clearable="clearable"
     >
         <el-option
             v-for="weapon in weaponList"
@@ -31,6 +32,10 @@ export default {
             default: "Bow",
         },
         modelValue: {},
+        clearable: {
+            type: Boolean,
+            default: false,
+        },
     },
     emits: ["update:modelValue"],
     computed: {

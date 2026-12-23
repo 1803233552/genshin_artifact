@@ -55,6 +55,7 @@ export default {
         setup: "Settings",
         theme: "Theme Settings",
         bestSet: "Best Set",
+        ranking: "Leaderboard",
     },
     helpPage: {
         exportToolDescription: "View various Genshin Impact artifact export tools, support importing multiple formats into Mona's Fortune-telling Shop.",

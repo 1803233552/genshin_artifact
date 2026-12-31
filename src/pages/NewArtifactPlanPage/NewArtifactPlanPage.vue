@@ -436,33 +436,73 @@
                     </div>
 
                     <div class="my-button-list" style="margin-bottom: 12px">
-                        <el-dropdown
-                            trigger="click"
-                            @command="handleCommandPreset"
-                            @click="handleSavePreset(miscCurrentPresetName)"
-                            split-button
-                        >
-                            <template v-if="!miscCurrentPresetName">{{ t("calcPage.newPreset") }}</template>
-                            <template v-else>{{ t("calcPage.savePreset") }}「{{ miscCurrentPresetName }}」</template>
-
-                            <template #dropdown>
-                                <el-dropdown-menu>
-                                    <el-dropdown-item
+                        <el-button-group>
+                            <el-button
+                                @click="handleSavePreset(miscCurrentPresetName)"
+                            >
+                                <template v-if="!miscCurrentPresetName">{{ t("calcPage.newPreset") }}</template>
+                                <template v-else>{{ t("calcPage.savePreset") }}「{{ miscCurrentPresetName }}」</template>
+                            </el-button>
+                            <el-popover
+                                ref="presetPopoverRef"
+                                trigger="click"
+                                placement="bottom-start"
+                                :width="440"
+                                :hide-after="0"
+                                @after-enter="handlePresetPopoverAfterEnter"
+                                @after-leave="handlePresetPopoverAfterLeave"
+                            >
+                                <template #reference>
+                                    <el-button :icon="IconEpArrowDown" />
+                                </template>
+                                <div class="preset-picker">
+                                    <div
                                         v-if="miscCurrentPresetName"
-                                        icon="el-icon-s-tools"
-                                        command="save-preset"
-                                    >{{ t("calcPage.saveAsPreset") }}</el-dropdown-item>
-
-                                    <el-dropdown-item
-                                        v-for="(item, index) in presetStore.allFlat.value"
-                                        :divided="index === 0 && !!miscCurrentPresetName"
-                                        :key="item.name"
-                                        :icon="IconEpMenu"
-                                        :command="'apply-' + item.name"
-                                    >{{ item.name }}</el-dropdown-item>
-                                </el-dropdown-menu>
-                            </template>
-                        </el-dropdown>
+                                        class="preset-picker-top"
+                                    >
+                                        <el-button
+                                            text
+                                            :icon="IconEpCopyDocument"
+                                            @click="handleSaveAsPresetFromPicker"
+                                        >{{ t("calcPage.saveAsPreset") }}</el-button>
+                                    </div>
+                                    <el-input
+                                        ref="presetSearchInputRef"
+                                        v-model="presetSearchText"
+                                        class="preset-picker-search"
+                                        :placeholder="t('calcPage.searchPreset')"
+                                        clearable
+                                        @keydown.enter.prevent="handlePresetSearchEnter"
+                                    >
+                                        <template #prefix>
+                                            <el-icon><IconEpSearch /></el-icon>
+                                        </template>
+                                    </el-input>
+                                    <div class="preset-picker-list">
+                                        <div
+                                            v-if="filteredPresets.length === 0"
+                                            class="preset-picker-empty"
+                                        >{{ presetSearchText.trim() ? t("calcPage.noPresetMatched") : t("calcPage.noPreset") }}</div>
+                                        <div
+                                            v-for="item in filteredPresets"
+                                            :key="item.name"
+                                            class="preset-picker-item"
+                                            :class="{ 'is-active': item.name === miscCurrentPresetName }"
+                                            @click="handlePickPreset(item.name)"
+                                        >
+                                            <img
+                                                v-if="item.avatar"
+                                                :src="item.avatar"
+                                                class="preset-picker-item-avatar"
+                                                alt=""
+                                            >
+                                            <el-icon v-else class="preset-picker-item-icon"><IconEpMenu /></el-icon>
+                                            <span class="preset-picker-item-name" :title="item.name">{{ item.name }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </el-popover>
+                        </el-button-group>
                     </div>
 
                     <el-tabs v-model="miscTargetFunctionTab">
@@ -807,6 +847,8 @@ import IconEpTools from "~icons/ep/tools"
 import IconEpPlus from "~icons/ep/plus"
 import IconEpCopyDocument from "~icons/ep/copy-document"
 import IconEpMenu from "~icons/ep/menu"
+import IconEpArrowDown from "~icons/ep/arrow-down"
+import IconEpSearch from "~icons/ep/search"
 import IconEpHistogram from "~icons/ep/histogram"
 import IconEpStarFilled from "~icons/ep/star-filled"
 import IconEpFolder from "~icons/ep/folder"
@@ -830,6 +872,7 @@ import {useRoute} from "vue-router"
 import {useI18n} from "@/i18n/i18n"
 import {useAccountStore} from "@/store/pinia/account"
 import {artifactsData} from "@/assets/artifacts"
+import {characterData} from "@character"
 
 import {ElMessage, ElTree} from "element-plus"
 import "element-plus/es/components/message/style/css"
@@ -1061,16 +1104,59 @@ const presetDefaultName = computed((): string => {
     return `${cName}-${wName}`
 })
 
-function handleCommandPreset(cmd: string) {
-    if (cmd === "save-preset") {
-        handleClickSaveOptimizeConfig()
-    } else {
-        if (cmd.startsWith("apply-")) {
-            const name = cmd.slice(6)
+const presetSearchText = ref("")
+const presetPopoverRef = ref<any>(null)
+const presetSearchInputRef = ref<any>(null)
 
-            usePreset(name)
-        }
+function getPresetAvatar(entry: PresetEntry): string | undefined {
+    const characterName = entry.item?.character?.name
+    if (!characterName) {
+        return undefined
     }
+    return characterData[characterName]?.avatar
+}
+
+const filteredPresets = computed(() => {
+    const all = presetStore.allFlat.value
+    const tokens = presetSearchText.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    const matched = tokens.length === 0
+        ? all
+        : all.filter(entry => {
+            const name = entry.name.toLowerCase()
+            return tokens.every(token => name.includes(token))
+        })
+    return matched.map(entry => ({
+        name: entry.name,
+        avatar: getPresetAvatar(entry),
+    }))
+})
+
+function handlePresetPopoverAfterEnter() {
+    presetSearchInputRef.value?.focus?.()
+}
+
+function handlePresetPopoverAfterLeave() {
+    presetSearchText.value = ""
+}
+
+function hidePresetPopover() {
+    presetPopoverRef.value?.hide?.()
+}
+
+function handlePickPreset(name: string) {
+    hidePresetPopover()
+    usePreset(name)
+}
+
+function handlePresetSearchEnter() {
+    if (filteredPresets.value.length > 0) {
+        handlePickPreset(filteredPresets.value[0].name)
+    }
+}
+
+function handleSaveAsPresetFromPicker() {
+    hidePresetPopover()
+    handleClickSaveOptimizeConfig()
 }
 
 function handleSavePreset(name: string | null) {
@@ -2210,6 +2296,79 @@ watch(() => accountStore.currentAccountId.value, () => {
                 border-color: #409eff;
                 color: #409eff;
             }
+        }
+    }
+}
+
+.preset-picker {
+    .preset-picker-top {
+        display: flex;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
+    }
+
+    .preset-picker-search {
+        margin-bottom: 8px;
+    }
+
+    .preset-picker-list {
+        max-height: 360px;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-content: start;
+    }
+
+    .preset-picker-empty {
+        grid-column: 1 / -1;
+        padding: 24px 0;
+        text-align: center;
+        font-size: 14px;
+        color: var(--el-text-color-secondary, #909399);
+    }
+
+    .preset-picker-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--el-text-color-regular, #606266);
+
+        &:hover {
+            background-color: var(--el-fill-color-light, #f5f7fa);
+        }
+
+        &.is-active {
+            color: var(--el-color-primary, #409eff);
+            background-color: var(--el-color-primary-light-9, #ecf5ff);
+        }
+
+        .preset-picker-item-icon {
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .preset-picker-item-avatar {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--el-border-color-lighter, #ebeef5);
+        }
+
+        .preset-picker-item-name {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
     }
 }

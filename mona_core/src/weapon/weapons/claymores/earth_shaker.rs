@@ -36,7 +36,7 @@ impl WeaponTrait for EarthShaker {
         #[cfg(not(target_family = "wasm"))]
         effect: Some(locale!(
             zh_cn: "队伍中的角色触发火元素相关反应后，装备者元素战技造成的伤害提升<span style=\"color: #409EFF;\">16%-20%-24%-28%-32%</span>，持续8秒。该效果队伍中的角色处于队伍后台时也能触发。",
-            en: "After a party member triggers a Pyro-related reaction, the equipping character's Elemental Skill DMG is increased by After a party member triggers a Pyro-related reaction, the equipping character's Elemental Skill DMG is increased by 16% for 8s. This effect can be triggered even when the triggering party member is not on the field. for 8s. This effect can be triggered even when the triggering party member is not on the field."
+            en: "After a party member triggers a Pyro-related reaction, the equipping character's Elemental Skill DMG is increased by <span style=\"color: #409EFF;\">16%-20%-24%-28%-32%</span> for 8s. This effect can be triggered even when the triggering party member is not on the field."
         )),
         #[cfg(not(target_family = "wasm"))]
         name_locale: locale!(

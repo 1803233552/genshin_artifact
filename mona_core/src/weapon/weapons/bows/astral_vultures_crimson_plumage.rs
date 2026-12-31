@@ -30,7 +30,7 @@ impl<A: Attribute> WeaponEffect<A> for AstralVulturesCrimsonPlumageEffect {
         } else {
             0.36 + 0.12 * refine
         };
-        attribute.set_value_by(AttributeName::BonusChargedAttack, "星鹫赤羽被动", charged_bonus * self.rate);
+        attribute.set_value_by(AttributeName::BonusChargedAttack, "星鹫赤羽被动", charged_bonus);
 
         let q_bonus = if self.different_count == 0 {
             0.0
@@ -39,7 +39,7 @@ impl<A: Attribute> WeaponEffect<A> for AstralVulturesCrimsonPlumageEffect {
         } else {
             0.18 + 0.06 * refine
         };
-        attribute.set_value_by(AttributeName::BonusElementalBurst, "星鹫赤羽被动", q_bonus * self.rate);
+        attribute.set_value_by(AttributeName::BonusElementalBurst, "星鹫赤羽被动", q_bonus);
     }
 }
 

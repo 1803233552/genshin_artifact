@@ -174,7 +174,7 @@ pub fn get_value_array(family: WeaponSubStatFamily) -> [f64; 8] {
         WeaponSubStatFamily::CriticalRate51 => [0.051, 0.09, 0.131, 0.152, 0.173, 0.193, 0.201, 0.221],
         WeaponSubStatFamily::CriticalRate60 => [0.06, 0.106, 0.155, 0.179, 0.203, 0.227, 0.251, 0.276],
         WeaponSubStatFamily::CriticalRate68 => [0.068, 0.12, 0.175, 0.203, 0.23, 0.257, 0.285, 0.312],
-        WeaponSubStatFamily::CriticalRate72 => [0.072, 0.12, 0.185, 0.214, 0.244, 0.273, 0.302, 0.331],
+        WeaponSubStatFamily::CriticalRate72 => [0.072, 0.127, 0.185, 0.214, 0.244, 0.273, 0.302, 0.331],
         WeaponSubStatFamily::CriticalRate80 => [0.08, 0.141, 0.206, 0.238, 0.271, 0.303, 0.335, 0.368],
         WeaponSubStatFamily::CriticalRate96 => [0.096, 0.17, 0.247, 0.286, 0.325, 0.363, 0.402, 0.441],
 

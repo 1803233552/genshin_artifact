@@ -211,6 +211,8 @@ const setKeyToSetName: Record<string, ArtifactSetName> = {
     "DisenchantmentInDeepShadow": "DisenchantmentInDeepShadow",
     "ScarletProof": "scarletProof",
     "HeartOfTheFurnace": "heartOfTheFurnace",
+    "EpochalAdvent": "EpochalAdvent",
+    "EmpyreanSojourn": "EmpyreanSojourn",
     // GOOD 格式和 Mona 格式命名不一致的套装
     "NightOfTheSkysUnveiling": "RealmMirrorNight",  // 穹境示现之夜
 }

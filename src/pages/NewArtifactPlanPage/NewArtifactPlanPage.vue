@@ -1205,6 +1205,10 @@ function getPresetItem() {
         buffsToBeSaved.push(buffToSave)
     }
 
+    // preserve existing resultsByGroup from current preset, if any
+    const existingItem = miscCurrentPresetName.value ? presetStore.presets.value[miscCurrentPresetName.value]?.item : null
+    const resultsByGroup = existingItem?.resultsByGroup ? deepCopy(existingItem.resultsByGroup) : {}
+
     const item = {
         // buffs: deepCopy(config.buffs),
         buffs: buffsToBeSaved,
@@ -1235,6 +1239,9 @@ function getPresetItem() {
         artifactEffectMode: artifactEffectMode.value,
         useDSL: presetUsesDSL,
         dslSource: targetFunctionDSLSource.value,
+        resultsByGroup,
+        results: deepCopy(optimizationResults.value),
+        resultIndex: optimizationResultIndex.value,
         name: ""
     } as IPreset
     return item
@@ -1362,6 +1369,34 @@ function usePreset(name: string) {
         artifactConfig.value = mergeArtifactConfig(item.artifactConfig)
     } else {
         artifactConfig.value = newDefaultArtifactConfigForWasm()
+    }
+
+    // restore calculation results (all buff config groups)
+    if (item.resultsByGroup) {
+        const idx = item.activeBuffConfigGroupIndex ?? 0
+        const r = item.resultsByGroup[idx]
+        if (r && r.length > 0) {
+            optimizationResults.value = deepCopy(r)
+            optimizationResultIndex.value = Math.min(item.resultIndex ?? 1, r.length)
+            handleUseNthOptimizationResult(optimizationResultIndex.value)
+        } else {
+            optimizationResults.value = []
+            optimizationResultIndex.value = 0
+            artifactIds.value = [-1, -1, -1, -1, -1]
+        }
+    } else if (item.results && item.results.length > 0) {
+        optimizationResults.value = deepCopy(item.results)
+        optimizationResultIndex.value = Math.min(item.resultIndex ?? 1, item.results.length)
+        handleUseNthOptimizationResult(optimizationResultIndex.value)
+    } else {
+        optimizationResults.value = []
+        optimizationResultIndex.value = 0
+        artifactIds.value = [-1, -1, -1, -1, -1]
+    }
+
+    // restore remembered artifact slots (manual / kumi / calculation) if present
+    if (item.artifacts) {
+        artifactIds.value = deepCopy(item.artifacts)
     }
 
     miscCurrentPresetName.value = name
@@ -1802,7 +1837,7 @@ function handleUseNthOptimizationResult(n: number | undefined) {
     optimizationResultIndex.value = n
 }
 
-function getOptimizeArtifactWasmInterface() {
+function getOptimizeArtifactWasmInterface(buffsOverride?: any[]) {
     let artifact_config: any = null
     if (artifactEffectMode.value === "custom") {
         artifact_config = artifactConfig.value
@@ -1827,7 +1862,7 @@ function getOptimizeArtifactWasmInterface() {
         weapon: weaponInterface.value,
         target_function: targetFunctionInterface.value,
         constraint: constraintInterface.value,
-        buffs: buffsInterface.value,
+        buffs: buffsOverride ?? buffsInterface.value,
         artifact_config,
         algorithm: algorithm.value,
         filter,
@@ -1912,7 +1947,6 @@ function getArtifactsToBeCalculated(): IArtifactWasm[] {
 function handleOptimizeArtifact() {
     const start = new Date()
 
-    const optimizeInterface = getOptimizeArtifactWasmInterface()
     const artifacts = getArtifactsToBeCalculated()
 
     if (artifacts.length === 0) {
@@ -1928,28 +1962,50 @@ function handleOptimizeArtifact() {
         text: t("misc", "monaCalculating")
     })
 
-    const optimizePromise = algorithm.value === "AStarV2"
-        ? wasmSingleOptimizeParallel(optimizeInterface, artifacts)
-        : wasmSingleOptimize(optimizeInterface, artifacts)
+    const groups = buffConfigGroups.value
+    const curIdx = activeBuffConfigGroupIndex.value
+    const resultsByGroup: Record<number, ResultEntry[]> = {}
 
-    optimizePromise.then(results => {
+    const promises = groups.map((group, idx) => {
+        const groupBuffs = group.buffs.map(b => ({ name: b.name, config: b.config }))
+        const interfaceForGroup = getOptimizeArtifactWasmInterface(groupBuffs)
+        return (algorithm.value === "AStarV2"
+            ? wasmSingleOptimizeParallel(interfaceForGroup, artifacts)
+            : wasmSingleOptimize(interfaceForGroup, artifacts)
+        ).then(results => {
+            resultsByGroup[idx] = results
+        })
+    })
+
+    Promise.all(promises).then(() => {
         const end = new Date()
         // @ts-ignore
         console.log(`time: ${(end - start) / 1000}s`)
 
-        if (results.length === 0) {
+        // save all buff config group results to current preset
+        if (miscCurrentPresetName.value) {
+            const entry = presetStore.presets.value[miscCurrentPresetName.value]
+            if (entry && entry.item) {
+                entry.item.resultsByGroup = deepCopy(resultsByGroup)
+                entry.item.results = deepCopy(resultsByGroup[curIdx] || [])
+                entry.item.resultIndex = optimizationResultIndex.value
+            }
+        }
+
+        const curResults = resultsByGroup[curIdx] || []
+        if (curResults.length === 0) {
             ElMessage.error({
                 message: "没有符合条件的圣遗物"
             })
             return
         }
-        optimizationResults.value = results
+        optimizationResults.value = curResults
         handleUseNthOptimizationResult(1)
 
         // report best result to server, only report player whose 20 artifacts count is above 100
         if (artifactStore.artifacts20Count.value >= 100 && process.env.NODE_ENV === 'production') {
             let result_artifacts_wasm_format: any[] = []
-            let first_result = results[0]
+            let first_result = curResults[0]
             result_artifacts_wasm_format.push(first_result.flower)
             result_artifacts_wasm_format.push(first_result.feather)
             result_artifacts_wasm_format.push(first_result.sand)
@@ -1978,6 +2034,36 @@ function handleOptimizeArtifact() {
         loading.close()
     })
 }
+
+// when switching buff config group, load the saved result of that group from current preset
+watch(activeBuffConfigGroupIndex, (newIdx) => {
+    if (miscCurrentPresetName.value) {
+        const entry = presetStore.presets.value[miscCurrentPresetName.value]
+        if (entry && entry.item && entry.item.resultsByGroup) {
+            const r = entry.item.resultsByGroup[newIdx]
+            if (r && r.length > 0) {
+                optimizationResults.value = deepCopy(r)
+                optimizationResultIndex.value = 1
+                handleUseNthOptimizationResult(1)
+            } else {
+                optimizationResults.value = []
+                optimizationResultIndex.value = 0
+                artifactIds.value = [-1, -1, -1, -1, -1]
+            }
+        }
+    }
+}, { flush: "post" })
+
+// unified memory: remember the calculator artifact slots regardless of how they were set
+// (calculation, applying a kumi/set, or manual add/remove)
+watch(artifactIds, () => {
+    if (miscCurrentPresetName.value) {
+        const entry = presetStore.presets.value[miscCurrentPresetName.value]
+        if (entry && entry.item) {
+            entry.item.artifacts = deepCopy(artifactIds.value)
+        }
+    }
+}, { deep: true, flush: "post" })
 
 watch(() => accountStore.currentAccountId.value, () => {
     optimizationResults.value = []

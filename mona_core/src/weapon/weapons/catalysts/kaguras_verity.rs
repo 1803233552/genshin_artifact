@@ -22,6 +22,7 @@ impl<A: Attribute> WeaponEffect<A> for KagurasVerityEffect {
         let value = refine * 0.03 + 0.09;
 
         attribute.set_value_by(AttributeName::BonusElementalSkill, "神乐之真意被动等效", value * self.stack);
+        attribute.set_value_by(AttributeName::EnhanceStellarConduct, "神乐之真意被动等效", value * self.stack);
         attribute.add_elemental_bonus("神乐之真意被动等效", value * self.full_rate);
     }
 }
@@ -38,8 +39,8 @@ impl WeaponTrait for KagurasVerity {
         star: 5,
         #[cfg(not(target_family = "wasm"))]
         effect: Some(crate::common::i18n::locale!(
-            zh_cn: "施放元素战技时，将获得「神乐舞」的效果，使装备该武器的角色的元素战技造成的伤害提高<span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span>，该效果持续16秒，至多叠加3层。持有3层时，该角色获得<span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span>所有元素伤害加成。",
-            en: "Gains the Kagura Dance effect when using an Elemental Skill, causing the Elemental Skill DMG of the character wielding this weapon to increase by <span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span> for 16s. Max 3 stacks. This character will gain <span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span> All Elemental DMG Bonus when they possess 3 stacks."
+            zh_cn: "施放元素战技时，将获得「神乐舞」的效果，使装备该武器的角色的元素战技造成的伤害提高<span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span>，造成的星超导反应伤害提升<span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span>，该效果持续24秒，至多叠加3层。持有3层时，该角色获得<span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span>所有元素伤害加成。",
+            en: "Gains the Kagura Dance effect when using an Elemental Skill, causing the Elemental Skill DMG of the character wielding this weapon to increase by <span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span>, and their Stellar-Conduct DMG to increase by <span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span>, for 24s. Max 3 stacks. This character will gain <span style=\"color: #409EFF;\">12%-15%-18%-21%-24%</span> All Elemental DMG Bonus when they possess 3 stacks."
         )),
         #[cfg(not(target_family = "wasm"))]
         name_locale: crate::common::i18n::locale!(

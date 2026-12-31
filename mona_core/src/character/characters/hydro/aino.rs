@@ -192,7 +192,7 @@ impl CharacterTrait for Aino {
                 zh_cn: "C1「灰与力场的平衡理论」",
                 en: "C1: The Theory of Ash-Field Equilibrium"
             ),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "c6_enable",
@@ -200,7 +200,7 @@ impl CharacterTrait for Aino {
                 zh_cn: "C6「天才之为构造之责任」",
                 en: "C6: The Genius's Constructive Duty"
             ),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         },
         ItemConfig {
             name: "full_moon",
@@ -208,7 +208,7 @@ impl CharacterTrait for Aino {
                 zh_cn: "月兆·满辉",
                 en: "Moonsign: Full Radiance"
             ),
-            config: ItemConfigType::Bool { default: false }
+            config: ItemConfigType::Bool { default: true }
         }
     ]);
 

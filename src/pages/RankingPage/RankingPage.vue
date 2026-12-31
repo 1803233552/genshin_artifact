@@ -1184,7 +1184,7 @@ export default {
     padding: 10px 24px;
     border-radius: 8px;
     border: 1px solid var(--el-border-color);
-    background: var(--el-bg-color);
+    background: var(--theme-card-background, var(--el-bg-color));
     color: var(--el-text-color-regular);
     cursor: pointer;
     font-size: 14px;
@@ -1290,7 +1290,7 @@ export default {
     padding: 16px 12px;
     border-radius: 10px;
     border: 1px solid var(--el-border-color);
-    background: var(--el-bg-color);
+    background: var(--theme-card-background, var(--el-bg-color));
 
     &.first {
         width: 220px;
@@ -1325,7 +1325,7 @@ export default {
     object-fit: cover;
     align-items: center;
     justify-content: center;
-    background: var(--el-fill-color);
+    background: var(--theme-background-color, var(--el-fill-color));
     border: 3px solid var(--el-border-color);
 }
 
@@ -1355,7 +1355,7 @@ export default {
 }
 
 .leaderboard-section {
-    background: var(--el-bg-color);
+    background: var(--theme-card-background, var(--el-bg-color));
     border: 1px solid var(--el-border-color);
     border-radius: 10px;
     padding: 16px;
@@ -1459,7 +1459,7 @@ export default {
     object-fit: cover;
     align-items: center;
     justify-content: center;
-    background: var(--el-fill-color);
+    background: var(--theme-background-color, var(--el-fill-color));
 }
 
 .cell-avatar-ph {
@@ -1471,7 +1471,7 @@ export default {
     width: 34px;
     height: 34px;
     object-fit: contain;
-    background: var(--el-fill-color);
+    background: var(--theme-background-color, var(--el-fill-color));
     border-radius: 6px;
     padding: 2px;
     box-sizing: border-box;
@@ -1530,7 +1530,7 @@ export default {
     height: 44px;
     border-radius: 6px;
     object-fit: cover;
-    background: var(--el-fill-color);
+    background: var(--theme-background-color, var(--el-fill-color));
 }
 
 .artifact-score-text {

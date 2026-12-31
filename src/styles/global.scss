@@ -1038,6 +1038,36 @@ html[style*="--theme-background-color: #0"] #app.has-bg-image {
     }
 }
 
+// Pagination 分页组件主题支持（background 模式按钮默认使用 --el-fill-color 浅灰底，不随主题变化）
+.el-pagination {
+    color: var(--theme-text-color, #606266) !important;
+
+    &.is-background {
+        .el-pager li,
+        .btn-prev,
+        .btn-next {
+            // 使用中性半透明底色，在浅色/暗色主题下都与卡片背景有可辨识的区分
+            background-color: rgba(128, 128, 128, 0.12) !important;
+            color: var(--theme-text-color, #606266) !important;
+
+            &.is-disabled,
+            &:disabled {
+                background-color: transparent !important;
+                color: var(--el-text-color-placeholder, #a8abb2) !important;
+            }
+
+            &:hover:not(.is-disabled):not([disabled]):not(.is-active) {
+                color: var(--theme-primary-color, #409eff) !important;
+            }
+        }
+
+        .el-pager li.is-active {
+            background-color: var(--theme-primary-color, var(--el-color-primary, #409eff)) !important;
+            color: #ffffff !important;
+        }
+    }
+}
+
 // Cascader 下拉菜单高度设置
 .el-cascader-menu__wrap.el-scrollbar__wrap {
     height: 250px !important; // 从默认的 204px 增加到 250px

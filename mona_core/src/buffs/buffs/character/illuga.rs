@@ -38,8 +38,8 @@ impl BuffMeta for BuffIllugaP2 {
         image: BuffImage::Avatar(CharacterName::Illuga),
         genre: BuffGenre::Character,
         description: Some(locale!(
-            zh_cn: "释放战技或爆发后，队伍中角色岩元素伤害暴击率提升5%，暴击伤害提升10%。六命强化为10%/30%。满辉状态下提升元素精通。",
-            en: "After using Skill or Burst, increases Geo CR by 5% and CD by 10% for party members. C6 increases to 10%/30%. Increases EM under Full Moon."
+            zh_cn: "释放战技或爆发后，队伍中附近的其他角色岩元素伤害暴击率提升5%，暴击伤害提升10%。六命强化为10%/30%。满辉状态下元素精通提升50点（六命80点）。",
+            en: "After using Skill or Burst, increases Geo CRIT Rate by 5% and CRIT DMG by 10% for other nearby party members. C6 increases to 10%/30%. Under Full Moon, increases EM by 50 (80 at C6)."
         )),
         from: BuffFrom::Character(CharacterName::Illuga),
     };

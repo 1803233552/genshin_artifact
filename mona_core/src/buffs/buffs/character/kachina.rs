@@ -14,7 +14,7 @@ pub struct BuffKachinaC4 {
 
 impl<A: Attribute> Buff<A> for BuffKachinaC4 {
     fn change_attribute(&self, attribute: &mut A) {
-        let bonus = self.character_count as f64 * 0.04 + 0.04;
+        let bonus = (self.character_count as f64 * 0.04 + 0.04) * self.rate;
         attribute.add_def_percentage("C4「敌人越多，越要小心」", bonus);
     }
 }

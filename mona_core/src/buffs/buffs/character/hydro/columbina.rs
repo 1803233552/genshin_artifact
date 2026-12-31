@@ -75,8 +75,8 @@ impl BuffMeta for BuffColumbinaQ {
     const META_DATA: BuffMetaData = BuffMetaData {
         name: BuffName::ColumbinaQ,
         name_locale: crate::common::i18n::locale!(
-            zh_cn: "哥伦比娅-「万古潮汐·月之领域」",
-            en: "Columbina-「Eternal Tides: Lunar Domain」",
+            zh_cn: "哥伦比娅-「她的乡愁·月之领域」",
+            en: "Columbina-「Moonlit Melancholy: Lunar Domain」",
         ),
         image: BuffImage::Avatar(CharacterName::Columbina),
         genre: BuffGenre::Character,

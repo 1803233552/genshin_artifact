@@ -172,6 +172,7 @@ impl<A: Attribute> ChangeAttribute<A> for XilonenEffect {
         let converted_count = self.converted_count();
         if converted_count < 2 {
             attribute.set_value_by(AttributeName::BonusNormalAttack, "天赋「四境四象回声」", 0.3 * self.talent1_rate);
+            attribute.set_value_by(AttributeName::BonusPlungingAttack, "天赋「四境四象回声」", 0.3 * self.talent1_rate);
         }
 
         attribute.add_def_percentage("天赋「便携铠装护层」", 0.2 * self.talent2_rate);

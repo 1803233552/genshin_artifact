@@ -98,25 +98,25 @@ impl<A: Attribute> ChangeAttribute<A> for YumemizukiMizukiEffect {
             "梦见月瑞希E技能：星扩散增伤"
         );
 
-        if self.enhanced_state {
-            attribute.add_edge1(
-                AttributeName::ElementalMastery,
-                AttributeName::ElementalMasteryExtra,
-                Box::new(|em, _| em * 0.1),
-                Box::new(|grad, _, _| (grad * 0.1, 0.0)),
-                "梦见月瑞希天赋「廓然梦生」"
-            );
+        // 固有天赋「廓然梦生」与二命五色减抗在梦浮状态下生效，不依赖「辉映·星扩散」强化状态
+        let _ = self.enhanced_state;
+        attribute.add_edge1(
+            AttributeName::ElementalMastery,
+            AttributeName::ElementalMasteryExtra,
+            Box::new(|em, _| em * 0.1),
+            Box::new(|grad, _, _| (grad * 0.1, 0.0)),
+            "梦见月瑞希天赋「廓然梦生」"
+        );
 
-            if self.constellation >= 2 {
-                for target in [
-                    AttributeName::ResMinusPyro,
-                    AttributeName::ResMinusHydro,
-                    AttributeName::ResMinusCryo,
-                    AttributeName::ResMinusElectro,
-                    AttributeName::ResMinusAnemo,
-                ] {
-                    attribute.set_value_by(target, "梦见月瑞希二命：梦浮减抗", 0.20);
-                }
+        if self.constellation >= 2 {
+            for target in [
+                AttributeName::ResMinusPyro,
+                AttributeName::ResMinusHydro,
+                AttributeName::ResMinusCryo,
+                AttributeName::ResMinusElectro,
+                AttributeName::ResMinusAnemo,
+            ] {
+                attribute.set_value_by(target, "梦见月瑞希二命：梦浮减抗", 0.20);
             }
         }
 
@@ -157,30 +157,28 @@ impl<A: Attribute> ChangeAttribute<A> for YumemizukiMizukiEffect {
             attribute.set_value_by(AttributeName::CriticalStellarSwirl, "梦见月瑞希六命：星扩散暴击率", 0.10);
             attribute.set_value_by(AttributeName::CriticalDamageStellarSwirl, "梦见月瑞希六命：星扩散暴击伤害", 0.20);
 
-            if self.enhanced_state {
-                attribute.add_edge1(
-                    AttributeName::ElementalMastery,
-                    AttributeName::CriticalBase,
-                    Box::new(|em, _| (((em - 500.0).max(0.0)) * 0.0004).min(0.20)),
-                    Box::new(|grad, em, _| {
-                        let value = (((em - 500.0).max(0.0)) * 0.0004).min(0.20);
-                        let em_grad = if value <= 0.0 || value >= 0.20 { 0.0 } else { grad * 0.0004 };
-                        (em_grad, 0.0)
-                    }),
-                    "梦见月瑞希六命：精通转暴击率"
-                );
-                attribute.add_edge1(
-                    AttributeName::ElementalMastery,
-                    AttributeName::CriticalDamageBase,
-                    Box::new(|em, _| (((em - 500.0).max(0.0)) * 0.0016).min(0.80)),
-                    Box::new(|grad, em, _| {
-                        let value = (((em - 500.0).max(0.0)) * 0.0016).min(0.80);
-                        let em_grad = if value <= 0.0 || value >= 0.80 { 0.0 } else { grad * 0.0016 };
-                        (em_grad, 0.0)
-                    }),
-                    "梦见月瑞希六命：精通转暴击伤害"
-                );
-            }
+            attribute.add_edge1(
+                AttributeName::ElementalMastery,
+                AttributeName::CriticalBase,
+                Box::new(|em, _| (((em - 500.0).max(0.0)) * 0.0004).min(0.20)),
+                Box::new(|grad, em, _| {
+                    let value = (((em - 500.0).max(0.0)) * 0.0004).min(0.20);
+                    let em_grad = if value <= 0.0 || value >= 0.20 { 0.0 } else { grad * 0.0004 };
+                    (em_grad, 0.0)
+                }),
+                "梦见月瑞希六命：精通转暴击率"
+            );
+            attribute.add_edge1(
+                AttributeName::ElementalMastery,
+                AttributeName::CriticalDamageBase,
+                Box::new(|em, _| (((em - 500.0).max(0.0)) * 0.0016).min(0.80)),
+                Box::new(|grad, em, _| {
+                    let value = (((em - 500.0).max(0.0)) * 0.0016).min(0.80);
+                    let em_grad = if value <= 0.0 || value >= 0.80 { 0.0 } else { grad * 0.0016 };
+                    (em_grad, 0.0)
+                }),
+                "梦见月瑞希六命：精通转暴击伤害"
+            );
         }
     }
 }

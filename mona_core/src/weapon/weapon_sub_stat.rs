@@ -5,6 +5,7 @@ use crate::attribute::Attribute;
 pub enum WeaponSubStatFamily {
     ATK30,
     ATK36,
+    ATK45,
     ATK51,
     ATK60,
     ATK72,
@@ -77,6 +78,7 @@ pub fn get_stat_name_from_family(family: WeaponSubStatFamily) -> StatName {
     match family {
         WeaponSubStatFamily::ATK30 => StatName::ATKPercentage,
         WeaponSubStatFamily::ATK36 => StatName::ATKPercentage,
+        WeaponSubStatFamily::ATK45 => StatName::ATKPercentage,
         WeaponSubStatFamily::ATK51 => StatName::ATKPercentage,
         WeaponSubStatFamily::ATK60 => StatName::ATKPercentage,
         WeaponSubStatFamily::ATK72 => StatName::ATKPercentage,
@@ -150,6 +152,7 @@ pub fn get_value_array(family: WeaponSubStatFamily) -> [f64; 8] {
     match family {
         WeaponSubStatFamily::ATK30 => [0.03, 0.053, 0.077, 0.089, 0.101, 0.114, 0.126, 0.138],
         WeaponSubStatFamily::ATK36 => [0.036, 0.064, 0.093, 0.107, 0.122, 0.136, 0.151, 0.165],
+        WeaponSubStatFamily::ATK45 => [0.045, 0.08, 0.116, 0.134, 0.152, 0.17, 0.189, 0.207],
         WeaponSubStatFamily::ATK51 => [0.051, 0.09, 0.131, 0.152, 0.173, 0.193, 0.201, 0.221],
         WeaponSubStatFamily::ATK60 => [0.06, 0.106, 0.155, 0.179, 0.203, 0.227, 0.251, 0.276],
         WeaponSubStatFamily::ATK72 => [0.072, 0.127, 0.185, 0.214, 0.244, 0.273, 0.302, 0.331],

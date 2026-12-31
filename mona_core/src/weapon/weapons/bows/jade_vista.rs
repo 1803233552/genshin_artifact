@@ -19,8 +19,8 @@ pub struct JadeVistaEffect {
 impl<A: Attribute> WeaponEffect<A> for JadeVistaEffect {
     fn apply(&self, data: &WeaponCommonData, attribute: &mut A) {
         let refine = data.refine.min(5) as f64;
-        let same = self.same_count.min(4);
-        let diff = self.diff_count.min(4);
+        let same = self.same_count.min(3);
+        let diff = self.diff_count.min(3 - same);
         attribute.set_value_by(
             AttributeName::ElementalMastery,
             "悬黎千钧被动",
@@ -56,8 +56,8 @@ impl WeaponTrait for JadeVista {
             title: locale!(zh_cn: "同元素角色数", en: "Same-Element Count"),
             config: ItemConfigType::Int {
                 min: 0,
-                max: 4,
-                default: 2,
+                max: 3,
+                default: 1,
             },
         },
         ItemConfig {
@@ -65,7 +65,7 @@ impl WeaponTrait for JadeVista {
             title: locale!(zh_cn: "异元素角色数", en: "Different-Element Count"),
             config: ItemConfigType::Int {
                 min: 0,
-                max: 4,
+                max: 3,
                 default: 2,
             },
         },

@@ -225,7 +225,7 @@ impl CharacterTrait for Linnea {
             };
             if let Some(rate) = skill_rate {
                 let attr_rate = context.attribute.get_value(AttributeName::MoonCrystallizeExtraFixedRate);
-                let c6_multiplier = if context.character_common_data.constellation >= 6 { 1.5 * 2.0 } else { 1.0 };
+                let c6_multiplier = if context.character_common_data.constellation >= 6 { 1.5 } else { 1.0 };
                 let def = context.attribute.get_def();
                 let desired = def * 0.75 * rate * c6_multiplier;
                 let current = def * 0.75 * attr_rate * c6_multiplier;
@@ -261,7 +261,7 @@ impl CharacterTrait for Linnea {
                 }
                 if c1_mega_layers > 0.0 && context.character_common_data.constellation >= 1 {
                     let extra_ratio = if context.character_common_data.constellation >= 6 {
-                        2.25 + 4.5 * (c1_mega_layers - 1.0).max(0.0)
+                        1.125 + 2.25 * (c1_mega_layers - 1.0).max(0.0)
                     } else {
                         0.75 + 1.5 * (c1_mega_layers - 1.0).max(0.0)
                     };
@@ -383,7 +383,7 @@ impl<A: Attribute> ChangeAttribute<A> for LinneaEffect {
 
         if self.constellation >= 1 && self.c1_record_mooncrystallize_rate > 0.0 {
             let c1_record_mooncrystallize_rate = self.c1_record_mooncrystallize_rate;
-            let c6_multiplier = if self.constellation >= 6 { 1.5 * 2.0 } else { 1.0 };
+            let c6_multiplier = if self.constellation >= 6 { 1.5 } else { 1.0 };
             let fwd = Box::new(move |def: f64, _| def * 0.75 * c1_record_mooncrystallize_rate * c6_multiplier);
             let bwd = Box::new(move |grad: f64, _def: f64, _| (grad * 0.75 * c1_record_mooncrystallize_rate * c6_multiplier, 0.0));
             attribute.add_edge1(AttributeName::DEF, AttributeName::MoonCrystallizeExtraFixedDmg, fwd, bwd, "莉奈娅：一命历览编录");

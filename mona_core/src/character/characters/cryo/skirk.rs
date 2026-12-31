@@ -51,7 +51,7 @@ pub const SKIRK_SKILL: SkirkSkillType = SkirkSkillType {
     normal_dmg4: [0.608, 0.6575, 0.707, 0.7777, 0.8272, 0.8838, 0.9615, 1.0393, 1.1171, 1.2019, 1.2867, 1.3716, 1.4564, 1.5413, 1.6261],
     normal_dmg5: [0.829, 0.8965, 0.964, 1.0604, 1.1279, 1.205, 1.311, 1.4171, 1.5231, 1.6388, 1.7545, 1.8702, 1.9858, 2.1015, 2.2172],
     charged_dmg: [1.3364, 1.4452, 1.554, 1.7094, 1.8182, 1.9426, 2.1134, 2.2844, 2.4554, 2.6418, 2.8282, 3.0148, 3.2012, 3.3878, 3.5742], // 66.82%×2
-    plunging_dmg1: [0.6393, 0.6914, 0.7434, 0.8177, 0.8698, 0.9293, 1.0112, 1.0931, 1.175, 1.2638, 1.3526, 1.4414, 1.5302, 1.619, 1.7098],
+    plunging_dmg1: [0.6393, 0.6914, 0.7434, 0.8177, 0.8698, 0.9293, 1.0110, 1.0928, 1.1746, 1.2638, 1.3530, 1.4422, 1.5314, 1.6206, 1.7098],
     plunging_dmg2: [1.2784, 1.3824, 1.4865, 1.6351, 1.7392, 1.8581, 2.0216, 2.1851, 2.3486, 2.527, 2.7054, 2.8838, 3.0622, 3.2405, 3.4189],
     plunging_dmg3: [1.5968, 1.7267, 1.8567, 2.0424, 2.1723, 2.3209, 2.5251, 2.7293, 2.9336, 3.1564, 3.3792, 3.602, 3.8248, 4.0476, 4.2704],
     
@@ -100,13 +100,13 @@ pub struct SkirkEffect {
 
 impl<A: Attribute> ChangeAttribute<A> for SkirkEffect {
     fn change_attribute(&self, attribute: &mut A) {
-        // Passive 1: Mutual Weapons Mentorship - 队伍中拥有水或冰元素角色时,元素战技等级+1
+        // Passive 1: 诸武相授 - 队伍中所有角色均为水/冰且至少各有一名时，元素战技等级+1（通过 USER2 桥接至 damage_internal）
         if self.team_has_hydro_cryo {
-            attribute.set_value_by(AttributeName::BonusElementalSkill, "丝柯克天赋：诸武相授", 0.15);
+            attribute.set_value_by(AttributeName::USER2, "丝柯克天赋：诸武相授", 1.0);
         }
         
         // C2: 攻击力提升70%基础攻击力
-        if self.c2_atk_bonus {
+        if self.constellation >= 2 && self.c2_atk_bonus {
             attribute.add_atk_percentage("丝柯克二命：攻击力提升", 0.70);
         }
 
@@ -271,7 +271,12 @@ impl CharacterTrait for Skirk {
 
     fn damage_internal<D: DamageBuilder>(context: &DamageContext<'_, D::AttributeType>, s: usize, config: &CharacterSkillConfig, fumo: Option<Element>) -> D::Result {
         let s: SkirkDamageEnum = num::FromPrimitive::from_usize(s).unwrap();
-        let (s1, s2, s3) = context.character_common_data.get_3_skill();
+        let (s1, raw_s2, s3) = context.character_common_data.get_3_skill();
+        let s2 = if context.attribute.get_value(AttributeName::USER2) > 0.5 {
+            (raw_s2 + 1).min(14)
+        } else {
+            raw_s2
+        };
 
         let (cunning_stacks, seven_phase_mode, void_rift_count) = match *config {
             CharacterSkillConfig::Skirk { cunning_stacks, seven_phase_mode, void_rift_count } => (cunning_stacks, seven_phase_mode, void_rift_count),
@@ -318,8 +323,8 @@ impl CharacterTrait for Skirk {
         // 万流归寂 - 死河渡断效果
         if death_crossing_stacks > 0 {
             match s {
-                // 七相一闪模式下的普通攻击伤害提升：1层110%, 2层120%, 3层170%
-                Skill1 | Skill2 | Skill3 | Skill4 | Skill5 | SkillCharged if seven_phase_mode => {
+                // 七相一闪模式下的普通攻击伤害提升：1层110%, 2层120%, 3层170%（不含重击）
+                Skill1 | Skill2 | Skill3 | Skill4 | Skill5 if seven_phase_mode => {
                     let damage_multiplier = match death_crossing_stacks {
                         1 => 1.10,
                         2 => 1.20,
@@ -357,11 +362,11 @@ impl CharacterTrait for Skirk {
             }
         }
 
-        // 虚境裂隙伤害提升 (极恶技·尽期间的普通攻击伤害提升) - 使用元素爆发等级s3
-        if seven_phase_mode && void_rift_count > 0 {
+        // 虚境裂隙伤害提升 (极恶技·尽期间的普通攻击伤害提升，0枚裂隙同样生效) - 使用元素爆发等级s3
+        if seven_phase_mode {
             match s {
-                // 七相一闪模式下的普通攻击受虚境裂隙影响
-                Skill1 | Skill2 | Skill3 | Skill4 | Skill5 | SkillCharged => {
+                // 七相一闪模式下的普通攻击受虚境裂隙影响（不含重击）
+                Skill1 | Skill2 | Skill3 | Skill4 | Skill5 => {
                     let void_bonus = match void_rift_count {
                         1 => SKIRK_SKILL.void_rift_bonus_1[s3],
                         2 => SKIRK_SKILL.void_rift_bonus_2[s3], 

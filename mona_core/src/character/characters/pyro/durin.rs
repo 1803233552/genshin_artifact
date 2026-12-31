@@ -183,9 +183,9 @@ impl CharacterTrait for Durin {
         hp: [968.0, 2510.0, 3340.0, 4997.0, 5587.0, 6428.0, 7214.0, 8063.0, 8653.0, 9510.0, 10099.0, 10966.0, 11556.0, 12430.0, 13313.0],
         atk: [27.0, 70.04, 93.18, 139.43, 155.88, 179.34, 201.27, 224.98, 241.42, 265.34, 281.79, 305.98, 322.43, 346.81, 424.84],
         def: [64.02, 166.06, 220.95, 330.62, 369.62, 425.25, 477.25, 533.46, 572.46, 629.18, 668.18, 725.54, 764.54, 822.35, 880.8],
-        skill_name1: locale!(zh_cn: "普通攻击·弗朗茨的礼仪", en: "Normal Attack: Franz's Etiquette"),
-        skill_name2: locale!(zh_cn: "双重诞生", en: "Dual Birth"),
-        skill_name3: locale!(zh_cn: "原初融合", en: "Primordial Fusion"),
+        skill_name1: locale!(zh_cn: "普通攻击·芒焰之翼斩", en: "Normal Attack: Radiant Wingslash"),
+        skill_name2: locale!(zh_cn: "二元式·聚分熔炼", en: "Binary Form: Convergence and Division"),
+        skill_name3: locale!(zh_cn: "白化法·如光流变", en: "Principle of Purity: As the Light Shifts"),
     };
 
     #[cfg(not(target_family = "wasm"))]
@@ -318,11 +318,9 @@ impl CharacterTrait for Durin {
             builder.add_atk_ratio("肇象熔炼额外倍率", ratio * bonus);
         }
 
-        // C1 轮变启迪
+        // C1 轮变启迪：白化法仅对其他队友生效，杜林自身仅在黑度法下元素爆发获得 150% ATK 额外伤害
         if c1_ratio > 0.0 && context.character_common_data.constellation >= 1 {
-            if transmutation == 1 {
-                builder.add_extra_damage("轮变启迪(白)", context.attribute.get_value(AttributeName::ATK) * 0.6 * c1_ratio);
-            } else if transmutation == 2 {
+            if transmutation == 2 {
                 if matches!(damage_enum.get_skill_type(), SkillType::ElementalBurst) {
                     builder.add_extra_damage("轮变启迪(黑)", context.attribute.get_value(AttributeName::ATK) * 1.5 * c1_ratio);
                 }

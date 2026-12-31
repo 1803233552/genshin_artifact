@@ -68,7 +68,7 @@ pub enum CharacterConfig {
     Varesa { talent1_rate: f64, talent2_stack: f64, passion: bool },
     Skirk { death_crossing_stacks: usize, team_has_hydro_cryo: bool, c2_atk_bonus: bool },
     Escoffier { hydro_cryo_count: usize, after_burst: bool },
-    Aino { c6_enable: bool, full_moon: bool },
+    Aino { #[serde(default)] c1_enable: bool, c6_enable: bool, full_moon: bool },
     Ineffa { em_bonus_active: bool, moonelectro_relay_active: bool },
     Flins { talent1_active: bool, full_moon: bool },
     Nefer { talent1_active: bool, full_moon: bool, veil_stacks: f64, c4_shadow_dance_active: bool },

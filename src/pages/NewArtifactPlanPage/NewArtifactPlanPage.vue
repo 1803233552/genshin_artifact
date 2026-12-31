@@ -2305,7 +2305,7 @@ watch(() => accountStore.currentAccountId.value, () => {
         display: flex;
         padding-bottom: 8px;
         margin-bottom: 8px;
-        border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
+        border-bottom: 1px solid var(--theme-border-color, var(--el-border-color-lighter, #ebeef5));
     }
 
     .preset-picker-search {
@@ -2326,7 +2326,8 @@ watch(() => accountStore.currentAccountId.value, () => {
         padding: 24px 0;
         text-align: center;
         font-size: 14px;
-        color: var(--el-text-color-secondary, #909399);
+        color: var(--theme-text-color, var(--el-text-color-secondary, #909399));
+        opacity: 0.65;
     }
 
     .preset-picker-item {
@@ -2338,15 +2339,15 @@ watch(() => accountStore.currentAccountId.value, () => {
         cursor: pointer;
         font-size: 15px;
         line-height: 1.5;
-        color: var(--el-text-color-regular, #606266);
+        color: var(--theme-text-color, var(--el-text-color-regular, #606266));
 
         &:hover {
-            background-color: var(--el-fill-color-light, #f5f7fa);
+            background-color: rgba(64, 158, 255, 0.1);
         }
 
         &.is-active {
-            color: var(--el-color-primary, #409eff);
-            background-color: var(--el-color-primary-light-9, #ecf5ff);
+            color: var(--theme-primary-color, var(--el-color-primary, #409eff));
+            background-color: rgba(64, 158, 255, 0.15);
         }
 
         .preset-picker-item-icon {
@@ -2360,7 +2361,7 @@ watch(() => accountStore.currentAccountId.value, () => {
             height: 32px;
             border-radius: 50%;
             object-fit: cover;
-            border: 1px solid var(--el-border-color-lighter, #ebeef5);
+            border: 1px solid var(--theme-border-color, var(--el-border-color-lighter, #ebeef5));
         }
 
         .preset-picker-item-name {

@@ -1026,6 +1026,18 @@ html[style*="--theme-background-color: #0"] #app.has-bg-image {
     box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1) !important;
 }
 
+// Popover 弹出框主题支持（Element Plus 默认 --el-popover-bg-color 写死为白色，不随主题变化）
+// 箭头背景/边框使用 --el-bg-color-overlay / --el-border-color-light，已由主题系统覆盖，无需重复设置
+.el-popover.el-popper {
+    background-color: var(--theme-background-color, #ffffff) !important;
+    border-color: var(--theme-border-color, #ebeef5) !important;
+    color: var(--theme-text-color, #606266) !important;
+
+    .el-popover__title {
+        color: var(--theme-text-color, #606266) !important;
+    }
+}
+
 // Cascader 下拉菜单高度设置
 .el-cascader-menu__wrap.el-scrollbar__wrap {
     height: 250px !important; // 从默认的 204px 增加到 250px

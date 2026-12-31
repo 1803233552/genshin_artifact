@@ -272,6 +272,7 @@ pub enum AttributeName {
     DanicaStance, // 达妮卡，0 无，1 御前护卫，2 清扫者
     DanicaQActive, // 净世卫仪强化效果生效 0/1
     MityaCoreMode, // 米提亚，0 无，1 稳态侦测炉心，2 过载侦测炉心
+    VodyanitsaSongActive, // 沃雅妮莎：遥久之歌状态 0/1
 }
 
 impl AttributeName {

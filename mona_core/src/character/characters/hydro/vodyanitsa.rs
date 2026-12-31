@@ -91,7 +91,6 @@ pub struct VodyanitsaEffect {
     pub e_res_minus: f64,
     pub talent_active: bool,
     pub p2_active: bool,
-    pub q_bonus: f64,
     pub c1_active: bool,
     pub c2_active: bool,
     pub c2_stellar_swirl_active: bool,
@@ -107,11 +106,8 @@ impl<A: Attribute> ChangeAttribute<A> for VodyanitsaEffect {
             // 抗性降低数值由战技等级决定，在 new_effect 中传入。
             attribute.set_value_by(AttributeName::ResMinusHydro, "沃雅妮莎：遥久之歌", self.e_res_minus);
             attribute.set_value_by(AttributeName::ResMinusCryo, "沃雅妮莎：遥久之歌", self.e_res_minus);
-            attribute.set_value_by(
-                AttributeName::BonusElementalBurst,
-                "沃雅妮莎：遥久之歌伤害加成",
-                self.q_bonus,
-            );
+            // 遥久之歌状态：元素爆发的倍率区加成在 damage_internal 中读取，只作用于「终奏·伴尔沉沦」
+            attribute.set_value_by(AttributeName::VodyanitsaSongActive, "沃雅妮莎：遥久之歌", 1.0);
         }
         if self.talent_active {
             // 「十二弦的泪歌」：此处按简化模型忽略领唱/重唱层数、触发者位置和持续时间。
@@ -322,7 +318,12 @@ impl CharacterTrait for Vodyanitsa {
                 return b.heal(&context.attribute);
             }
             VodyanitsaDamageEnum::Burst => {
-                b.add_hp_ratio("终奏伤害", Self::SKILL.q[s3]);
+                let ratio = Self::SKILL.q[s3];
+                b.add_hp_ratio("终奏伤害", ratio);
+                // 遥久之歌状态下，伤害加成属于倍率区，仅对元素爆发「终奏·伴尔沉沦」生效（类似那维莱特「古海孑遗的权柄」）
+                if context.attribute.get_value(AttributeName::VodyanitsaSongActive) > 0.5 {
+                    b.add_hp_ratio("遥久之歌伤害加成", ratio * Self::SKILL.q_bonus[s3]);
+                }
             }
         }
         b.damage(
@@ -352,13 +353,12 @@ impl CharacterTrait for Vodyanitsa {
             } => (*e_active, *talent_active, *p2_active, *c1_active, *c2_active, *c2_stellar_swirl_active, *c4_hp_stacks, *c4_low_hp_active, *c6_active),
             _ => (true, true, false, false, false, false, 0, false, false),
         };
-        let (_, skill_level, burst_level) = common_data.get_3_skill();
+        let (_, skill_level, _) = common_data.get_3_skill();
         Some(Box::new(VodyanitsaEffect {
             e_active,
             e_res_minus: VODYANITSA_SKILL.e_res_minus[skill_level],
             talent_active,
             p2_active,
-            q_bonus: VODYANITSA_SKILL.q_bonus[burst_level],
             c1_active: c1_active && common_data.constellation >= 1,
             c2_active: c2_active && common_data.constellation >= 2,
             c2_stellar_swirl_active,
